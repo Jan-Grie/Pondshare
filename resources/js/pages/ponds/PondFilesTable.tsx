@@ -18,7 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-import { Trash2Icon, ArrowUpDown, Eye as EyeIcon, Search, RefreshCcw, ShieldEllipsis, ShieldCheck, ShieldX, ShieldAlert, TriangleAlertIcon } from "lucide-react"
+import { Trash2Icon, ArrowUpDown, Eye as EyeIcon, Search, RefreshCcw, ShieldEllipsis, ShieldCheck, ShieldX, ShieldAlert, ShieldOff, TriangleAlertIcon, Folder as FolderIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import {
   Tooltip,
@@ -49,6 +49,8 @@ import { formatBytes } from "@/lib/formatBytes"
 export interface FileItem {
   id: number
   name: string
+  /** Ordner innerhalb des Ponds, Leerstring = direkt im Pond. */
+  folder?: string
   human_size: string
   uploaded_at: string
   uploader: string | null
@@ -138,6 +140,19 @@ export default function PondFilesTable({ files, canWrite = true, onDeleteFile, o
         </TooltipContent>
       </Tooltip>
     ),
+
+    // Gedaempft, nicht warnend: Es ist nichts schiefgegangen, es ist nur
+    // kein Scanner eingerichtet.
+    skipped: (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <ShieldOff className="h-6 w-6 text-muted-foreground/60" />
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{t("ponds:details.scan.skipped")}</p>
+        </TooltipContent>
+      </Tooltip>
+    ),
   };
 
   
@@ -158,6 +173,13 @@ export default function PondFilesTable({ files, canWrite = true, onDeleteFile, o
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       ),
+      // Der Ordner steht als kleine Zeile ueber dem Dateinamen, statt als
+      // eigene Spalte — so bleibt die Tabelle schmal und der Bezug deutlich.
+      sortingFn: (a, b) => {
+        const fa = `${a.original.folder ?? ""}/${a.original.name}`
+        const fb = `${b.original.folder ?? ""}/${b.original.name}`
+        return fa.localeCompare(fb)
+      },
       cell: ({ row }) => {
         const file = row.original
         return (
@@ -170,10 +192,18 @@ export default function PondFilesTable({ files, canWrite = true, onDeleteFile, o
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="truncate">{file.name}</span>
+                <span className="grid min-w-0">
+                  {file.folder && (
+                    <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <FolderIcon className="h-3 w-3 shrink-0" />
+                      {file.folder}
+                    </span>
+                  )}
+                  <span className="truncate">{file.name}</span>
+                </span>
               </TooltipTrigger>
               <TooltipContent>
-                {file.name}
+                {file.folder ? `${file.folder}/${file.name}` : file.name}
               </TooltipContent>
             </Tooltip>            
             {file.previewable && (

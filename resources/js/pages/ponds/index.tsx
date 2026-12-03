@@ -88,6 +88,7 @@ interface Pond {
     size_bytes: number
     shared_links_count: number
     is_owner: boolean
+    visibility: "private" | "team"
 }
 
 export default function MyPonds() {
@@ -110,7 +111,11 @@ export default function MyPonds() {
         processing,
         errors,
         reset,
-    } = useForm<{ name: string }>({ name: "" })
+    } = useForm<{
+        name: string
+        visibility: "private" | "team"
+        team_permission: "read" | "write"
+    }>({ name: "", visibility: "private", team_permission: "write" })
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -147,7 +152,13 @@ export default function MyPonds() {
                         {row.original.name}
                         <SquareArrowOutUpRight className="h-4 w-4 text-muted-foreground" />
                     </Link>
-                    {!row.original.is_owner && (
+                    {row.original.visibility === "team" && (
+                        <Badge variant="outline" className="ml-1 gap-1 text-xs font-normal text-muted-foreground">
+                            <Users className="h-3 w-3" />
+                            {t("ponds:visibility.badge_team")}
+                        </Badge>
+                    )}
+                    {!row.original.is_owner && row.original.visibility !== "team" && (
                         <Badge variant="outline" className="ml-1 gap-1 text-xs font-normal text-muted-foreground">
                             <Users className="h-3 w-3" />
                             {t("ponds:shared_with_me")}
@@ -293,6 +304,86 @@ export default function MyPonds() {
                                                 {errors.name}
                                             </div>
                                         )}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label>{t("ponds:visibility.label")}</Label>
+
+                                        <div className="grid gap-2">
+                                            <label
+                                                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                                                    data.visibility === "private"
+                                                        ? "border-primary bg-accent/40"
+                                                        : "hover:bg-accent/20"
+                                                }`}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="visibility"
+                                                    className="mt-1"
+                                                    checked={data.visibility === "private"}
+                                                    onChange={() => setData("visibility", "private")}
+                                                />
+                                                <span className="grid gap-0.5">
+                                                    <span className="text-sm font-medium">
+                                                        {t("ponds:visibility.private_title")}
+                                                    </span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {t("ponds:visibility.private_hint")}
+                                                    </span>
+                                                </span>
+                                            </label>
+
+                                            <label
+                                                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                                                    data.visibility === "team"
+                                                        ? "border-primary bg-accent/40"
+                                                        : "hover:bg-accent/20"
+                                                }`}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="visibility"
+                                                    className="mt-1"
+                                                    checked={data.visibility === "team"}
+                                                    onChange={() => setData("visibility", "team")}
+                                                />
+                                                <span className="grid gap-0.5">
+                                                    <span className="text-sm font-medium">
+                                                        {t("ponds:visibility.team_title")}
+                                                    </span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        {t("ponds:visibility.team_hint")}
+                                                    </span>
+                                                </span>
+                                            </label>
+                                        </div>
+
+                                        {data.visibility === "team" && (
+                                            <div className="flex items-center gap-2 pl-3 pt-1">
+                                                <input
+                                                    id="team_readonly"
+                                                    type="checkbox"
+                                                    checked={data.team_permission === "read"}
+                                                    onChange={(e) =>
+                                                        setData(
+                                                            "team_permission",
+                                                            e.target.checked ? "read" : "write",
+                                                        )
+                                                    }
+                                                />
+                                                <Label
+                                                    htmlFor="team_readonly"
+                                                    className="text-xs font-normal text-muted-foreground"
+                                                >
+                                                    {t("ponds:visibility.team_readonly")}
+                                                </Label>
+                                            </div>
+                                        )}
+
+                                        <p className="text-xs text-muted-foreground">
+                                            {t("ponds:visibility.changeable_later")}
+                                        </p>
                                     </div>
 
                                     <DialogFooter>

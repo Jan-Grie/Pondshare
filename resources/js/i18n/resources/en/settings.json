@@ -219,7 +219,12 @@
         "link_default_quota_label": "Default storage quota per user (GB)",
         "link_quota_warning_label": "Storage warning threshold (%)",
         "link_save": "Save",
-        "link_saved": "Saved"
+        "link_saved": "Saved",
+        "mail_test_title": "Check mail delivery",
+        "mail_test_description": "Sends a test message. If delivery fails, the error appears right here — invitations otherwise go through the queue and fail unnoticed.",
+        "mail_test_placeholder": "your@address.com",
+        "mail_test_button": "Send test email",
+        "mail_test_queued": "Test email sent. Check your inbox — and the spam folder."
     },
     "admin_overview": {
         "title": "Admin Overview",

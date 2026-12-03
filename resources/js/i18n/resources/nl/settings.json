@@ -219,7 +219,12 @@
         "link_default_quota_label": "Standaard opslagquotum per gebruiker (GB)",
         "link_quota_warning_label": "Opslagwaarschuwingsdrempel (%)",
         "link_save": "Opslaan",
-        "link_saved": "Opgeslagen"
+        "link_saved": "Opgeslagen",
+        "mail_test_title": "Mailbezorging controleren",
+        "mail_test_description": "Verstuurt een testbericht. Mislukt het versturen, dan verschijnt de foutmelding hier — uitnodigingen gaan anders via de wachtrij en mislukken ongemerkt.",
+        "mail_test_placeholder": "jouw@adres.nl",
+        "mail_test_button": "Testmail versturen",
+        "mail_test_queued": "Testbericht verstuurd. Controleer je inbox — ook de spammap."
     },
     "admin_overview": {
         "title": "Beheerderoverzicht",

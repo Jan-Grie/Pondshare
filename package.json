@@ -87,5 +87,10 @@
         "@tailwindcss/oxide-win32-x64-msvc": "^4.0.1",
         "lightningcss-linux-x64-gnu": "^1.29.1",
         "lightningcss-win32-x64-msvc": "^1.29.1"
+    },
+    "allowScripts": {
+        "@tailwindcss/oxide@4.1.12": true,
+        "esbuild@0.25.9": true,
+        "fsevents@2.3.3": true
     }
 }

@@ -13,9 +13,13 @@ import { useTranslation } from 'react-i18next';
 
 interface UploadUploaderProps {
     token: string;
+    /** Vorschlag aus dem persönlichen Link, falls vorhanden. */
+    suggested?: string | null;
+    /** Adresse, an die der Link ging — für den Hinweistext. */
+    recipient?: string | null;
 }
 
-export default function UploadUploader({ token }: UploadUploaderProps) {
+export default function UploadUploader({ token, suggested, recipient }: UploadUploaderProps) {
     const { t } = useTranslation('public');
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
@@ -34,7 +38,9 @@ export default function UploadUploader({ token }: UploadUploaderProps) {
                             <div>
                                 <h1 className="text-xl font-semibold">{t('upload.uploader.title')}</h1>
                                 <p className="mt-1 text-sm text-muted-foreground">
-                                    {t('upload.uploader.description')}
+                                    {recipient
+                                        ? t('upload.uploader.description_personal', { email: recipient })
+                                        : t('upload.uploader.description')}
                                 </p>
                             </div>
                         </div>
@@ -50,6 +56,7 @@ export default function UploadUploader({ token }: UploadUploaderProps) {
                                             name="uploader_name"
                                             autoFocus
                                             required
+                                            defaultValue={suggested ?? ''}
                                             placeholder={t('upload.uploader.name_placeholder')}
                                         />
                                         <InputError message={errors.uploader_name} />

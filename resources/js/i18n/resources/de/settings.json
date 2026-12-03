@@ -219,7 +219,12 @@
         "link_default_quota_label": "Standard-Speicherkontingent pro Nutzer (GB)",
         "link_quota_warning_label": "Warnschwelle für Speicher (%)",
         "link_save": "Speichern",
-        "link_saved": "Gespeichert"
+        "link_saved": "Gespeichert",
+        "mail_test_title": "Mailversand prüfen",
+        "mail_test_description": "Verschickt eine Testnachricht. Schlägt der Versand fehl, erscheint die Fehlermeldung direkt hier — Einladungen laufen sonst über die Warteschlange und scheitern unbemerkt.",
+        "mail_test_placeholder": "deine@adresse.de",
+        "mail_test_button": "Testmail senden",
+        "mail_test_queued": "Testnachricht verschickt. Prüfe dein Postfach — auch den Spam-Ordner."
     },
     "admin_overview": {
         "title": "Admin-Übersicht",

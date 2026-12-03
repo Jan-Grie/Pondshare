@@ -12,6 +12,8 @@ import { BreadcrumbItem } from "@/types"
 
 import axios, { CancelTokenSource } from "axios"
 import { useDropzone } from "react-dropzone"
+import { uploadFileInChunks } from "@/lib/chunked-upload"
+import { useUnloadWarning } from "@/hooks/use-unload-warning"
 import { format } from "date-fns"
 
 import { useTranslation, Trans } from "react-i18next"
@@ -79,12 +81,13 @@ import {
     UserPlus,
     Check,
     ChevronsUpDown,
+    List,
 } from "lucide-react"
 
 // Child Components
 import PondFilesTable from "@/pages/ponds/PondFilesTable"
-import PondShareLinksTable from "@/pages/ponds/PondShareLinksTable"
-import ExternalUploadLinksTable from "@/pages/ponds/ExternalUploadLinksTable"
+import PondFilesBrowser from "@/pages/ponds/PondFilesBrowser"
+import PondLinksTable from "@/pages/ponds/PondLinksTable"
 import PreviewDialog from "@/components/PreviewDialog"
 
 // Routes
@@ -108,6 +111,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 interface FileItem {
     id: number
     name: string
+    /** Ordner innerhalb des Ponds, Leerstring = direkt im Pond. */
+    folder?: string
     human_size: string
     uploaded_at: string
     uploader: string | null
@@ -127,6 +132,8 @@ interface Pond {
     is_owner: boolean
     my_permission: 'read' | 'write' | null
     owner_name: string | null
+    visibility: 'private' | 'team'
+    team_permission: 'read' | 'write'
 }
 
 interface Collaborator {
@@ -146,8 +153,7 @@ interface AvailableUser {
 interface PondDetailProps {
     pond: Pond
     files?: FileItem[]
-    shareLinks: { items: any[] }
-    uploadLinks: { items: any[] }
+    links: { items: any[] }
     collaborators: Collaborator[]
     available_users: AvailableUser[]
     force_password_for_links: boolean
@@ -160,12 +166,42 @@ interface PondDetailProps {
 // Component
 // -----------------------------------------------------------------------------
 
+/**
+ * Ordnerpfad einer hochgeladenen Datei.
+ *
+ * react-dropzone setzt bei Ordner-Drops `path` ("/ordner/datei.txt"),
+ * ein <input webkitdirectory> setzt `webkitRelativePath`
+ * ("ordner/datei.txt"). Beide enthalten den Dateinamen am Ende, der hier
+ * abgeschnitten wird. Ohne Ordner bleibt ein Leerstring.
+ */
+function folderPathOf(file: File): string {
+    const raw =
+        (file as any).path ??
+        (file as any).webkitRelativePath ??
+        ""
+
+    if (!raw) return ""
+
+    const parts = String(raw).split("/")
+    parts.pop() // Dateiname weg
+    return parts.filter(Boolean).join("/")
+}
+
 export default function PondDetailedPage(props: PondDetailProps) {
-    const { pond, shareLinks, uploadLinks, collaborators, available_users } = props
+    const { pond, collaborators, available_users } = props
 
     const canWrite = pond.is_owner || pond.my_permission === 'write'
 
     const { t } = useTranslation()
+
+    // Die Dateiansicht wird an zwei Stellen gerendert (mit und ohne Deferred),
+    // deshalb einmal definiert statt zweimal geschrieben.
+    const deleteFileHandler = (id: number) =>
+        router.delete(destroyFile.url(id), {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => router.reload({ only: ["files"] }),
+        })
 
     const breadcrumbs: BreadcrumbItem[] = [
         {
@@ -198,6 +234,22 @@ export default function PondDetailedPage(props: PondDetailProps) {
 
     const totalFiles = files.length
     const totalSizeBytes = files.reduce((sum, f) => sum + f.size, 0)
+
+    // Flache Liste zum schnellen Finden, Ordner-Ansicht zum Durchklicken.
+    // Die Wahl bleibt pro Browser gespeichert.
+    const [fileView, setFileView] = useState<"list" | "folders">(() => {
+        if (typeof window === "undefined") return "list"
+        return (window.localStorage.getItem("pondshare:fileView") as "list" | "folders") ?? "list"
+    })
+
+    useEffect(() => {
+        window.localStorage.setItem("pondshare:fileView", fileView)
+    }, [fileView])
+
+    // Ordner, in dem die Ordner-Ansicht gerade steht. Uploads landen dort,
+    // nicht in der Wurzel — in der Listenansicht bleibt es die Wurzel.
+    const [uploadTarget, setUploadTarget] = useState("")
+    const effectiveUploadTarget = fileView === "folders" ? uploadTarget : ""
 
     const [showNewFilesBanner, setShowNewFilesBanner] = useState(false)
     const showNewFilesRef = React.useRef(showNewFilesBanner);
@@ -258,7 +310,13 @@ export default function PondDetailedPage(props: PondDetailProps) {
     const [uploadPercent, setUploadPercent] = useState(0)
     const [uploadSpeed, setUploadSpeed] = useState("0 B/s")
     const [uploadEta, setUploadEta] = useState("00:00")
-    const [cancelSource, setCancelSource] = useState<CancelTokenSource | null>(null)
+    // Abbruch des laufenden Uploads. AbortController statt axios-CancelToken,
+    // weil der Chunk-Uploader mit fetch arbeitet.
+    const abortRef = React.useRef<AbortController | null>(null)
+
+    // Beim Schliessen des Tabs warnen, solange etwas hochgeladen wird —
+    // der Browser vergisst dabei die Datei, fortsetzen geht danach nicht.
+    useUnloadWarning(uploading)
 
     // ETA helper
     const humanTime = (sec: number) => {
@@ -273,6 +331,13 @@ export default function PondDetailedPage(props: PondDetailProps) {
     // -------------------------------------------------------------------------
     const CHUNK_SIZE = 5
 
+    // onDrop ist memoisiert; ueber eine Ref sieht es trotzdem immer den
+    // aktuell geoeffneten Ordner.
+    const uploadTargetRef = React.useRef("")
+    useEffect(() => {
+        uploadTargetRef.current = effectiveUploadTarget
+    }, [effectiveUploadTarget])
+
     const onDrop = useCallback(async (acceptedFiles: File[]) => {
         if (!acceptedFiles.length) return
     
@@ -282,76 +347,90 @@ export default function PondDetailedPage(props: PondDetailProps) {
         setUploadSpeed("0 B/s")
         setUploadEta("00:00")
 
-        const source = axios.CancelToken.source()
-        setCancelSource(source)
+        // Abbruch über AbortController statt axios — der Chunk-Uploader
+        // arbeitet mit fetch.
+        const controller = new AbortController()
+        abortRef.current = controller
 
         const totalBytes = acceptedFiles.reduce((s, f) => s + f.size, 0)
-        let loadedAll = 0
+        let doneBytes = 0
         const start = Date.now()
 
-        const batches: File[][] = []
-        for (let i = 0; i < acceptedFiles.length; i += CHUNK_SIZE) {
-            batches.push(acceptedFiles.slice(i, i + CHUNK_SIZE))
+        const endpoints = {
+            begin: `/ponds/${pond.id}/uploads`,
+            chunk: "/uploads/{token}/chunk",
+            status: "/uploads/{token}/status",
+            complete: "/uploads/{token}/complete",
+            abort: "/uploads/{token}",
         }
 
+        const errors: string[] = []
+
         try {
-            for (const batch of batches) {
-                let lastLoaded = 0
-                let lastTime = Date.now()
+            // Nacheinander, nicht parallel: Der Fortschrittsbalken bleibt
+            // dadurch ehrlich, und die Quota-Reservierung pro Sitzung kommt
+            // sich nicht in die Quere.
+            for (const file of acceptedFiles) {
+                const own = folderPathOf(file)
+                const target = uploadTargetRef.current
+                const relativePath = [target, own].filter(Boolean).join("/")
 
-                const formData = new FormData()
-                batch.forEach((f) => formData.append("files[]", f))
-                formData.append("pond_id", String(pond.id))
+                try {
+                    await uploadFileInChunks({
+                        file,
+                        endpoints,
+                        relativePath,
+                        signal: controller.signal,
+                        onProgress: (sent) => {
+                            const now = Date.now()
+                            const overall = doneBytes + sent
 
-                const res = await axios.post(`/ponds/${pond.id}/files`, formData, {
-                    cancelToken: source.token,
-                    headers: { "Content-Type": "multipart/form-data", 'X-Socket-ID': echo().socketId() },
+                            setUploadPercent(Math.round((overall / totalBytes) * 100))
 
-                    onUploadProgress: (e) => {
-                        const now = Date.now()
-                        const dt = (now - lastTime) / 1000
-                        const diff = e.loaded - lastLoaded
+                            const elapsed = (now - start) / 1000
+                            if (elapsed > 0) {
+                                const speed = overall / elapsed
+                                setUploadSpeed(`${formatBytes(speed)}/s`)
+                                setUploadEta(humanTime((totalBytes - overall) / speed))
+                            }
+                        },
+                        onRetry: (attempt) => {
+                            setUploadSpeed(t("ponds:details.upload_retry", { attempt }))
+                        },
+                    })
+                } catch (err: any) {
+                    if (err?.name === "AbortError") throw err
+                    // Eine misslungene Datei soll den Rest nicht aufhalten.
+                    errors.push(`${file.name}: ${err?.message ?? err}`)
+                }
 
-                        const speed = diff / dt
-                        setUploadSpeed(`${formatBytes(speed)}/s`)
+                doneBytes += file.size
+                setUploadPercent(Math.round((doneBytes / totalBytes) * 100))
+            }
 
-                        loadedAll += diff
-                        setUploadPercent(Math.round((loadedAll / totalBytes) * 100))
+            if (errors.length > 0) {
+                setUploadErrors(errors)
+            }
 
-                        const elapsed = (now - start) / 1000
-                        const speedAvg = loadedAll / elapsed
-                        const eta = (totalBytes - loadedAll) / speedAvg
-                        setUploadEta(humanTime(eta))
-
-                        lastLoaded = e.loaded
-                        lastTime = now
-                    },
-                })
-
-                // const added: FileItem[] = res.data.files
-                // setFiles((prev) => [...added, ...prev])
-                toast.info(t("ponds:details.new_files_ready"), {                    
-                    duration: 3000,
-                    style: {
+            toast.info(t("ponds:details.new_files_ready"), {
+                duration: 3000,
+                style: {
                     "--normal-bg": "light-dark(var(--color-sky-600), var(--color-sky-400))",
                     "--normal-text": "var(--color-white)",
                     "--normal-border": "light-dark(var(--color-sky-600), var(--color-sky-400))",
-                    } as React.CSSProperties,
-                });
+                } as React.CSSProperties,
+            })
 
-
-                // router.reload({ only: ["files"] })
-                onReloadFiles()
-            }
+            onReloadFiles()
         } catch (err: any) {
-            if (axios.isCancel(err)) {
+            if (err?.name === "AbortError") {
                 setUploadErrors([t("ponds:details.upload_canceled")])
             } else {
-                setUploadErrors([err.response?.data?.message ?? err.message])
+                setUploadErrors([err?.message ?? String(err)])
             }
         } finally {
             setUploading(false)
-            setCancelSource(null)
+            abortRef.current = null
         }
     }, [pond.id, t])
 
@@ -361,6 +440,17 @@ export default function PondDetailedPage(props: PondDetailProps) {
         disabled: uploading || !canWrite,
         maxSize: 5 * 1024 * 1024 * 1024, // 5 GB
     })
+
+    // Ordner lassen sich in die Dropzone ziehen; fuer die Auswahl per Klick
+    // braucht es ein eigenes Feld mit webkitdirectory — das schliesst die
+    // Einzeldateiauswahl aus und kann deshalb nicht dasselbe Feld sein.
+    const folderInputRef = React.useRef<HTMLInputElement>(null)
+
+    const handleFolderPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const picked = Array.from(e.target.files ?? [])
+        if (picked.length > 0) onDrop(picked)
+        e.target.value = ""
+    }
 
     const [updating, setUpdating] = useState(false);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -380,9 +470,18 @@ export default function PondDetailedPage(props: PondDetailProps) {
         const formData = new FormData(e.currentTarget);
         const newName = formData.get("pond_name") as string;
 
+        // Sichtbarkeit darf nur der Eigentümer ändern; das Backend verwirft
+        // die Felder ohnehin, wir schicken sie dann gar nicht erst mit.
+        const payload: Record<string, string> = { name: newName };
+        if (pond.is_owner) {
+            payload.visibility = (formData.get("visibility") as string) ?? "private";
+            payload.team_permission =
+                formData.get("team_readonly") === "on" ? "read" : "write";
+        }
+
         router.put(
             updatePond.url(pond.id),
-            { name: newName },
+            payload,
             {
                 preserveScroll: true,
                 preserveState: true,
@@ -454,6 +553,27 @@ export default function PondDetailedPage(props: PondDetailProps) {
     // -------------------------------------------------------------------------
     // Render
     // -------------------------------------------------------------------------
+
+    const filesView =
+        fileView === "folders" ? (
+            <PondFilesBrowser
+                pondId={pond.id}
+                files={files}
+                canWrite={canWrite}
+                onPreview={openPreview}
+                onDeleteFile={deleteFileHandler}
+                onPathChange={setUploadTarget}
+            />
+        ) : (
+            <PondFilesTable
+                files={files}
+                canWrite={canWrite}
+                showNewFilesBanner={showNewFilesBanner}
+                onPreview={openPreview}
+                onReloadFiles={onReloadFiles}
+                onDeleteFile={deleteFileHandler}
+            />
+        )
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -528,6 +648,68 @@ export default function PondDetailedPage(props: PondDetailProps) {
                                             />
                                             {errors.name && <p className="text-red-600 text-sm">{errors.name[0]}</p>}
                                         </div>
+
+                                        {pond.is_owner && (
+                                            <div className="grid gap-2">
+                                                <Label className="text-sm font-medium leading-none">
+                                                    {t("ponds:visibility.label")}
+                                                </Label>
+
+                                                <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/20">
+                                                    <input
+                                                        type="radio"
+                                                        name="visibility"
+                                                        value="private"
+                                                        className="mt-1"
+                                                        defaultChecked={pond.visibility !== "team"}
+                                                        disabled={updating}
+                                                    />
+                                                    <span className="grid gap-0.5">
+                                                        <span className="text-sm font-medium">
+                                                            {t("ponds:visibility.private_title")}
+                                                        </span>
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {t("ponds:visibility.private_hint")}
+                                                        </span>
+                                                    </span>
+                                                </label>
+
+                                                <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/20">
+                                                    <input
+                                                        type="radio"
+                                                        name="visibility"
+                                                        value="team"
+                                                        className="mt-1"
+                                                        defaultChecked={pond.visibility === "team"}
+                                                        disabled={updating}
+                                                    />
+                                                    <span className="grid gap-0.5">
+                                                        <span className="text-sm font-medium">
+                                                            {t("ponds:visibility.team_title")}
+                                                        </span>
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {t("ponds:visibility.team_hint")}
+                                                        </span>
+                                                    </span>
+                                                </label>
+
+                                                <div className="flex items-center gap-2 pl-3">
+                                                    <input
+                                                        id="team_readonly_edit"
+                                                        name="team_readonly"
+                                                        type="checkbox"
+                                                        defaultChecked={pond.team_permission === "read"}
+                                                        disabled={updating}
+                                                    />
+                                                    <Label
+                                                        htmlFor="team_readonly_edit"
+                                                        className="text-xs font-normal text-muted-foreground"
+                                                    >
+                                                        {t("ponds:visibility.team_readonly")}
+                                                    </Label>
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                     <DialogFooter className="mt-2">
                                         <DialogClose asChild>
@@ -591,6 +773,17 @@ export default function PondDetailedPage(props: PondDetailProps) {
                 {/* UPLOAD ZONE */}
                 {/* -------------------------------------------------------------- */}
                 {canWrite && <>
+                <input
+                    ref={folderInputRef}
+                    type="file"
+                    // @ts-expect-error - nicht im React-Typ, aber von allen
+                    // gaengigen Browsern unterstuetzt
+                    webkitdirectory=""
+                    directory=""
+                    multiple
+                    className="hidden"
+                    onChange={handleFolderPick}
+                />
                 <div
                     {...getRootProps()}
                     className={cn(
@@ -615,10 +808,34 @@ export default function PondDetailedPage(props: PondDetailProps) {
                             {t("ponds:details.upload_drag_active")}
                         </p>
                     ) : (
-                        <p className="font-medium text-base">
-                            {t("ponds:details.upload_zone_idle")}
-                        </p>
+                        <>
+                            <p className="font-medium text-base">
+                                {t("ponds:details.upload_zone_idle")}
+                            </p>
+                            {effectiveUploadTarget && (
+                                <p className="mt-1 flex items-center justify-center gap-1 text-sm text-muted-foreground">
+                                    <FolderOpen className="h-3.5 w-3.5" />
+                                    {t("ponds:details.browser.upload_into", {
+                                        folder: effectiveUploadTarget,
+                                    })}
+                                </p>
+                            )}
+                        </>
                     )}
+                </div>
+
+                <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <span>{t("ponds:details.folders.or")}</span>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={uploading}
+                        onClick={() => folderInputRef.current?.click()}
+                    >
+                        <FolderOpen className="mr-2 h-4 w-4" />
+                        {t("ponds:details.folders.pick_folder")}
+                    </Button>
                 </div>
 
                 {/* Upload Progress */}
@@ -645,7 +862,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
                             variant="outline"
                             size="sm"
                             className="mt-1"
-                            onClick={() => cancelSource?.cancel()}
+                            onClick={() => abortRef.current?.abort()}
                         >
                             {t("ponds:details.upload_cancel")}
                         </Button>
@@ -670,71 +887,69 @@ export default function PondDetailedPage(props: PondDetailProps) {
                             <FileIcon className="mr-2 h-5 w-5" /> {t("ponds:details.files_title")}
                         </h2>
 
-                        < DownloadZipButton pondId={pond.id} pondName={pond.name} disabled={disableDownload} />
+                        <div className="flex items-center gap-2">
+                            {/* Ansichtswechsel: flache Liste oder Ordner */}
+                            <div className="flex rounded-lg border p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setFileView("list")}
+                                    aria-pressed={fileView === "list"}
+                                    title={t("ponds:details.browser.view_list")}
+                                    className={cn(
+                                        "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
+                                        fileView === "list"
+                                            ? "bg-accent font-medium"
+                                            : "text-muted-foreground hover:bg-accent/50",
+                                    )}
+                                >
+                                    <List className="h-4 w-4" />
+                                    <span className="hidden sm:inline">
+                                        {t("ponds:details.browser.view_list")}
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setFileView("folders")}
+                                    aria-pressed={fileView === "folders"}
+                                    title={t("ponds:details.browser.view_folders")}
+                                    className={cn(
+                                        "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
+                                        fileView === "folders"
+                                            ? "bg-accent font-medium"
+                                            : "text-muted-foreground hover:bg-accent/50",
+                                    )}
+                                >
+                                    <FolderOpen className="h-4 w-4" />
+                                    <span className="hidden sm:inline">
+                                        {t("ponds:details.browser.view_folders")}
+                                    </span>
+                                </button>
+                            </div>
+
+                            < DownloadZipButton pondId={pond.id} pondName={pond.name} disabled={disableDownload} />
+                        </div>
                     </div>
 
                 
                     {!filesLoadedOnce ? (
-                    <Deferred data="files" fallback={<PondFilesTableSkeleton />}>
-                    <PondFilesTable
-                        files={files}
-                        canWrite={canWrite}
-                        showNewFilesBanner={showNewFilesBanner}
-                        onPreview={openPreview}
-                        onReloadFiles={onReloadFiles}
-                        onDeleteFile={(id) =>
-                            router.delete(destroyFile.url(id), {
-                                preserveScroll: true,
-                                preserveState: true,
-                                onSuccess: () =>
-                                    router.reload({ only: ["files"]})
-                            })
-                        }
-                    />
-                    </Deferred>
+                        <Deferred data="files" fallback={<PondFilesTableSkeleton />}>
+                            {filesView}
+                        </Deferred>
                     ) : (
-                    <PondFilesTable
-                        files={files}
-                        canWrite={canWrite}
-                        showNewFilesBanner={showNewFilesBanner}
-                        onPreview={openPreview}
-                        onReloadFiles={onReloadFiles}
-                        onDeleteFile={(id) =>
-                            router.delete(destroyFile.url(id), {
-                                preserveScroll: true,
-                                preserveState: true,
-                                onSuccess: () =>
-                                    router.reload({ only: ["files"]})
-                            })
-                        }
-                    />
+                        filesView
                     )}
                 </div>
 
                 {/* -------------------------------------------------------------- */}
-                {/* SHARE LINKS */}
+                {/* LINKS — Download, Upload oder beides                            */}
                 {/* -------------------------------------------------------------- */}
-                <PondShareLinksTable
+                <PondLinksTable
                     pondId={pond.id}
                     canWrite={canWrite}
                     forcePasswordForLinks={props.force_password_for_links}
                     minLengthPassword={props.min_length_password}
                     forceExpirationDate={props.force_expiration_date}
-                    onDeleteLink={(id) => {
-                        console.log("Delete link", id)
-                    }}
-                />
-
-                {/* -------------------------------------------------------------- */}
-                {/* EXTERNAL UPLOAD LINKS */}
-                {/* -------------------------------------------------------------- */}
-                <ExternalUploadLinksTable
-                    minLengthPassword={props.min_length_password}
-                    pondId={pond.id}
-                    canWrite={canWrite}
-                    forcePasswordForLinks={props.force_password_for_links}
-                    maxlinkduration={props.max_link_duration}
-                    forceexpirationdate={props.force_expiration_date}
+                    maxLinkDuration={props.max_link_duration}
                 />
 
                 {/* -------------------------------------------------------------- */}
@@ -777,7 +992,11 @@ function CollaboratorsSection({ pond, collaborators, availableUsers, isOwner }: 
     const [dialogOpen, setDialogOpen] = React.useState(false)
     const [comboOpen, setComboOpen] = React.useState(false)
     const [selectedUserId, setSelectedUserId] = React.useState<number | null>(null)
-    const [permission, setPermission] = React.useState<"read" | "write">("read")
+    // Auf einem Nur-Lesen-Team-Pond bewirkt "read" nichts — dort ist das
+    // Hinzufuegen nur sinnvoll, um Schreibrecht zu geben.
+    const defaultPermission: "read" | "write" =
+        pond.visibility === "team" ? "write" : "read"
+    const [permission, setPermission] = React.useState<"read" | "write">(defaultPermission)
     const [adding, setAdding] = React.useState(false)
     const [removeTarget, setRemoveTarget] = React.useState<Collaborator | null>(null)
 
@@ -795,7 +1014,7 @@ function CollaboratorsSection({ pond, collaborators, availableUsers, isOwner }: 
                 preserveState: true,
                 onSuccess: () => {
                     setSelectedUserId(null)
-                    setPermission("read")
+                    setPermission(defaultPermission)
                     setDialogOpen(false)
                     router.reload({ only: ["collaborators", "available_users"] })
                 },
@@ -816,16 +1035,39 @@ function CollaboratorsSection({ pond, collaborators, availableUsers, isOwner }: 
         })
     }
 
+    const isTeamPond = pond.visibility === "team"
+    const teamMayWrite = isTeamPond && pond.team_permission === "write"
+
+    // Auf einem Team-Pond mit Schreibrecht hat ohnehin jeder vollen Zugriff —
+    // ein Collaborator-Eintrag gewährt dort nichts Zusätzliches. Die Sektion
+    // würde nur Verwirrung stiften ("No collaborators yet" auf einem Pond,
+    // den das ganze Team bearbeiten darf).
+    if (teamMayWrite) {
+        return (
+            <div className="space-y-2">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    {t("ponds:details.collaborators.title")}
+                </h2>
+                <div className="rounded-lg border p-4 text-sm text-muted-foreground">
+                    {t("ponds:visibility.team_full_access_hint")}
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-2">
             {/* Header */}
             <div className="flex items-center justify-between">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
                     <Users className="h-5 w-5" />
-                    {t("ponds:details.collaborators.title")}
+                    {isTeamPond
+                        ? t("ponds:visibility.team_exceptions_title")
+                        : t("ponds:details.collaborators.title")}
                 </h2>
 
-                {isOwner && <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) { setSelectedUserId(null); setPermission("read"); } }}>
+                {isOwner && <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) { setSelectedUserId(null); setPermission(defaultPermission); } }}>
                     <DialogTrigger asChild>
                         <Button disabled={availableUsers.length === 0}>
                             <UserPlus className="h-4 w-4 mr-2" />
@@ -914,7 +1156,9 @@ function CollaboratorsSection({ pond, collaborators, availableUsers, isOwner }: 
             <div className="rounded-2xl border bg-background p-4">
                 {collaborators.length === 0 ? (
                     <p className="text-sm text-muted-foreground py-2">
-                        {t("ponds:details.collaborators.no_collaborators")}
+                        {isTeamPond
+                            ? t("ponds:visibility.team_no_exceptions")
+                            : t("ponds:details.collaborators.no_collaborators")}
                     </p>
                 ) : (
                     <table className="w-full text-sm">

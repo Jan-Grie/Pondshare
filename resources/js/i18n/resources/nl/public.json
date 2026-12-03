@@ -11,13 +11,25 @@
             "description": "Deze deellink is helaas verlopen en kan niet meer worden gebruikt."
         },
         "show": {
-            "file_one": "bestand",
-            "file_other": "bestanden",
+            "file_one": "{{count}} bestand",
+            "file_other": "{{count}} bestanden",
             "total_size": "Totale grootte",
             "select_all": "Alles selecteren",
             "no_files": "Deze share bevat geen bestanden.",
             "download_selected": "Geselecteerde bestanden ({{count}}) als ZIP downloaden",
             "download_all": "Alle bestanden als ZIP downloaden"
+        },
+        "browser": {
+            "root": "Alle bestanden",
+            "up": "Eén niveau omhoog",
+            "open": "Openen",
+            "download": "Downloaden",
+            "download_folder": "Map als ZIP downloaden",
+            "view_list": "Lijst",
+            "view_folders": "Mappen",
+            "file_count_one": "{{count}} bestand",
+            "file_count_other": "{{count}} bestanden",
+            "preview": "Voorbeeld"
         }
     },
     "upload": {
@@ -36,7 +48,8 @@
             "description": "Voer je naam in zodat de ontvanger weet van wie de bestanden zijn.",
             "name_label": "Jouw naam",
             "name_placeholder": "Jan de Vries",
-            "submit": "Doorgaan"
+            "submit": "Doorgaan",
+            "description_personal": "We hebben deze link naar {{email}} gestuurd. Upload je namens iemand anders, vul dan de juiste naam in."
         },
         "form": {
             "title": "Bestanden uploaden – {{name}}",
@@ -51,6 +64,11 @@
             "uploaded_count_one": "{{count}} bestand geüpload.",
             "uploaded_count_other": "{{count}} bestanden geüpload.",
             "uploaded_hint": "Je kunt bestanden verwijderen totdat de pagina opnieuw wordt geladen."
-        }
+        },
+        "section_title": "Bestanden toevoegen",
+        "dropzone_hint": "Sleep bestanden hierheen of klik om te kiezen",
+        "as_name": "als {{name}}",
+        "remove": "Verwijderen",
+        "network_error": "Netwerkfout"
     }
 }

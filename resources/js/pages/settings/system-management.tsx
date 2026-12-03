@@ -1,5 +1,5 @@
-import { Head, router, useForm } from '@inertiajs/react'
-import { Loader2, Plus, ServerCrash, Trash2, TriangleAlertIcon } from 'lucide-react'
+import { Head, router, useForm, usePage } from '@inertiajs/react'
+import { Loader2, Plus, Send, ServerCrash, Trash2, TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -88,6 +88,8 @@ export default function SystemManagement({ settings, linkSettings, domains, queu
                     <Separator />
                     <LinkSettingsSection linkSettings={linkSettings} />
                     <Separator />
+                    <MailTestSection />
+
                     <DomainsSection domains={domains} />
                     <Separator />
                     <QueueSection queue={queue} />
@@ -152,6 +154,72 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                     )}
                 </div>
             </form>
+        </section>
+    )
+}
+
+/**
+ * Testnachricht verschicken.
+ *
+ * Ohne diese Möglichkeit bleibt eine falsche SMTP-Konfiguration unsichtbar:
+ * Einladungen laufen über die Queue und scheitern dort still. Der Betreiber
+ * erfährt davon erst, wenn ein Kunde sich meldet, dass nichts angekommen ist.
+ */
+function MailTestSection() {
+    const { t } = useTranslation('settings')
+    const page = usePage()
+    // Ausdrücklich als string typisiert — ohne das leitet useForm aus einem
+    // any-Wert einen zu tiefen Typ ab und TypeScript bricht ab.
+    const ownEmail: string = (page.props as any)?.auth?.user?.email ?? ''
+    const flash = (page.props as any)?.flash ?? {}
+
+    const { data, setData, post, processing, errors, recentlySuccessful } = useForm<{ email: string }>({
+        email: ownEmail,
+    })
+
+    function send(e: React.FormEvent) {
+        e.preventDefault()
+        post('/settings/system/test-mail', { preserveScroll: true })
+    }
+
+    return (
+        <section className="space-y-4">
+            <HeadingSmall
+                title={t('system_management.mail_test_title')}
+                description={t('system_management.mail_test_description')}
+            />
+            <form onSubmit={send} className="flex max-w-sm gap-2">
+                <div className="flex-1">
+                    <Input
+                        type="email"
+                        value={data.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                        placeholder={t('system_management.mail_test_placeholder')}
+                    />
+                    <InputError message={errors.email} className="mt-1" />
+                </div>
+                <Button type="submit" disabled={processing || !data.email.trim()}>
+                    <Send className="mr-1 h-4 w-4" />
+                    {t('system_management.mail_test_button')}
+                </Button>
+            </form>
+            {flash.success && (
+                <p className="text-sm text-green-600">{flash.success}</p>
+            )}
+
+            {/* Die eigentliche Fehlermeldung des Mailservers — der Grund,
+                warum diese Funktion ueberhaupt existiert. */}
+            {flash.error && (
+                <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    {flash.error}
+                </p>
+            )}
+
+            {recentlySuccessful && !flash.success && !flash.error && (
+                <p className="text-sm text-green-600">
+                    {t('system_management.mail_test_queued')}
+                </p>
+            )}
         </section>
     )
 }

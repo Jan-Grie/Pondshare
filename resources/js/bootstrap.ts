@@ -1,13 +1,10 @@
-import { configureEcho } from "@laravel/echo-react";
+/**
+ * Früher wurde hier Echo konfiguriert — mit auskommentierten
+ * VITE_REVERB_*-Werten, die beim Bauen ins Bundle gewandert wären.
+ *
+ * Die Konfiguration liegt jetzt in app.tsx und liest die Werte zur Laufzeit
+ * aus meta-Tags, die der Server ausliefert. Damit funktioniert ein und
+ * dasselbe Image unter jeder Domain.
+ */
 
-configureEcho({
-    broadcaster: "reverb",
-    // key: import.meta.env.VITE_REVERB_APP_KEY,
-    // wsHost: import.meta.env.VITE_REVERB_HOST,
-    // wsPort: import.meta.env.VITE_REVERB_PORT,
-    // wssPort: import.meta.env.VITE_REVERB_PORT,
-    // forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
-    // enabledTransports: ['ws', 'wss'],
-});
-
-
+export {}

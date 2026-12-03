@@ -44,6 +44,18 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 
+        {{-- Verbindungsdaten fuer Reverb.
+
+             Zur Laufzeit ausgeliefert statt beim Bauen eingebacken: Mit
+             VITE_REVERB_* im Bundle braeuchte jede Installation mit eigener
+             Domain ein eigenes Image. --}}
+        @php($broadcast = \App\Support\BroadcastClientConfig::toArray())
+        <meta name="broadcast-enabled" content="{{ $broadcast['enabled'] ? '1' : '0' }}">
+        <meta name="broadcast-key" content="{{ $broadcast['key'] }}">
+        <meta name="broadcast-host" content="{{ $broadcast['host'] }}">
+        <meta name="broadcast-port" content="{{ $broadcast['port'] }}">
+        <meta name="broadcast-scheme" content="{{ $broadcast['scheme'] }}">
+
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @inertiaHead

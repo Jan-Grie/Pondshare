@@ -10,7 +10,6 @@
   "created_at": "Created at",
   "shared_links": "Shared Links",
   "actions": "Actions",
-
   "table": {
     "name": "Pond Name",
     "files": "Files",
@@ -19,26 +18,17 @@
     "shared_links": "Shared Links",
     "actions": "Actions",
     "no_files": "No files uploaded yet"
-
   },
-
   "search_placeholder": "Search for a name",
-
   "delete_confirm_title": "Are you sure?",
   "delete_confirm_message": "Do you really want to delete this pond?",
   "delete_confirm_yes": "Yes, delete",
   "cancel": "Cancel",
-
   "pagination_no_entries": "No entries available",
   "pagination_showing": "Showing {{start}}–{{end}} of {{total}} entries",
-
   "no_entries_found": "No entries found",
   "shared_with_me": "Shared",
-
   "create": "Create",
-  
-  
-  
   "details": {
     "title": "Pond Details",
     "summary": "{{count}} files · Created {{date}} · {{size}}",
@@ -63,13 +53,13 @@
       "pending": "Scan pending",
       "clean": "No threats found",
       "infected": "Threats detected",
-      "failed": "Scan failed"
+      "failed": "Scan failed",
+      "skipped": "Not scanned — no virus scanner is configured"
     },
-
     "edit_pond_title": "Edit Pond",
     "edit_pond_description": "Update the pond details below.",
     "edit_pond_name_label": "Pond Name",
-    "edit_pond_name_placeholder": "Enter pond name",    
+    "edit_pond_name_placeholder": "Enter pond name",
     "table": {
       "name": "Name",
       "size": "Size",
@@ -80,7 +70,6 @@
       "scan_status": "Scan Status",
       "no_files": "No files in this pond."
     },
-
     "share_links": {
       "title": "Share links",
       "filter_placeholder": "Filter share links...",
@@ -91,8 +80,7 @@
         "password": "Password",
         "downloads": "Downloads",
         "actions": "Actions"
-      },          
-      
+      },
       "delete_title": "Delete share link",
       "delete_message": "Do you really want to delete the link \"{{name}}\"?",
       "no_entries": "No share links available.",
@@ -100,7 +88,6 @@
       "success": "Share link created successfully!",
       "success_description": "You can now share your link with others."
     },
-    
     "upload_links": {
       "title": "Upload links",
       "filter_placeholder": "Filter upload links...",
@@ -112,7 +99,6 @@
         "downloads": "Downloads",
         "actions": "Actions"
       },
-
       "delete_title": "Delete upload link",
       "delete_message": "Do you really want to delete the link \"{{name}}\"?",
       "no_entries": "No upload links available.",
@@ -143,7 +129,91 @@
       "col_actions": "Actions"
     },
     "reload_files": "Reload files",
-    "owned_by": "Created by {{name}}"
+    "owned_by": "Created by {{name}}",
+    "links": {
+      "title": "Links",
+      "create_title": "Create link",
+      "edit_title": "Edit link",
+      "create_button": "Create link",
+      "dialog_description": "Choose what this link allows. Everything can be changed later.",
+      "field_name": "Name",
+      "field_capabilities": "What the link allows",
+      "field_password": "Password",
+      "field_expires": "Expiry date",
+      "optional": "(optional)",
+      "cap_download_title": "Download",
+      "cap_download_hint": "Recipients see the files in the pond and can download them.",
+      "cap_upload_title": "Upload",
+      "cap_upload_hint": "Recipients can add files to the pond — without an account.",
+      "cap_download_short": "Download",
+      "cap_upload_short": "Upload",
+      "cap_required": "A link must allow at least one of the two.",
+      "cap_both_hint": "Both active: recipients can take files and add their own — through the same address.",
+      "password_unchanged": "Leave unchanged",
+      "password_min": "At least {{count}} characters.",
+      "remove_password": "Remove password protection",
+      "copy": "Copy address",
+      "copied": "Address copied",
+      "created": "Link created",
+      "updated": "Link saved",
+      "deleted": "Link deleted",
+      "delete_failed": "Could not delete link",
+      "delete_title": "Delete link?",
+      "delete_description": "“{{name}}” will be permanently removed. Anyone holding the address will lose access.",
+      "empty": "No links yet. Create one to share files or receive them.",
+      "search_placeholder": "Search links …",
+      "table": {
+        "name": "Name",
+        "capabilities": "Allows",
+        "created_at": "Created",
+        "expires_at": "Expires",
+        "password": "Password",
+        "usage": "Usage",
+        "actions": "Actions"
+      },
+      "generate": "Generate",
+      "show": "Show",
+      "hide": "Hide",
+      "copy_password": "Copy password",
+      "note_it_down": "Note the password now — only a hash is stored and it cannot be shown again later."
+    },
+    "folders": {
+      "or": "or",
+      "pick_folder": "Choose folder"
+    },
+    "browser": {
+      "root": "Pond",
+      "empty_folder": "This folder is empty.",
+      "file_count_one": "{{count}} file",
+      "file_count_other": "{{count}} files",
+      "view_list": "List",
+      "view_folders": "Folders",
+      "up": "Up one level",
+      "open": "Open",
+      "download": "Download",
+      "upload_into": "Uploads go into {{folder}}",
+      "download_folder": "Download folder as ZIP"
+    },
+    "upload_retry": "Retry {{attempt}}…",
+    "recipients": {
+      "label": "Recipients",
+      "column": "Recipients",
+      "hint": "Add addresses and each one gets its own link — so you can see who opened it and revoke individual access.",
+      "email_placeholder": "address@client.com",
+      "name_placeholder": "Name (optional)",
+      "invalid_email": "That does not look like a valid address.",
+      "duplicate": "That address is already in the list.",
+      "remove": "Remove",
+      "sent": "sent",
+      "opened_one": "opened {{count}}×",
+      "opened_other": "opened {{count}}×",
+      "send_now": "Send invitations now",
+      "send_hint": "New recipients receive an email with their personal link.",
+      "send_hint_password": "New recipients receive two emails: one with the link, one with the password.",
+      "password_separate": "The password is sent in its own message and is not part of the invitation. It cannot be resent later — only a hash is stored.",
+      "general_link_note": "The general link stays valid alongside and works independently of this list.",
+      "summary": "{{total}} ({{opened}} opened)"
+    }
   },
   "share_dialog": {
     "create_title": "Create Share Link",
@@ -180,5 +250,18 @@
     "create_button": "Create",
     "share_title": "Share upload link",
     "share_text": "Here is your new upload link."
-  }  
+  },
+  "visibility": {
+    "label": "Visibility",
+    "private_title": "Private",
+    "private_hint": "Only you and people you explicitly add.",
+    "team_title": "Entire team",
+    "team_hint": "Every user of this installation has access.",
+    "team_readonly": "Team can only view and download",
+    "changeable_later": "Can be changed at any time.",
+    "badge_team": "Team",
+    "team_full_access_hint": "This pond is open to the entire team — every user of this installation can view, upload and delete files. There is no need to add individual people here.",
+    "team_exceptions_title": "Exceptions",
+    "team_no_exceptions": "No exceptions. The team can view and download — here you can grant individual people write access on top."
+  }
 }

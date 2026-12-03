@@ -2,15 +2,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatBytes } from '@/lib/formatBytes';
-import { downloadFile, downloadZip } from '@/routes/shares';
+import { downloadFile, downloadZip, previewFile } from '@/routes/shares';
+import PreviewDialog from '@/components/PreviewDialog';
 import { Head } from '@inertiajs/react';
-import { Download } from 'lucide-react';
+import { Download, Eye } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import PublicUploadSection from '@/pages/public/PublicUploadSection';
+import PublicFilesBrowser from '@/pages/public/PublicFilesBrowser';
+import { FolderOpen, List } from 'lucide-react';
 
 interface ShareFile {
     id: number;
     name: string;
+    /** Ordner innerhalb des Ponds, Leerstring = direkt im Pond. */
+    folder?: string;
     extension: string;
     mime_type: string;
     previewable: boolean;
@@ -26,11 +32,31 @@ interface ShowProps {
         total_size_bytes: number;
     };
     files: ShareFile[];
+    /** Erlaubt der Link zusätzlich Uploads? Dann erscheint der Upload-Bereich. */
+    can_upload?: boolean;
+    uploader_name?: string | null;
 }
 
-export default function Show({ token, pond, files }: ShowProps) {
+export default function Show({ token, pond, files, can_upload = false, uploader_name }: ShowProps) {
     const { t } = useTranslation('public');
     const [selectedFiles, setSelectedFiles] = useState<Set<number>>(new Set());
+
+    // Flache Liste zum Überblicken, Ordner-Ansicht zum Durchklicken.
+    const [view, setView] = useState<'list' | 'folders'>('list');
+
+    // Nur anbieten, wenn es überhaupt Ordner gibt — sonst wäre der Umschalter
+    // ein Knopf ohne Wirkung.
+    const hasFolders = files.some((f) => (f.folder ?? '') !== '');
+
+    // Vorschau. Die Route gab es schon, die Oberfläche hat sie nie genutzt.
+    const previewable = files.filter((f) => f.previewable);
+    const [previewIndex, setPreviewIndex] = useState(-1);
+    const current = previewIndex >= 0 ? previewable[previewIndex] : null;
+
+    const openPreview = (file: ShareFile) => {
+        const i = previewable.findIndex((f) => f.id === file.id);
+        if (i >= 0) setPreviewIndex(i);
+    };
 
     const allSelected = files.length > 0 && selectedFiles.size === files.length;
     const someSelected = selectedFiles.size > 0 && !allSelected;
@@ -67,7 +93,7 @@ export default function Show({ token, pond, files }: ShowProps) {
     return (
         <div className="flex min-h-svh items-center justify-center bg-muted p-6">
             <Head title={pond.name} />
-            <Card className="w-full max-w-xl rounded-xl">
+            <Card className={`w-full rounded-xl ${can_upload ? "max-w-2xl" : "max-w-xl"}`}>
                 <CardContent className="p-6">
                     <div className="mb-4">
                         <h1 className="text-xl font-semibold">{pond.name}</h1>
@@ -77,7 +103,48 @@ export default function Show({ token, pond, files }: ShowProps) {
                         </p>
                     </div>
 
-                    {files.length > 0 && (
+                    {files.length > 0 && hasFolders && (
+                        <div className="mb-2 flex justify-end">
+                            <div className="flex rounded-lg border p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setView('list')}
+                                    className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition ${
+                                        view === 'list'
+                                            ? 'bg-accent font-medium'
+                                            : 'text-muted-foreground hover:bg-accent/50'
+                                    }`}
+                                >
+                                    <List className="h-4 w-4" />
+                                    {t('share.browser.view_list')}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setView('folders')}
+                                    className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition ${
+                                        view === 'folders'
+                                            ? 'bg-accent font-medium'
+                                            : 'text-muted-foreground hover:bg-accent/50'
+                                    }`}
+                                >
+                                    <FolderOpen className="h-4 w-4" />
+                                    {t('share.browser.view_folders')}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {files.length > 0 && view === 'folders' && (
+                        <PublicFilesBrowser
+                            token={token}
+                            files={files}
+                            selectedFiles={selectedFiles}
+                            onToggleFile={toggleFile}
+                            onPreview={openPreview}
+                        />
+                    )}
+
+                    {files.length > 0 && view === 'list' && (
                         <>
                             <div className="flex items-center gap-3 border-b py-2">
                                 <Checkbox
@@ -94,12 +161,29 @@ export default function Show({ token, pond, files }: ShowProps) {
                                             checked={selectedFiles.has(file.id)}
                                             onCheckedChange={() => toggleFile(file.id)}
                                         />
-                                        <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                                            {file.name}.{file.extension}
+                                        <span className="grid min-w-0 flex-1">
+                                            {file.folder && (
+                                                <span className="truncate text-xs text-muted-foreground">
+                                                    {file.folder}/
+                                                </span>
+                                            )}
+                                            <span className="truncate text-sm font-medium">
+                                                {file.name}.{file.extension}
+                                            </span>
                                         </span>
                                         <span className="shrink-0 text-sm text-muted-foreground">
                                             {formatBytes(file.size)}
                                         </span>
+                                        {file.previewable && (
+                                            <button
+                                                type="button"
+                                                onClick={() => openPreview(file)}
+                                                title={t('share.browser.preview')}
+                                                className="shrink-0 text-green-600 hover:text-green-800"
+                                            >
+                                                <Eye className="h-4 w-4" />
+                                            </button>
+                                        )}
                                         <a href={downloadFile.url({ token, file: file.id })}>
                                             <Button size="sm">
                                                 <Download className="mr-1.5 h-4 w-4" />
@@ -117,6 +201,16 @@ export default function Show({ token, pond, files }: ShowProps) {
                             {t('share.show.no_files')}
                         </p>
                     )}
+
+                    {can_upload && (
+                        <div className="mt-4">
+                            <PublicUploadSection
+                                token={token}
+                                prefix="shares"
+                                uploaderName={uploader_name}
+                            />
+                        </div>
+                    )}
                 </CardContent>
 
                 {files.length > 0 && (
@@ -130,6 +224,18 @@ export default function Show({ token, pond, files }: ShowProps) {
                     </CardFooter>
                 )}
             </Card>
+
+            <PreviewDialog
+                open={current !== null}
+                onOpenChange={(open) => !open && setPreviewIndex(-1)}
+                title={current ? `${current.name}.${current.extension}` : ''}
+                mimeType={current?.mime_type ?? ''}
+                url={current ? previewFile.url({ token, file: current.id }) : ''}
+                hasPrevious={previewIndex > 0}
+                hasNext={previewIndex >= 0 && previewIndex < previewable.length - 1}
+                onPrevious={() => setPreviewIndex((i) => Math.max(0, i - 1))}
+                onNext={() => setPreviewIndex((i) => Math.min(previewable.length - 1, i + 1))}
+            />
         </div>
     );
 }

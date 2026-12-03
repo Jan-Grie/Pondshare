@@ -10,9 +10,32 @@ import { usePage }  from '@inertiajs/react';
 import i18n from './i18n';
 import "@/bootstrap";
 
-configureEcho({
-    broadcaster: 'reverb',
-});
+/**
+ * Verbindungsdaten aus den meta-Tags lesen, die der Server ausliefert.
+ *
+ * Bewusst nicht aus import.meta.env: Diese Werte landen beim Bauen fest im
+ * Bundle, und das Image waere dann an eine Domain gebunden.
+ */
+function meta(name: string): string {
+    return document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content ?? '';
+}
+
+const broadcastEnabled = meta('broadcast-enabled') === '1';
+
+if (broadcastEnabled) {
+    const scheme = meta('broadcast-scheme') || 'https';
+    const port = Number(meta('broadcast-port')) || (scheme === 'https' ? 443 : 80);
+
+    configureEcho({
+        broadcaster: 'reverb',
+        key: meta('broadcast-key'),
+        wsHost: meta('broadcast-host'),
+        wsPort: port,
+        wssPort: port,
+        forceTLS: scheme === 'https',
+        enabledTransports: ['ws', 'wss'],
+    });
+}
 
 
 
