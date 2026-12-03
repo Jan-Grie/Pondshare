@@ -20,6 +20,28 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Hinter einem Reverse Proxy.
+        //
+        // Der Proxy beendet HTTPS und reicht die Anfrage per HTTP weiter.
+        // Ohne diese Angabe hält Laravel die Verbindung für unverschlüsselt
+        // und setzt http:// in Freigabe-Links und Mails — Browser blockieren
+        // solche Inhalte auf einer HTTPS-Seite.
+        //
+        // Bewusst ohne Voreinstellung: Wer den Weiterleitungs-Kopfzeilen
+        // traut, ohne einen Proxy davor zu haben, lässt zu, dass ein Besucher
+        // seine eigene Herkunftsadresse behauptet. Der Docker-Stack setzt die
+        // Variable, weil dort ein Proxy zum Aufbau gehört.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(
+                at: $proxies === '*' ? '*' : explode(',', $proxies),
+                headers: Request::HEADER_X_FORWARDED_FOR
+                    | Request::HEADER_X_FORWARDED_HOST
+                    | Request::HEADER_X_FORWARDED_PORT
+                    | Request::HEADER_X_FORWARDED_PROTO
+                    | Request::HEADER_X_FORWARDED_AWS_ELB,
+            );
+        }
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

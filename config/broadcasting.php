@@ -44,6 +44,21 @@ return [
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
             ],
+
+            /*
+             * Verbindungsdaten für den Browser.
+             *
+             * Leer lassen ist der Normalfall: Dann verbindet sich der Browser
+             * zur Adresse der Anwendung selbst, und der Webserver im Container
+             * leitet /app intern an Reverb weiter. Ein Reverse-Proxy-Eintrag
+             * genügt, kein zweiter offener Port.
+             *
+             * Nur setzen, wenn Reverb unter einer eigenen Adresse erreichbar
+             * sein soll.
+             */
+            'client_host'   => env('REVERB_CLIENT_HOST'),
+            'client_port'   => env('REVERB_CLIENT_PORT'),
+            'client_scheme' => env('REVERB_CLIENT_SCHEME'),
         ],
 
         'pusher' => [

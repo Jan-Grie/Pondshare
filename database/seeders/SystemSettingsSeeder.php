@@ -34,10 +34,14 @@ class SystemSettingsSeeder extends Seeder
                 'key'   => 'max_links_expiration_days',
                 'value' => '360',
             ],
-            [
-                'key'   => 'default_quota_bytes',
-                'value' => '5368709120',
-            ],
+            // default_quota_bytes wird bewusst NICHT vorbelegt.
+            //
+            // Ein hier gesetzter Wert hätte Vorrang vor
+            // DEFAULT_USER_QUOTA_GB aus der Umgebung — eine frische
+            // Installation würde die Einstellung aus dem Portainer-Stack
+            // also stillschweigend ignorieren. Leer lassen heisst: die
+            // Umgebung bestimmt, bis ein Admin es ausdrücklich ändert.
+
             [
                 'key'   => 'quota_email_warning_threshold',
                 'value' => '80',

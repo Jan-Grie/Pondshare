@@ -41,6 +41,15 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            // Flash-Meldungen ans Frontend durchreichen.
+            //
+            // Zahlreiche Controller setzen ->with('success', …) beziehungsweise
+            // ->with('error', …); ohne diese Freigabe erreichte davon nichts
+            // die Oberfläche — Fehlermeldungen verschwanden stillschweigend.
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error'   => fn () => $request->session()->get('error'),
+            ],
             'app_name' => SystemSetting::appName(),
             'app_logo' => SystemSetting::appLogoUrl(),
             'quote' => ['message' => trim($message), 'author' => trim($author)],

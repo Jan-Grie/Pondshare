@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
                 'active'                => true,
                 'must_change_password'  => true,
                 'role_id'               => 1,
-                'quota_bytes'           => 10737418240,         
+                'quota_bytes'           => \App\Models\SystemSetting::defaultQuotaBytes(),         
             ]);
         }
     }
