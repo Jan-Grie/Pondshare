@@ -13,7 +13,7 @@ class PondCollaboratorController extends Controller
 {
     public function store(Request $request, Pond $pond): RedirectResponse
     {
-        abort_unless($pond->user_id === Auth::id(), 403);
+        $this->authorize('manageCollaborators', $pond);
 
         $validated = $request->validate([
             'email' => ['required', 'email', 'exists:users,email'],
@@ -36,7 +36,7 @@ class PondCollaboratorController extends Controller
 
     public function destroy(Pond $pond, User $user): RedirectResponse
     {
-        abort_unless($pond->user_id === Auth::id(), 403);
+        $this->authorize('manageCollaborators', $pond);
 
         PondCollaborator::where('pond_id', $pond->id)
             ->where('user_id', $user->id)

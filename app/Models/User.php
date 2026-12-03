@@ -84,10 +84,42 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->files()->withTrashed()->sum('size');
     }
 
-    public function QuotaRemaining(): int
+    /**
+     * Gilt für diesen Nutzer ein Limit?
+     *
+     * NULL in quota_bytes heisst unbegrenzt. Der Wert kommt beim Anlegen aus
+     * DEFAULT_USER_QUOTA_GB; steht der auf 0, bleibt er NULL.
+     */
+    public function hasQuotaLimit(): bool
     {
-        $remaining = $this->quota_bytes - $this->usedQuota();
-        return max(0, $remaining);
+        return $this->quota_bytes !== null;
+    }
+
+    /**
+     * Verbleibender Platz, oder null bei unbegrenzt.
+     */
+    public function QuotaRemaining(): ?int
+    {
+        if (! $this->hasQuotaLimit()) {
+            return null;
+        }
+
+        return max(0, $this->quota_bytes - $this->usedQuota());
+    }
+
+    /**
+     * Passt die angegebene Menge noch ins Kontingent?
+     *
+     * Einzige Stelle, an der das entschieden wird — die Upload-Pfade rufen
+     * sie auf, statt die Rechnung jeweils selbst anzustellen.
+     */
+    public function canStore(int $additionalBytes): bool
+    {
+        if (! $this->hasQuotaLimit()) {
+            return true;
+        }
+
+        return $this->usedQuota() + $additionalBytes <= $this->quota_bytes;
     }
 
     public function hasRole(string $roleName): bool
@@ -102,13 +134,21 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function adjustQuota(int $bytesDelta): void
     {
+        // Bei unbegrenzt gibt es nichts anzupassen.
+        if (! $this->hasQuotaLimit()) {
+            return;
+        }
+
         $this->quota_bytes = max(0, $this->quota_bytes + $bytesDelta);
         $this->save();
     }
 
-        public function getQuotaBytes(): int
+    /**
+     * Kontingent in Bytes, oder null bei unbegrenzt.
+     */
+    public function getQuotaBytes(): ?int
     {
-        return (int) $this->quota_bytes;
+        return $this->quota_bytes === null ? null : (int) $this->quota_bytes;
     }
 
     public function getUsedBytes(): int
@@ -116,10 +156,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->usedQuota();
     }
 
-        public function quotaPercent(): float
+    /**
+     * Auslastung in Prozent. Bei unbegrenzt immer 0 — es gibt nichts
+     * auszulasten.
+     */
+    public function quotaPercent(): float
     {
         $max = $this->getQuotaBytes();
-        if ($max <= 0) {
+
+        if ($max === null || $max <= 0) {
             return 0.0;
         }
 

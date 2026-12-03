@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 
 use App\Models\Pond;
-use App\Models\PondCollaborator;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -25,27 +25,26 @@ class PondController extends Controller
     {
         $user = Auth::user();
 
-        // Own ponds
-        $ownPonds = $user->ponds()->orderBy('created_at', 'desc')->get();
-
-        // Ponds the user is a collaborator on
-        $collaboratorPondIds = PondCollaborator::where('user_id', $user->id)->pluck('pond_id');
-        $collaborativePonds = Pond::whereIn('id', $collaboratorPondIds)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $mapPond = fn($pond, bool $isOwner) => [
-            'id' => $pond->id,
-            'name' => $pond->name,
-            'created_at' => $pond->created_at,
-            'files_count' => $pond->files()->count(),
-            'size_bytes' => $pond->activeFilesSize(),
-            'shared_links_count' => $pond->shareLinks()->count(),
-            'is_owner' => $isOwner,
-        ];
-
-        $ponds = $ownPonds->map(fn($p) => $mapPond($p, true))
-            ->concat($collaborativePonds->map(fn($p) => $mapPond($p, false)));
+        // Eigene, Team- und geteilte Ponds in einer Abfrage. Der Scope kennt
+        // dieselbe Regel wie PondPolicy; Dubletten entstehen dabei nicht.
+        $ponds = Pond::accessibleBy($user)
+            ->get()
+            ->map(fn($pond) => [
+                'id' => $pond->id,
+                'name' => $pond->name,
+                'created_at' => $pond->created_at,
+                'files_count' => $pond->files()->count(),
+                'size_bytes' => $pond->activeFilesSize(),
+                'shared_links_count' => $pond->links()->count(),
+                'is_owner' => $pond->user_id === $user->id,
+                'visibility' => $pond->visibility,
+            ])
+            // Eigene Ponds zuerst, danach nach Alter — wie vor der
+            // Zusammenlegung der drei Einzelabfragen.
+            ->sortBy([
+                fn($a, $b) => ($b['is_owner'] <=> $a['is_owner']),
+                fn($a, $b) => ($b['created_at'] <=> $a['created_at']),
+            ]);
 
         return Inertia::render('ponds/index', [
             'ponds' => $ponds->values(),
@@ -57,37 +56,40 @@ class PondController extends Controller
     {
         $pond = Pond::with([
             'files.user',
-            'shareLinks',
+            'links.recipients',
             'collaborators.user',
             'user',
         ])->findOrFail($id);
 
-        //Get Share Links
-        $shareLinks = [
-            'newLinkPlaceholder' => env('APP_URL') . '/shares',
-            'items' => $pond->shareLinks->map(function ($link) {
-                return [
-                    'id' => $link->id,
-                    'name' => $link->name,
-                    'created_at' => $link->created_at,
-                    'expires_at' => $link->expires_at ? $link->expires_at : null,
-                    'has_password' => !empty($link->password_hash),
-                    'downloads' => $link->download_count ?? 0,
-                    'full_url' => route('shares.show', ['token' => $link->token])
-                ];
-            })->toArray(),
-        ];
+        $this->authorize('view', $pond);
 
-        $uploadLinks = [
-            'items' => $pond->externalUploadLinks->map(function ($link){
+        // Eine Liste statt zweier. Was ein Link darf, steht in can_download
+        // und can_upload — die Oberfläche zeigt das als Abzeichen an.
+        $links = [
+            'newLinkPlaceholder' => config('app.url') . '/shares',
+            'items' => $pond->links->map(function ($link) {
                 return [
                     'id' => $link->id,
                     'name' => $link->name,
                     'created_at' => $link->created_at,
-                    'expires_at' => $link->expires_at ? $link->expires_at : null,
-                    'has_password' => !empty($link->password_hash),
+                    'expires_at' => $link->expires_at ?: null,
+                    'has_password' => $link->password_enabled,
+                    'can_download' => $link->allowsDownload(),
+                    'can_upload' => $link->allowsUpload(),
+                    'recipients' => $link->recipients->map(fn($r) => [
+                        'id'             => $r->id,
+                        'email'          => $r->email,
+                        'name'           => $r->name,
+                        'sent_at'        => $r->sent_at,
+                        'last_opened_at' => $r->last_opened_at,
+                        'open_count'     => $r->open_count,
+                        'revoked'        => $r->revoked_at !== null,
+                    ])->values(),
+                    'downloads' => $link->download_count ?? 0,
                     'uploads' => $link->upload_count ?? 0,
-                    'full_url' => route('uploads.show', ['token' => $link->token])
+                    'full_url' => $link->allowsDownload()
+                        ? route('shares.show', ['token' => $link->token])
+                        : route('uploads.show', ['token' => $link->token]),
                 ];
             })->toArray(),
         ];
@@ -113,9 +115,19 @@ class PondController extends Controller
             ->toArray();
 
         $isOwner = $pond->user_id === Auth::id();
-        $myPermission = $isOwner
-            ? null
-            : optional($pond->collaborators->firstWhere('user_id', Auth::id()))->permission;
+
+        // Effektives Recht: ein ausdrücklicher Collaborator-Eintrag sticht das
+        // Team-Recht. Ohne Eintrag gilt auf Team-Ponds das Team-Recht, sonst
+        // kein Zugriff. Die Oberfläche blendet Aktionen danach aus — sie muss
+        // deshalb dasselbe Ergebnis sehen wie die Policy.
+        $explicit = optional($pond->collaborators->firstWhere('user_id', Auth::id()))->permission;
+
+        $myPermission = match (true) {
+            $isOwner              => null,
+            $explicit === 'write' => 'write',
+            $pond->isTeamVisible() => $pond->teamPermission(),
+            default               => $explicit,
+        };
 
         return Inertia::render('ponds/pond-detailed', [
             'pond' => [
@@ -126,6 +138,8 @@ class PondController extends Controller
                 'is_owner' => $isOwner,
                 'my_permission' => $myPermission,
                 'owner_name' => $pond->user?->name,
+                'visibility' => $pond->visibility,
+                'team_permission' => $pond->team_permission,
             ],
             'files' => Inertia::defer(fn () =>
                 $pond->files()
@@ -137,6 +151,7 @@ class PondController extends Controller
                         return [
                             'id' => $file->id,
                             'name' => $file->name . '.' . $file->extension,
+                            'folder' => $file->folder(),
                             'human_size' => $file->human_size,
                             'uploaded_at' => $file->created_at,
                             'uploader' => $file->user_id
@@ -154,8 +169,7 @@ class PondController extends Controller
                         ];
                 })
             ),
-            'shareLinks' => $shareLinks,
-            'uploadLinks' => $uploadLinks,
+            'links' => $links,
             'collaborators' => $collaborators,
             'available_users' => $availableUsers,
             'force_password_for_links' => SystemSetting::forcePasswordForLinks(),
@@ -167,16 +181,22 @@ class PondController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', Pond::class);
+
         //Validate the request
-        $request->validate([
+        $validated = $request->validate([
             "name" => "required|string|max:100",
+            "visibility" => ['nullable', Rule::in(Pond::VISIBILITIES)],
+            "team_permission" => ['nullable', Rule::in(Pond::PERMISSIONS)],
         ]);
 
         $user = Auth::user();
 
         //Create New Pond for the current user
         $pond = $user->ponds()->create([
-            'name' => $request->input('name'),
+            'name' => $validated['name'],
+            'visibility' => $validated['visibility'] ?? Pond::VISIBILITY_PRIVATE,
+            'team_permission' => $validated['team_permission'] ?? 'write',
         ]);
 
         ActivityLogger::log($user->id, 'pond_created', 'Created pond "' . $pond->name . '"', ['pond_id' => $pond->id]);
@@ -202,9 +222,20 @@ class PondController extends Controller
 
         $validated = $request->validate([
             "name" => ["required", "string", "min:1", "max:255"],
+            "visibility" => ['nullable', Rule::in(Pond::VISIBILITIES)],
+            "team_permission" => ['nullable', Rule::in(Pond::PERMISSIONS)],
         ]);
 
-        $pond->update($validated);
+        // Sichtbarkeit darf nur der Eigentümer ändern — Umbenennen steht auch
+        // Write-Collaborators offen, die Zugriffsregeln aber nicht.
+        if (! Auth::user()->can('manageCollaborators', $pond)) {
+            unset($validated['visibility'], $validated['team_permission']);
+        }
+
+        $pond->update(array_filter(
+            $validated,
+            fn($value) => $value !== null
+        ));
 
         return Redirect::route("ponds.show", $pond->id)
             ->with('success', __('messages.pond_updated'));

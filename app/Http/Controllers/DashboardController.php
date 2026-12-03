@@ -11,12 +11,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 use App\Models\ActivityLog;
-use App\Models\ShareLink;
+use App\Models\Link;
 use App\Models\Pond;
 use App\Models\PondDailyDownload;
 use App\Models\File;
 use App\Models\SystemSetting;
-use App\Models\ExternalUploadLink;
 
 
 class DashboardController extends Controller
@@ -46,8 +45,9 @@ class DashboardController extends Controller
 
         $userPondIds = Pond::where('user_id', $user->id)->pluck('id');
 
-        //Get Expiring Share Links
-        $expiringShareLinks = ShareLink::whereHas('pond', function($query) use ($user){
+        // Bald ablaufende Links. Seit der Zusammenführung ist "Share-Link"
+        // kein eigener Typ mehr — der Typ ergibt sich aus den Fähigkeiten.
+        $expiringShareLinks = Link::whereHas('pond', function($query) use ($user){
                 $query->where('user_id', $user->id);
             })
             ->whereNotNull('expires_at')
@@ -59,19 +59,23 @@ class DashboardController extends Controller
                     'pondID' => $link->pond->id,
                     'pondName' => $link->pond->name,
                     'name' => $link->name,
-                    'type' => "share",
+                    'type' => $link->allowsBoth()
+                        ? 'both'
+                        : ($link->allowsDownload() ? 'share' : 'upload'),
                     'expires_at' => $link->expires_at,
                 ];
             });
 
-        $activeUploadLinksCount = ExternalUploadLink::whereIn('pond_id', $userPondIds)
+        $activeUploadLinksCount = Link::whereIn('pond_id', $userPondIds)
+            ->where('can_upload', true)
             ->where(function($q) {
                 $q->whereNull('expires_at')
                   ->orWhere('expires_at', '>', Carbon::now());
             })
             ->count();
 
-        $expiringUploadLinksCount = ExternalUploadLink::whereIn('pond_id', $userPondIds)
+        $expiringUploadLinksCount = Link::whereIn('pond_id', $userPondIds)
+            ->where('can_upload', true)
             ->whereNotNull('expires_at')
             ->whereBetween('expires_at', [Carbon::now(), Carbon::now()->addDays(7)])
             ->count();
@@ -126,7 +130,7 @@ class DashboardController extends Controller
 
         $fileCount = File::whereIn("pond_id", $pondIds)->count();
 
-        $downloadCount = ShareLink::whereIn("pond_id", $pondIds)->sum("download_count");
+        $downloadCount = Link::whereIn("pond_id", $pondIds)->sum("download_count");
 
         $averageFileSize = $fileCount > 0
             ? (int) round($usedBytes / $fileCount)
@@ -162,7 +166,7 @@ class DashboardController extends Controller
 
         $topFileType = $topFileType ? strtoupper($topFileType) : null;
 
-        $activeLinks = ShareLink::whereIn("pond_id", $pondIds)
+        $activeLinks = Link::whereIn("pond_id", $pondIds)
                 ->where(function($q) {
                     $q->whereNull("expires_at")
                       ->orWhere("expires_at", ">", Carbon::now());  
