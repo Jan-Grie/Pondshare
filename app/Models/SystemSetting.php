@@ -49,9 +49,25 @@ class SystemSetting extends Model
         return (int) static::getValue('max_links_expiration_days', 365);
     }
 
-    public static function defaultQuotaBytes(): int
+    /**
+     * Standard-Kontingent für neue Nutzer, oder null bei unbegrenzt.
+     *
+     * Zwei Quellen, bewusst in dieser Reihenfolge: Ein im Admin-Bereich
+     * gesetzter Wert hat Vorrang. Ist dort nichts hinterlegt, gilt
+     * DEFAULT_USER_QUOTA_GB aus der Umgebung — so lässt sich eine
+     * Installation per Portainer-Stack vorkonfigurieren, ohne dass jemand
+     * sich erst anmelden muss.
+     */
+    public static function defaultQuotaBytes(): ?int
     {
-        return (int) static::getValue('default_quota_bytes', 5368709120);
+        $configured = static::getValue('default_quota_bytes');
+
+        if ($configured !== null && $configured !== '') {
+            // 0 im Admin-Bereich heisst hier ebenfalls unbegrenzt.
+            return (int) $configured > 0 ? (int) $configured : null;
+        }
+
+        return config('pondshare.default_user_quota_bytes');
     }
 
     public static function quotaWarningThresholdPercent(): int
@@ -87,5 +103,33 @@ class SystemSetting extends Model
     public static function appLogoUrl(): ?string
     {
         return static::getValue('app_logo', null);
+    }
+
+    /**
+     * Grösste zulässige Einzeldatei.
+     *
+     * Seit der Umstellung auf stückweise Übertragung sagen
+     * upload_max_filesize und post_max_size nichts mehr über die mögliche
+     * Dateigrösse aus — sie begrenzen nur noch ein einzelnes Stück. Das
+     * eigentliche Limit gehört deshalb in die Anwendung und ist hier
+     * konfigurierbar.
+     *
+     * Standard: 5 GB.
+     */
+    public static function maxUploadBytes(): int
+    {
+        return (int) static::getValue('max_upload_bytes', 5 * 1024 ** 3);
+    }
+
+    /**
+     * Grösse eines einzelnen Stücks.
+     *
+     * Klein genug, um unter jedem vernünftigen post_max_size und
+     * Proxy-Limit zu bleiben; gross genug, um den Overhead pro Anfrage
+     * nicht dominieren zu lassen.
+     */
+    public static function uploadChunkBytes(): int
+    {
+        return (int) static::getValue('upload_chunk_bytes', 5 * 1024 * 1024);
     }
 }

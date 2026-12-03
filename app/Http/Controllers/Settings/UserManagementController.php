@@ -18,6 +18,19 @@ use Inertia\Response;
 
 class UserManagementController extends Controller
 {
+    /**
+     * Eingabe in Gigabyte zu Bytes, oder null bei unbegrenzt.
+     *
+     * 0 im Formular heisst unbegrenzt — in der Datenbank wird das als NULL
+     * abgelegt, weil 0 dort „gar nichts erlaubt" bedeutet.
+     */
+    private function quotaFromGigabytes($gigabytes): ?int
+    {
+        $gb = (float) $gigabytes;
+
+        return $gb > 0 ? (int) round($gb * 1024 ** 3) : null;
+    }
+
     private function requireAdmin(): void
     {
         abort_unless(Auth::user()->isAdmin(), 403);
@@ -71,7 +84,7 @@ class UserManagementController extends Controller
             'email' => $validated['email'],
             'password' => $plainPassword,
             'role_id' => $validated['role_id'],
-            'quota_bytes' => (int) ($validated['quota_gb'] * 1024 * 1024 * 1024),
+            'quota_bytes' => $this->quotaFromGigabytes($validated['quota_gb']),
             'active' => $validated['active'] ?? true,
             'email_verified_at' => now(),
             'locale' => 'de',
@@ -110,7 +123,7 @@ class UserManagementController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'role_id' => $validated['role_id'],
-            'quota_bytes' => (int) ($validated['quota_gb'] * 1024 * 1024 * 1024),
+            'quota_bytes' => $this->quotaFromGigabytes($validated['quota_gb']),
             'active' => $validated['active'] ?? $user->active,
             'email_verified_at' => ($validated['email_verified'] ?? false)
                 ? ($user->email_verified_at ?? now())

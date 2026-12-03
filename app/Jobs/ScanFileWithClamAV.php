@@ -31,6 +31,31 @@ class ScanFileWithClamAV implements ShouldQueue
         $scan = FileScan::findOrFail($this->scanId);
         $file = File::findOrFail($this->fileId);
 
+        // Kein Scanner eingerichtet.
+        //
+        // Der Abbruch gehört hierher und nicht an die vier Stellen, die den
+        // Auftrag abschicken: Wird der Scanner später nachgerüstet, holt
+        // `clamav:rescan-failed` die übersprungenen Dateien nach.
+        //
+        // Ohne diese Abfrage bekäme jede Datei "failed" — die Voreinstellung
+        // liefert keinen ClamAV mit, der Verbindungsversuch scheitert, und
+        // die Oberfläche meldete für jeden Upload einen Fehlschlag.
+        if (! config('clamav.enabled')) {
+            $scan->update([
+                'status'  => 'skipped',
+                'message' => 'Virenprüfung ist nicht eingerichtet.',
+            ]);
+
+            $file->update([
+                'scan_status' => 'skipped',
+                'scanned_at'  => now(),
+            ]);
+
+            event(new FileScanFinished($file, $scan));
+
+            return;
+        }
+
         try {
             Log::info('ClamAV scan started', [
                 'file_id' => $file->id,

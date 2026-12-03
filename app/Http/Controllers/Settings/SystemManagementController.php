@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Mail\MailConfigurationTest;
 use App\Models\AllowedEmailDomain;
 use App\Models\File;
 use App\Models\Pond;
@@ -11,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -210,6 +212,37 @@ class SystemManagementController extends Controller
         $domain->delete();
 
         return back();
+    }
+
+    /**
+     * Testnachricht verschicken.
+     *
+     * Ohne diese Möglichkeit bleibt eine falsche SMTP-Konfiguration
+     * unsichtbar: Einladungen laufen über die Queue, scheitern dort still,
+     * und der Betreiber erfährt es frühestens, wenn ein Kunde sich meldet.
+     *
+     * Bewusst synchron und mit durchgereichter Fehlermeldung — der Zweck
+     * ist ja gerade, den Fehler zu sehen.
+     */
+    public function sendTestMail(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        try {
+            Mail::to($data['email'])
+                ->locale($request->user()?->locale ?? config('app.locale'))
+                ->send(new MailConfigurationTest($request->user()?->email ?? 'system'));
+        } catch (\Throwable $e) {
+            return back()->with('error', __('Sending failed: :message', [
+                'message' => $e->getMessage(),
+            ]));
+        }
+
+        return back()->with('success', __('Test email sent to :email.', [
+            'email' => $data['email'],
+        ]));
     }
 
     public function clearFailedJobs(): RedirectResponse
