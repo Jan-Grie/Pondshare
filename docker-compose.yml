@@ -1,159 +1,205 @@
-version: "3.9"
+# =============================================================================
+# Pondshare — Stack für Portainer
+#
+# Zum Loslegen genügt eine einzige Variable: APP_URL. Alles andere hat eine
+# brauchbare Voreinstellung oder wird beim ersten Start erzeugt und im
+# storage-Volume gesichert (APP_KEY, Reverb-Zugangsdaten).
+#
+# Nach aussen führt genau ein Port: 80 am Dienst `app`. WebSockets laufen
+# über denselben Port — im Reverse Proxy ist also ein einziger Eintrag nötig.
+#
+# Optionale Dienste:
+#   Mailversand   — MAIL_HOST setzen, sonst landen Mails nur im Log
+#   Virenprüfung  — COMPOSE_PROFILES=clamav setzen
+# =============================================================================
+
+x-app: &app
+  image: ghcr.io/jan-grie/pondshare:${PONDSHARE_TAG:-latest}
+  restart: unless-stopped
+  environment: &app-env
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: ${APP_URL:?APP_URL muss gesetzt sein, z. B. https://pondshare.example.com}
+
+    # Leer lassen: Der erste Start erzeugt einen Schlüssel und legt ihn im
+    # storage-Volume ab. Ein eigener Wert hat Vorrang.
+    APP_KEY: ${APP_KEY:-}
+
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_DATABASE: ${POSTGRES_DB:-pondshare}
+    DB_USERNAME: ${POSTGRES_USER:-pondshare}
+    DB_PASSWORD: ${POSTGRES_PASSWORD:-pondshare}
+
+    QUEUE_CONNECTION: database
+    CACHE_STORE: database
+    SESSION_DRIVER: database
+
+    # Hinter einem Reverse Proxy kommt die Anfrage per HTTP herein, von aussen
+    # aber per HTTPS. Ohne diesen Hinweis baut Laravel http://-Adressen in
+    # Mails und Freigabe-Links — die Browser blockieren sie dann als
+    # unsichere Inhalte.
+    TRUSTED_PROXIES: "*"
+
+    # Standard-Speicherkontingent je Nutzer in GB. 0 = unbegrenzt.
+    DEFAULT_USER_QUOTA_GB: ${DEFAULT_USER_QUOTA_GB:-0}
+
+    # --- Mailversand (optional) ---------------------------------------------
+    # Ohne MAIL_HOST schreibt Laravel Mails in die Logdatei, statt sie zu
+    # senden. Einladungen erreichen dann niemanden — für Empfänger-Links
+    # wird der Versand also gebraucht.
+    MAIL_MAILER: ${MAIL_MAILER:-log}
+    MAIL_HOST: ${MAIL_HOST:-}
+    MAIL_PORT: ${MAIL_PORT:-587}
+    MAIL_USERNAME: ${MAIL_USERNAME:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_SCHEME: ${MAIL_SCHEME:-tls}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-pondshare@localhost}
+    MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Pondshare}
+
+    # --- Live-Aktualisierung -------------------------------------------------
+    # Leer lassen: werden beim ersten Start erzeugt und gesichert.
+    REVERB_APP_ID: ${REVERB_APP_ID:-}
+    REVERB_APP_KEY: ${REVERB_APP_KEY:-}
+    REVERB_APP_SECRET: ${REVERB_APP_SECRET:-}
+
+    # Wo die Anwendung Reverb erreicht — innerhalb des Stack-Netzes, per
+    # HTTP und ohne Umweg über den Reverse Proxy.
+    #
+    # Nicht zu verwechseln mit dem Weg des Browsers: Der verbindet sich auf
+    # die öffentliche Adresse aus APP_URL, und der Webserver reicht /app
+    # intern weiter. Beide Wege führen zum selben Dienst, haben aber
+    # verschiedene Adressen — fehlen diese drei Zeilen, baut die Anwendung
+    # die Adresse "https://:443" zusammen und jede Benachrichtigung
+    # scheitert.
+    REVERB_HOST: reverb
+    REVERB_PORT: "8080"
+    REVERB_SCHEME: http
+
+    # --- Virenprüfung (optional) --------------------------------------------
+    # Ohne Scanner bekommen Dateien den Zustand "nicht geprüft" — der Upload
+    # gelingt trotzdem.
+    CLAMAV_ENABLED: ${CLAMAV_ENABLED:-false}
+    CLAMAV_SOCKET: tcp://clamav:3310
+
+    # --- Anmeldung über Microsoft Entra (optional) ---------------------------
+    AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+    AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:-}
+    AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+    AZURE_REDIRECT_URI: ${AZURE_REDIRECT_URI:-}
+  volumes:
+    - storage:/var/www/html/storage
+  networks:
+    - pondshare
 
 services:
-  init_app_code:
-    image: registry.griesenbeck.net/pondshare/shareitself:latest
-    container_name: pondshare_init_app_code
-    restart: "no"
-    command: sh -c "cp -R /var/www/html/. /mnt && chown -R www-data:www-data /mnt"
-    volumes:
-      - app_code:/mnt
-    networks:
-      - pondshare
-
+  # ---------------------------------------------------------------------------
+  # Webserver — nginx und PHP-FPM.
+  #
+  # Übernimmt zugleich die Migrationen. Die anderen Rollen warten über
+  # depends_on auf seine Bereitschaft, damit sie nicht gegen eine halb
+  # migrierte Datenbank laufen.
+  # ---------------------------------------------------------------------------
   app:
-    image: registry.griesenbeck.net/pondshare/shareitself:latest
-    container_name: pondshare_app
-    restart: unless-stopped
-    environment:
-      APP_ENV: production
-      APP_DEBUG: "false"
-      APP_URL: https://example.com
-      APP_KEY: "base64:CHANGEME_RUN_php_artisan_key_generate_show"
-
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: pondshare
-      DB_USERNAME: pondshare
-      DB_PASSWORD: changeme
-
-      QUEUE_CONNECTION: database
-
-      REVERB_APP_ID: pondshare
-      REVERB_APP_KEY: changeme
-      REVERB_APP_SECRET: changeme
-      REVERB_HOST: 0.0.0.0
-      REVERB_PORT: 8080
-      REVERB_SCHEME: https
-
-      VITE_REVERB_APP_KEY: ivbycj6sruuzjlcaffma
-      VITE_REVERB_HOST: dockertest.pondshare.com
-      VITE_REVERB_PORT: 8081
-      VITE_REVERB_SCHEME: https
-
-      CLAMAV_HOST: clamav
-      CLAMAV_PORT: 3310
-
-      RUN_MIGRATIONS: "true"
-      RUN_SEED: "false"
-
-    volumes:
-      - app_code:/var/www/html
-      - storage:/var/www/html/storage
-    depends_on:
-      - init_app_code
-      - mysql
-      - clamav
-    networks:
-      - pondshare
-
-  apache:
-    image: registry.griesenbeck.net/pondshare/pondshare-apache:latest
-    container_name: pondshare_apache
-    restart: unless-stopped
+    <<: *app
     ports:
-      - "80:80"
-    volumes:
-      - app_code:/var/www/html
-      - storage:/var/www/html/storage
+      - "${HTTP_PORT:-8080}:80"
     depends_on:
-      - init_app_code
-      - app
-      - reverb
-    networks:
-      - pondshare
+      postgres:
+        condition: service_healthy
 
+  # ---------------------------------------------------------------------------
+  # Warteschlange — Mailversand, Virenprüfung, ZIP-Erzeugung
+  # ---------------------------------------------------------------------------
   queue:
-    image: registry.griesenbeck.net/pondshare/shareitself:latest
-    container_name: pondshare_queue
-    restart: unless-stopped
-    command: php artisan queue:work --sleep=3 --tries=3
-    environment:
-      APP_ENV: production
-      APP_DEBUG: "false"
-      APP_KEY: "base64:CHANGEME_RUN_php_artisan_key_generate_show"
-
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: pondshare
-      DB_USERNAME: pondshare
-      DB_PASSWORD: changeme
-
-      CLAMAV_HOST: clamav
-      CLAMAV_PORT: 3310
+    <<: *app
+    command: ["/usr/local/bin/role.sh", "queue"]
+    # Der Healthcheck aus dem Image fragt den Webserver ab — hier läuft
+    # keiner. Ohne diese Abschaltung meldete Portainer den Container
+    # dauerhaft als defekt, obwohl er seine Arbeit tut.
+    healthcheck:
+      disable: true
     depends_on:
-      - mysql
-      - app
-    networks:
-      - pondshare
+      app:
+        condition: service_healthy
 
+  # ---------------------------------------------------------------------------
+  # WebSockets. Nicht nach aussen geöffnet — der Webserver reicht /app weiter.
+  # ---------------------------------------------------------------------------
   reverb:
-    image: registry.griesenbeck.net/pondshare/shareitself:latest
-    container_name: pondshare_reverb
-    restart: unless-stopped
-    command: php artisan reverb:start
-    environment:
-      APP_ENV: production
-      APP_KEY: "base64:CHANGEME_RUN_php_artisan_key_generate_show"
-      REVERB_HOST: 0.0.0.0
-      REVERB_PORT: 8080
-    ports:
-      # No host mapping needed; Apache proxies internally. Change if you need external access.
-      - "8081:8080"
+    <<: *app
+    command: ["/usr/local/bin/role.sh", "reverb"]
+    # Der Healthcheck aus dem Image fragt den Webserver ab — hier läuft
+    # keiner. Ohne diese Abschaltung meldete Portainer den Container
+    # dauerhaft als defekt, obwohl er seine Arbeit tut.
+    healthcheck:
+      disable: true
     depends_on:
-      - app
-    networks:
-      - pondshare
+      app:
+        condition: service_healthy
 
-  mysql:
-    image: mysql:8.0
-    container_name: pondshare_mysql
+  # ---------------------------------------------------------------------------
+  # Zeitplaner — räumt abgebrochene Uploads und abgelaufene Links weg
+  # ---------------------------------------------------------------------------
+  scheduler:
+    <<: *app
+    command: ["/usr/local/bin/role.sh", "scheduler"]
+    # Der Healthcheck aus dem Image fragt den Webserver ab — hier läuft
+    # keiner. Ohne diese Abschaltung meldete Portainer den Container
+    # dauerhaft als defekt, obwohl er seine Arbeit tut.
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: pondshare
-      MYSQL_USER: pondshare
-      MYSQL_PASSWORD: changeme
-      MYSQL_ROOT_PASSWORD: rootpassword
+      POSTGRES_DB: ${POSTGRES_DB:-pondshare}
+      POSTGRES_USER: ${POSTGRES_USER:-pondshare}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pondshare}
     volumes:
-      - mysql:/var/lib/mysql
+      - postgres:/var/lib/postgresql/data
+    # Der Webserver wartet auf diese Prüfung, bevor er migriert.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pondshare} -d ${POSTGRES_DB:-pondshare}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
     networks:
       - pondshare
 
+  # ---------------------------------------------------------------------------
+  # Virenprüfung — abgeschaltet, solange COMPOSE_PROFILES=clamav fehlt.
+  #
+  # ClamAV belegt rund ein Gigabyte Arbeitsspeicher, allein für die
+  # Signaturen. Das soll niemand zahlen, der es nicht braucht.
+  #
+  # Kein Port nach aussen: Der Scanner ist nur im Stack-Netz erreichbar.
+  # ---------------------------------------------------------------------------
   clamav:
-    image: clamav/clamav:latest
-    container_name: pondshare_clamav
+    image: clamav/clamav:stable
     restart: unless-stopped
-    environment:
-      FRESHCLAM_CHECKS: 24
-    ports:
-      - "3310:3310"
+    profiles: ["clamav"]
     volumes:
       - clamav:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
     networks:
       - pondshare
 
 volumes:
-  mysql:
-    driver: local
   storage:
-    driver: local
+  postgres:
   clamav:
-    driver: local
-  app_code:
-    driver: local
 
 networks:
   pondshare:
-    driver: bridge
