@@ -7,7 +7,7 @@ Zusammenfassung:
 - eigenes Docker Image
 - Portainer One-Click-Deploy
 - Laravel + Queue + Reverb
-- MySQL
+- PostgreSQL (pgvector)
 - ClamAV
 - kein SSH nötig
 
@@ -23,7 +23,7 @@ Container:
 - nginx – Webserver
 - queue – Laravel Queue Worker
 - reverb – Laravel Reverb Server
-- mysql – Datenbank
+- postgres – Datenbank (pgvector/pgvector:pg17)
 - clamav – Virenscanner
 
 ## Portainer: Stack (kurz)
@@ -37,8 +37,21 @@ Container:
 Pflicht:
 - `APP_URL`
 - `DB_PASSWORD`
-- `MYSQL_PASSWORD`
-- `MYSQL_ROOT_PASSWORD`
+- `POSTGRES_PASSWORD`
+
+Mailversand (fuer Empfaenger-Links noetig):
+- `MAIL_HOST`
+- `MAIL_PORT`
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD`
+- `MAIL_FROM_ADDRESS`
+
+Ohne diese Angaben landen Einladungen nur im Log. Die Werte muessen sowohl
+beim `app`- als auch beim `queue`-Container stehen — versendet wird vom
+Queue-Worker.
+
+Optional:
+- `DEFAULT_USER_QUOTA_GB` — Standard-Kontingent je Nutzer in GB, `0` = unbegrenzt
 
 Reverb (einmalig):
 - `REVERB_APP_KEY`
@@ -94,7 +107,7 @@ Hinweis: Wenn du `--push` mit buildx nutzt, wird das Image direkt in das Registr
 ## Hinweise
 - Setze `APP_KEY` in Portainer nur, wenn du denselben Key in allen Containern verwenden willst. Besser: leer lassen und das `entrypoint.sh` erzeugt einen Key beim ersten Start.
 - Niemals Secrets im Git-Repo committen.
-- MySQL Volume regelmäßig sichern.
+- Postgres-Volume regelmäßig sichern (`pg_dump` oder Volume-Backup).
 
 ## Nächste Schritte (optional)
 - Ich kann dir eine `entrypoint.sh`-Erklärung, ein Nginx-Config-Diagramm oder eine GitHub Action zum Image-Build liefern.
