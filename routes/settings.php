@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/system', [SystemManagementController::class, 'index'])->name('system.management');
     Route::patch('settings/system', [SystemManagementController::class, 'updateSettings'])->name('system.settings.update');
     Route::patch('settings/system/link-settings', [SystemManagementController::class, 'updateLinkSettings'])->name('system.link-settings.update');
+    Route::post('settings/system/test-mail', [SystemManagementController::class, 'sendTestMail'])->name('system.test-mail');
     Route::post('settings/system/domains', [SystemManagementController::class, 'storeDomain'])->name('system.domains.store');
     Route::delete('settings/system/domains/{domain}', [SystemManagementController::class, 'destroyDomain'])->name('system.domains.destroy');
     Route::delete('settings/system/failed-jobs', [SystemManagementController::class, 'clearFailedJobs'])->name('system.failed-jobs.clear');

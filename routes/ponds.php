@@ -2,12 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use App\Models\ShareLink;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PondController;
 use App\Http\Controllers\PondFileController;
-use App\Http\Controllers\ShareLinkController;
-use App\Http\Controllers\ExternalUploadLinkController;
+use App\Http\Controllers\ChunkedUploadController;
+use App\Http\Controllers\LinkController;
 
 
 
@@ -31,51 +30,50 @@ Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(f
 
     Route::delete('/ponds/files/{file}', [PondFileController::class, 'destroy'])->name('ponds.files.destroy');
     Route::post('/ponds/files/{id}/restore', [PondFileController::class, 'restore'])->name('ponds.files.restore');
-    
-    Route::post('/ponds/{pond}/share-links', [ShareLinkController::class, 'store'])->name('ponds.share-links.store');
-    Route::delete('/ponds/{pond}/share-links/{share_link}', [ShareLinkController::class, 'destroy'])->name('ponds.share-links.destroy');
 
-    Route::put('/ponds/{pond}/share-links/{shareLink}', [ShareLinkController::class, 'update'])
-    ->name('ponds.share-links.update');
-
-    Route::patch('/share-links/{shareLink}/extend', [ShareLinkController::class, 'extend'])
-    ->name('share-links.extend');
-
-    Route::put("/ponds/{pond}", [PondController::class, 'update'])->name('ponds.update');
-
+    Route::put('/ponds/{pond}', [PondController::class, 'update'])->name('ponds.update');
 
     Route::get('/files/{file}/preview', [PondFileController::class, 'preview'])->name('files.preview');
     Route::get('/files/{file}/download', [PondFileController::class, 'download'])->name('files.download');
     Route::get('/ponds/{pond}/download-zip', [PondFileController::class, 'downloadZip'])->name('ponds.downloadZip');
-    
 
-// Upload-Link anlegen
-Route::post('/ponds/{pond}/upload-links', [ExternalUploadLinkController::class, 'store'])
-    ->name('ponds.upload-links.store');
+    // --- Stueckweiser Upload ---------------------------------------------
+    // Grosse Dateien werden in Stuecken uebertragen; bricht die Verbindung
+    // ab, wird am letzten bestaetigten Offset fortgesetzt.
 
-// Upload-Link bearbeiten
-Route::put('/ponds/{pond}/upload-links/{externalUploadLink}', [ExternalUploadLinkController::class, 'update'])
-    ->name('ponds.upload-links.update');
+    Route::post('/ponds/{pond}/uploads', [ChunkedUploadController::class, 'beginForPond'])
+        ->name('ponds.uploads.begin');
 
-// Upload-Link löschen
-Route::delete('/ponds/{pond}/upload-links/{uploadLink}', [ExternalUploadLinkController::class, 'destroy'])
-    ->name('ponds.upload-links.destroy');
+    Route::post('/uploads/{token}/chunk', [ChunkedUploadController::class, 'chunk'])
+        ->name('uploads.chunk');
 
-    // Erstellen
-    Route::post(
-        '/ponds/{pond}/external-upload-links',
-        [ExternalUploadLinkController::class, 'store']
-    )->name('ponds.external-upload-links.store');
+    Route::get('/uploads/{token}/status', [ChunkedUploadController::class, 'status'])
+        ->name('uploads.status');
 
-    // Bearbeiten
-    Route::put(
-        '/ponds/{pond}/external-upload-links/{uploadLink}',
-        [ExternalUploadLinkController::class, 'update']
-    )->name('ponds.external-upload-links.update');
+    Route::post('/uploads/{token}/complete', [ChunkedUploadController::class, 'complete'])
+        ->name('uploads.complete');
 
-    // Löschen
-    Route::delete('/uploads/{uploadLink}', [ExternalUploadLinkController::class, 'destroy'])
-    ->name('uploads.destroy');
+    Route::delete('/uploads/{token}', [ChunkedUploadController::class, 'abort'])
+        ->name('uploads.abort');
+
+    // --- Links -----------------------------------------------------------
+    // Seit der Zusammenführung gibt es eine Route-Gruppe statt zweier.
+    // Was ein Link darf, steht in can_download / can_upload.
+
+    Route::post('/ponds/{pond}/links', [LinkController::class, 'store'])
+        ->name('ponds.links.store');
+
+    Route::put('/ponds/{pond}/links/{link}', [LinkController::class, 'update'])
+        ->name('ponds.links.update');
+
+    Route::delete('/ponds/{pond}/links/{link}', [LinkController::class, 'destroy'])
+        ->name('ponds.links.destroy');
+
+    Route::patch('/links/{link}/extend', [LinkController::class, 'extend'])
+        ->name('links.extend');
+
+    Route::post('/ponds/{pond}/links/{link}/resend', [LinkController::class, 'resend'])
+        ->name('ponds.links.resend');
 
 });
 
