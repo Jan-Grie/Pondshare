@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <style>
+    @media (prefers-color-scheme: dark) { .ps-tile { fill: #FFFFFF } }
+  </style>
+  <defs>
+    <clipPath id="ps-fav-ufer">
+      <rect x="6.5" y="6.5" width="51" height="51" rx="10.5"/>
+    </clipPath>
+    <mask id="ps-fav" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" rx="17" fill="#fff"/>
+      <g clip-path="url(#ps-fav-ufer)">
+        <circle cx="25" cy="39" r="7" fill="#000"/>
+        <circle cx="25" cy="39" r="18" fill="none" stroke="#000" stroke-width="7"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="17" class="ps-tile" fill="#2F4A3A" mask="url(#ps-fav)"/>
+</svg>

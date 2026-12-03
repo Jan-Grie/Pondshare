@@ -163,7 +163,7 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
     const hasActivity = uploadingFiles.length > 0 || uploadedFiles.length > 0;
 
     return (
-        <div className="flex min-h-svh items-center justify-center bg-muted p-6">
+        <div className="flex min-h-svh items-center justify-center bg-muted p-6 dark:bg-background">
             <Head title={t('upload.form.title', { name: pond.name })} />
             <Card className="w-full max-w-xl rounded-xl">
                 <CardContent className="p-6">

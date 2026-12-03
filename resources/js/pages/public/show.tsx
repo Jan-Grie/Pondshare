@@ -91,7 +91,7 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
         : t('share.show.download_all');
 
     return (
-        <div className="flex min-h-svh items-center justify-center bg-muted p-6">
+        <div className="flex min-h-svh items-center justify-center bg-muted p-6 dark:bg-background">
             <Head title={pond.name} />
             <Card className={`w-full rounded-xl ${can_upload ? "max-w-2xl" : "max-w-xl"}`}>
                 <CardContent className="p-6">

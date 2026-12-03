@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <clipPath id="ps-app-ufer">
+      <rect x="6.5" y="6.5" width="51" height="51" rx="10.5"/>
+    </clipPath>
+    <mask id="ps-app" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" rx="17" fill="#fff"/>
+      <g clip-path="url(#ps-app-ufer)">
+        <circle cx="25" cy="39" r="6" fill="#000"/>
+        <circle cx="25" cy="39" r="15" fill="none" stroke="#000" stroke-width="5.5"/>
+        <circle cx="25" cy="39" r="27" fill="none" stroke="#000" stroke-width="5.5"/>
+      </g>
+    </mask>
+  </defs>
+  <rect width="1024" height="1024" fill="#2F4A3A"/>
+  <g transform="translate(204.8 204.8) scale(9.600000)">
+    <rect width="64" height="64" rx="17" fill="#FFFFFF" mask="url(#ps-app)"/>
+  </g>
+</svg>

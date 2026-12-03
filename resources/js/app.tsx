@@ -1,14 +1,13 @@
 import '../css/app.css';
 
+import '@/bootstrap';
 import { createInertiaApp } from '@inertiajs/react';
+import { configureEcho } from '@laravel/echo-react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { initializeTheme } from './hooks/use-appearance';
-import { configureEcho } from '@laravel/echo-react';
-import { usePage }  from '@inertiajs/react';
 import i18n from './i18n';
-import "@/bootstrap";
 
 /**
  * Verbindungsdaten aus den meta-Tags lesen, die der Server ausliefert.
@@ -17,14 +16,18 @@ import "@/bootstrap";
  * Bundle, und das Image waere dann an eine Domain gebunden.
  */
 function meta(name: string): string {
-    return document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content ?? '';
+    return (
+        document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+            ?.content ?? ''
+    );
 }
 
 const broadcastEnabled = meta('broadcast-enabled') === '1';
 
 if (broadcastEnabled) {
     const scheme = meta('broadcast-scheme') || 'https';
-    const port = Number(meta('broadcast-port')) || (scheme === 'https' ? 443 : 80);
+    const port =
+        Number(meta('broadcast-port')) || (scheme === 'https' ? 443 : 80);
 
     configureEcho({
         broadcaster: 'reverb',
@@ -36,9 +39,6 @@ if (broadcastEnabled) {
         enabledTransports: ['ws', 'wss'],
     });
 }
-
-
-
 
 let appName = import.meta.env.VITE_APP_NAME || 'Pondshare';
 
@@ -54,8 +54,10 @@ createInertiaApp({
 
         const locale =
             (props.initialPage.props as any)?.auth?.user?.locale ?? 'en';
-        
-        const sharedAppName = (props.initialPage.props as any)?.app_name ?? (props.initialPage.props as any)?.name;
+
+        const sharedAppName =
+            (props.initialPage.props as any)?.app_name ??
+            (props.initialPage.props as any)?.name;
         if (sharedAppName) {
             appName = sharedAppName as string;
         }
@@ -66,12 +68,12 @@ createInertiaApp({
             root.render(
                 <StrictMode>
                     <App {...props} />
-                </StrictMode>
+                </StrictMode>,
             );
         })();
     },
     progress: {
-        color: '#4B5563',
+        color: '#2F4A3A', // Moor
     },
 });
 

@@ -19,15 +19,22 @@ interface UploadUploaderProps {
     recipient?: string | null;
 }
 
-export default function UploadUploader({ token, suggested, recipient }: UploadUploaderProps) {
+export default function UploadUploader({
+    token,
+    suggested,
+    recipient,
+}: UploadUploaderProps) {
     const { t } = useTranslation('public');
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10 dark:bg-background">
             <Head title={t('upload.uploader.title')} />
             <div className="flex w-full max-w-md flex-col gap-6">
-                <Link href={home()} className="flex items-center gap-2 self-center font-medium">
+                <Link
+                    href={home()}
+                    className="flex items-center gap-2 self-center font-medium"
+                >
                     <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-9 fill-current text-black dark:text-white" />
+                        <AppLogoIcon className="size-9" />
                     </div>
                 </Link>
 
@@ -36,20 +43,30 @@ export default function UploadUploader({ token, suggested, recipient }: UploadUp
                         <div className="mb-6 flex flex-col items-center gap-3 text-center">
                             <UserRound className="h-12 w-12 text-muted-foreground" />
                             <div>
-                                <h1 className="text-xl font-semibold">{t('upload.uploader.title')}</h1>
+                                <h1 className="text-xl font-semibold">
+                                    {t('upload.uploader.title')}
+                                </h1>
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     {recipient
-                                        ? t('upload.uploader.description_personal', { email: recipient })
+                                        ? t(
+                                              'upload.uploader.description_personal',
+                                              { email: recipient },
+                                          )
                                         : t('upload.uploader.description')}
                                 </p>
                             </div>
                         </div>
 
-                        <Form {...storeUploader.form(token)} className="flex flex-col gap-4">
+                        <Form
+                            {...storeUploader.form(token)}
+                            className="flex flex-col gap-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="uploader_name">{t('upload.uploader.name_label')}</Label>
+                                        <Label htmlFor="uploader_name">
+                                            {t('upload.uploader.name_label')}
+                                        </Label>
                                         <Input
                                             id="uploader_name"
                                             type="text"
@@ -57,11 +74,19 @@ export default function UploadUploader({ token, suggested, recipient }: UploadUp
                                             autoFocus
                                             required
                                             defaultValue={suggested ?? ''}
-                                            placeholder={t('upload.uploader.name_placeholder')}
+                                            placeholder={t(
+                                                'upload.uploader.name_placeholder',
+                                            )}
                                         />
-                                        <InputError message={errors.uploader_name} />
+                                        <InputError
+                                            message={errors.uploader_name}
+                                        />
                                     </div>
-                                    <Button type="submit" className="w-full" disabled={processing}>
+                                    <Button
+                                        type="submit"
+                                        className="w-full"
+                                        disabled={processing}
+                                    >
                                         {processing && <Spinner />}
                                         {t('upload.uploader.submit')}
                                     </Button>

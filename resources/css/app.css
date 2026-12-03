@@ -1,11 +1,42 @@
 @import 'tailwindcss';
 
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   Instrument Sans - selbst ausgeliefert.
+
+   Pondshare laeuft auf dem eigenen Server, deshalb auch die Schrift lokal
+   statt ueber die Google-API. Die Datei ist ein variabler Schnitt und deckt
+   400, 500 und 600 mit einem Download ab.
+   --------------------------------------------------------------------------- */
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/instrument-sans-latin.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+        U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/instrument-sans-latin-ext.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+        U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 @theme {
     --font-sans:
@@ -13,9 +44,61 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /* Eckradien laut Styleguide: 6 Badges innen, 10 Buttons und Felder,
+       12 kleine Karten (--ps-radius-md), 16 Karten und Dialoge. */
+    --radius-sm: var(--ps-radius-sm);
+    --radius-md: var(--ps-radius);
+    --radius-lg: var(--ps-radius-lg);
+    --radius-xl: var(--ps-radius-lg);
+
+    /* Schriftskala */
+    --text-display: 3rem; /* 48 */
+    --text-display--line-height: 1.05;
+    --text-display--font-weight: 600;
+    --text-display--letter-spacing: -0.03em;
+
+    --text-h1: 2rem; /* 32 */
+    --text-h1--line-height: 1.2;
+    --text-h1--font-weight: 600;
+    --text-h1--letter-spacing: -0.02em;
+
+    --text-h2: 1.375rem; /* 22 */
+    --text-h2--line-height: 1.3;
+    --text-h2--font-weight: 600;
+    --text-h2--letter-spacing: -0.01em;
+
+    --text-body: 0.9375rem; /* 15 */
+    --text-body--line-height: 1.55;
+    --text-body--font-weight: 400;
+
+    --text-small: 0.8125rem; /* 13 */
+    --text-small--line-height: 1.45;
+    --text-small--font-weight: 400;
+
+    --text-label: 0.8125rem; /* 13 */
+    --text-label--line-height: 1.3;
+    --text-label--font-weight: 500;
+    --text-label--letter-spacing: 0.02em;
+
+    /* Markenfarben als Utilities: bg-moor, text-sekundaer, border-linie ... */
+    --color-moor: #2f4a3a;
+    --color-moor-dunkel: #243a2d;
+    --color-moorgrund: #1b201c;
+    --color-schilf: #a9c1a0;
+    --color-schilf-hell: #c2d4bb;
+    --color-nebel: #f1f4ef;
+    --color-nacht: #121512;
+    --color-linie: #e2e7e2;
+    --color-sekundaer: #5b6760;
+
+    --color-erfolg: var(--ps-success);
+    --color-erfolg-flaeche: var(--ps-success-bg);
+    --color-warnung: var(--ps-warning);
+    --color-warnung-flaeche: var(--ps-warning-bg);
+    --color-fehler: var(--ps-danger);
+    --color-fehler-flaeche: var(--ps-danger-bg);
+    --color-info: var(--ps-info);
+    --color-info-flaeche: var(--ps-info-bg);
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -61,75 +144,109 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ---------------------------------------------------------------------------
+   Design-Tokens, Styleguide Seite 10
+   --------------------------------------------------------------------------- */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    /* Marke */
+    --ps-primary: #2f4a3a; /* Moor */
+    --ps-primary-hover: #243a2d; /* Moor dunkel */
+    --ps-accent: #a9c1a0; /* Schilf */
+    --ps-on-primary: #ffffff;
+    --ps-logo: #2f4a3a;
+
+    /* Neutral */
+    --ps-bg: #ffffff;
+    --ps-surface: #f1f4ef; /* Nebel */
+    --ps-line: #e2e7e2;
+    --ps-text: #141a16;
+    --ps-text-muted: #5b6760;
+
+    /* Status */
+    --ps-success: #157a3f;
+    --ps-success-bg: #e3f4e8;
+    --ps-warning: #7a4e00;
+    --ps-warning-bg: #fff1d6;
+    --ps-danger: #b3261e;
+    --ps-danger-bg: #fbe9e7;
+    --ps-info: #2f5e8c;
+    --ps-info-bg: #e8f0f8;
+
+    /* Form */
+    --ps-radius-sm: 6px;
+    --ps-radius: 10px;
+    --ps-radius-md: 12px;
+    --ps-radius-lg: 16px;
+    --ps-focus-ring: 0 0 0 3px var(--ps-accent);
+    --ps-font: 'Instrument Sans', system-ui, sans-serif;
+
+    /* Anbindung der Oberflaechen-Tokens an die Marke */
+    --background: var(--ps-bg);
+    --foreground: var(--ps-text);
+    --card: var(--ps-bg);
+    --card-foreground: var(--ps-text);
+    --popover: var(--ps-bg);
+    --popover-foreground: var(--ps-text);
+    --primary: var(--ps-primary);
+    --primary-foreground: var(--ps-on-primary);
+    --secondary: var(--ps-surface);
+    --secondary-foreground: var(--ps-text);
+    --muted: var(--ps-surface);
+    --muted-foreground: var(--ps-text-muted);
+    --accent: var(--ps-surface);
+    --accent-foreground: var(--ps-primary);
+    --destructive: var(--ps-danger);
+    --destructive-foreground: var(--ps-danger);
+    --border: var(--ps-line);
+    --input: var(--ps-line);
+    --ring: var(--ps-accent);
+
+    /* Diagramme. Der Styleguide gibt dafuer keine Palette vor - abgeleitet
+       aus den Markentoenen, nach Helligkeit gestaffelt, ohne Statusfarben
+       (die bleiben Rueckmeldungen vorbehalten). */
+    --chart-1: #2f4a3a;
+    --chart-2: #a9c1a0;
+    --chart-3: #5b6760;
+    --chart-4: #c2d4bb;
+    --chart-5: #7e9a86;
+
+    --radius: var(--ps-radius);
+    --sidebar: var(--ps-surface);
+    --sidebar-foreground: var(--ps-text);
+    --sidebar-primary: var(--ps-primary);
+    --sidebar-primary-foreground: var(--ps-on-primary);
+    --sidebar-accent: var(--ps-line);
+    --sidebar-accent-foreground: var(--ps-primary);
+    --sidebar-border: var(--ps-line);
+    --sidebar-ring: var(--ps-accent);
 }
 
+/* Dunkle Darstellung ueberschreibt nur, was sich aendert.
+   Im Dunkeln uebernimmt Schilf die Rolle von Moor, das Logo wird weiss. */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --ps-primary: #a9c1a0; /* Schilf */
+    --ps-primary-hover: #c2d4bb; /* Schilf hell */
+    --ps-on-primary: #121512;
+    --ps-logo: #ffffff;
+
+    --ps-bg: #121512; /* Nacht */
+    --ps-surface: #1b201c; /* Moorgrund */
+    --ps-line: #2c342e;
+    --ps-text: #ffffff;
+    --ps-text-muted: #a3ada6;
+
+    --card: var(--ps-surface);
+    --popover: var(--ps-surface);
+    --secondary: var(--ps-surface);
+    --accent: var(--ps-line);
+    --accent-foreground: var(--ps-text);
+
+    /* Statusfarben bleiben wie im Hellen - nur das Rot als Textfarbe
+       braucht auf Nacht mehr Helligkeit. */
+    --destructive-foreground: #f0948b;
+
+    --sidebar-accent: var(--ps-line);
+    --sidebar-accent-foreground: var(--ps-text);
 }
 
 @layer base {
@@ -140,4 +257,10 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+/* Tabellenziffern fuer Groessen, Daten und Uhrzeiten. */
+@utility ps-zahlen {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
 }

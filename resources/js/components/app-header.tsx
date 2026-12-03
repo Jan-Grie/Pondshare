@@ -35,15 +35,21 @@ import { Link, usePage } from '@inertiajs/react';
 
 import AppLogoIcon from './app-logo-icon';
 
-import { index as PondIdex } from '@/routes/ponds';
-import { usage } from "@/routes"
-import { index as BinIndex } from '@/routes/bin';
-import { BookOpen, Folder, LayoutGrid, FolderOpen, FileChartPie, Trash2, Menu, Search, FileLock } from 'lucide-react';
-import AppLogo from './app-logo';
-import { useTranslation } from 'react-i18next'; 
-import AppearanceToggleDropdown from './appearance-dropdown';
 import { SearchCommand } from '@/components/SearchCommand';
-
+import { usage } from '@/routes';
+import { index as BinIndex } from '@/routes/bin';
+import { index as PondIdex } from '@/routes/ponds';
+import {
+    FileChartPie,
+    FileLock,
+    FolderOpen,
+    LayoutGrid,
+    Menu,
+    Trash2,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import AppLogo from './app-logo';
+import AppearanceToggleDropdown from './appearance-dropdown';
 
 const rightNavItems: NavItem[] = [
     // {
@@ -70,37 +76,39 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
     const page = usePage<SharedData>();
     const { auth } = page.props;
     const isAdmin = auth?.user?.role_id === 1;
-    
+
     const mainNavItems: NavItem[] = [
-            {
-                title: t('sidebar:dashboard_title'),
-                href: dashboard(),
-                icon: LayoutGrid,
-            },
-            {
-                title: t('sidebar:ponds_title'),
-                href: PondIdex(),
-                icon: FolderOpen,
-            },
-            {
-                title: t('sidebar:usage_title'),
-                href: usage(),
-                icon: FileChartPie,
-            },
-            {
-                title: t('sidebar:bin_title'),
-                href: BinIndex(),
-                icon: Trash2,
-            },
-            ...(isAdmin
-                ? [{
-                    title: t('sidebar:security_title'),
-                    href: '/admin/file-security',
-                    icon: FileLock,
-                }]
-                : []),
+        {
+            title: t('sidebar:dashboard_title'),
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+        {
+            title: t('sidebar:ponds_title'),
+            href: PondIdex(),
+            icon: FolderOpen,
+        },
+        {
+            title: t('sidebar:usage_title'),
+            href: usage(),
+            icon: FileChartPie,
+        },
+        {
+            title: t('sidebar:bin_title'),
+            href: BinIndex(),
+            icon: Trash2,
+        },
+        ...(isAdmin
+            ? [
+                  {
+                      title: t('sidebar:security_title'),
+                      href: '/admin/file-security',
+                      icon: FileLock,
+                  },
+              ]
+            : []),
     ];
-    
+
     const getInitials = useInitials();
     return (
         <>
@@ -126,7 +134,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                     {t('user_menu.navigation_menu')}
                                 </SheetTitle>
                                 <SheetHeader className="flex justify-start text-left">
-                                    <AppLogoIcon className="h-6 w-6 fill-current text-black dark:text-white" />
+                                    <AppLogoIcon klein className="h-6 w-6" />
                                 </SheetHeader>
                                 <div className="flex h-full flex-1 flex-col space-y-4 p-4">
                                     <div className="flex h-full flex-col justify-between text-sm">

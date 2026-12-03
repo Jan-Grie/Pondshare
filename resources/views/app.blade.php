@@ -22,13 +22,16 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: #ffffff;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #121512;
             }
         </style>
+
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#121512" media="(prefers-color-scheme: dark)">
 
         <title inertia>{{ App\Models\SystemSetting::appName() }}</title>
 
@@ -41,8 +44,9 @@
         
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        {{-- Instrument Sans liegt unter public/fonts und wird vom eigenen
+             Server ausgeliefert. Kein Aufruf an eine fremde Schrift-API. --}}
+        <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 
         {{-- Verbindungsdaten fuer Reverb.
 

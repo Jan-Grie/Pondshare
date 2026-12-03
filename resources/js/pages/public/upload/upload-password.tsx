@@ -18,12 +18,15 @@ interface UploadPasswordProps {
 export default function UploadPassword({ token }: UploadPasswordProps) {
     const { t } = useTranslation('public');
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10 dark:bg-background">
             <Head title={t('upload.password.title')} />
             <div className="flex w-full max-w-md flex-col gap-6">
-                <Link href={home()} className="flex items-center gap-2 self-center font-medium">
+                <Link
+                    href={home()}
+                    className="flex items-center gap-2 self-center font-medium"
+                >
                     <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-9 fill-current text-black dark:text-white" />
+                        <AppLogoIcon className="size-9" />
                     </div>
                 </Link>
 
@@ -32,18 +35,25 @@ export default function UploadPassword({ token }: UploadPasswordProps) {
                         <div className="mb-6 flex flex-col items-center gap-3 text-center">
                             <Lock className="h-12 w-12 text-muted-foreground" />
                             <div>
-                                <h1 className="text-xl font-semibold">{t('upload.password.title')}</h1>
+                                <h1 className="text-xl font-semibold">
+                                    {t('upload.password.title')}
+                                </h1>
                                 <p className="mt-1 text-sm text-muted-foreground">
                                     {t('upload.password.description')}
                                 </p>
                             </div>
                         </div>
 
-                        <Form {...verifyPassword.form(token)} className="flex flex-col gap-4">
+                        <Form
+                            {...verifyPassword.form(token)}
+                            className="flex flex-col gap-4"
+                        >
                             {({ processing, errors }) => (
                                 <>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="password">{t('upload.password.label')}</Label>
+                                        <Label htmlFor="password">
+                                            {t('upload.password.label')}
+                                        </Label>
                                         <Input
                                             id="password"
                                             type="password"
@@ -53,7 +63,11 @@ export default function UploadPassword({ token }: UploadPasswordProps) {
                                         />
                                         <InputError message={errors.password} />
                                     </div>
-                                    <Button type="submit" className="w-full" disabled={processing}>
+                                    <Button
+                                        type="submit"
+                                        className="w-full"
+                                        disabled={processing}
+                                    >
                                         {processing && <Spinner />}
                                         {t('upload.password.submit')}
                                     </Button>

@@ -1,9 +1,40 @@
-import { SVGAttributes } from 'react';
 import { usePage } from '@inertiajs/react';
+import { SVGAttributes, useId } from 'react';
 
-type Props = SVGAttributes<SVGElement>;
+import { cn } from '@/lib/utils';
 
-export default function AppLogoIcon(props: Props) {
+/**
+ * Das Bildzeichen nach der Konstruktion aus dem Styleguide.
+ *
+ * Raster 64 x 64, Eckradius Teich 17, Ufer 6,5 (bleibt rundum geschlossen),
+ * Mittelpunkt 25/39, Tropfen Radius 6, Wellenringe Radius 15 und 27 bei
+ * Staerke 5,5. Die Wellen werden auf die um das Ufer eingerueckte Teichform
+ * beschnitten - so enden sie am Ufer.
+ *
+ * Es ist eine reine Silhouette: der Teich traegt die Farbe, das Wasser ist
+ * ausgespart. Damit nimmt das Zeichen jeden Untergrund an und ist nie
+ * mehrfarbig.
+ */
+
+const TEICH_RADIUS = 17;
+const UFER = 6.5;
+const MITTE = { x: 25, y: 39 };
+
+const HAUPTFASSUNG = { tropfen: 6, ringe: [15, 27], staerke: 5.5 };
+/** Ab 32 px: ein Ring statt zwei, kraeftigere Formen. */
+const KLEINFASSUNG = { tropfen: 7, ringe: [18], staerke: 7 };
+
+type Props = SVGAttributes<SVGElement> & {
+    /** Kleinfassung erzwingen - sonst ab 32 px und darunter einsetzen. */
+    klein?: boolean;
+};
+
+export default function AppLogoIcon({
+    klein = false,
+    className,
+    ...props
+}: Props) {
+    const id = useId().replace(/:/g, '');
     const { app_logo, app_name } = usePage().props as {
         app_logo?: string;
         app_name?: string;
@@ -14,55 +45,74 @@ export default function AppLogoIcon(props: Props) {
             <img
                 src={app_logo}
                 alt={app_name ?? 'App Logo'}
-                className="w-10 h-10 object-contain"
+                className={cn('h-10 w-10 object-contain', className)}
             />
         );
     }
 
+    const fassung = klein ? KLEINFASSUNG : HAUPTFASSUNG;
+
     return (
-<svg {...props} version="1.0" xmlns="http://www.w3.org/2000/svg"
- width="1024.000000pt" height="1024.000000pt" viewBox="0 0 1024.000000 1024.000000"
- preserveAspectRatio="xMidYMid meet">
-<g transform="translate(0.000000,1024.000000) scale(0.100000,-0.100000)"
- stroke="none">
-<path d="M4620 9033 c-584 -59 -1120 -375 -1478 -871 -83 -116 -208 -367 -260
--522 -37 -114 -92 -349 -92 -397 0 -18 -9 -21 -92 -26 -138 -9 -259 -33 -389
--77 -311 -103 -553 -285 -754 -565 -363 -506 -367 -1263 -8 -1779 31 -45 111
--135 177 -202 221 -220 453 -348 754 -416 92 -20 126 -22 642 -25 394 -3 556
--1 586 7 144 41 203 221 106 323 -60 64 -38 61 -607 68 -509 6 -522 7 -635 32
--128 28 -190 50 -300 108 -466 243 -697 838 -528 1359 44 137 138 297 238 404
-93 100 267 216 400 265 144 54 204 63 451 70 233 6 236 6 276 33 57 38 71 76
-83 225 20 241 72 429 180 649 82 165 171 286 319 434 195 194 401 322 653 404
-686 225 1394 -5 1830 -594 100 -136 208 -350 252 -501 29 -103 118 -155 216
--129 155 42 372 52 508 24 189 -39 348 -122 485 -254 177 -170 276 -372 307
--629 21 -168 28 -193 62 -229 18 -18 69 -52 113 -75 229 -120 383 -299 441
--512 25 -91 30 -274 10 -368 -55 -270 -234 -487 -524 -637 -116 -60 -137 -92
--137 -209 0 -98 17 -140 75 -178 54 -37 104 -31 225 26 258 122 494 338 630
-576 225 395 213 894 -32 1263 -74 113 -235 274 -341 342 -52 34 -84 61 -86 74
--17 93 -69 286 -95 351 -112 280 -336 540 -606 705 -214 131 -455 193 -745
-193 l-165 0 -62 126 c-171 345 -393 599 -703 804 -270 178 -605 296 -928 327
--99 9 -372 11 -452 3z"/>
-<path d="M4299 6876 c-56 -20 -96 -53 -126 -104 l-28 -47 -3 -2075 c-2 -1454
-0 -2086 8 -2112 14 -49 53 -94 104 -121 40 -21 51 -22 431 -25 419 -3 435 -2
-501 50 82 65 84 219 2 295 -52 49 -79 53 -366 53 -248 0 -270 1 -285 18 -16
-17 -17 159 -17 1834 0 1746 1 1816 18 1831 17 16 81 17 715 17 619 0 697 -2
-711 -16 14 -14 16 -81 16 -593 0 -620 0 -615 51 -670 48 -51 46 -51 663 -51
-509 0 576 -2 590 -16 14 -14 16 -134 16 -1168 0 -1094 -1 -1154 -18 -1169 -16
--14 -70 -17 -469 -19 l-451 -3 -43 -30 c-23 -16 -50 -46 -60 -65 -23 -43 -26
--148 -5 -189 22 -42 80 -89 126 -101 26 -7 221 -10 593 -8 l554 3 49 30 c55
-35 89 79 105 138 8 29 10 462 7 1466 -4 1294 -6 1429 -20 1456 -9 17 -132 149
--274 295 -141 146 -397 411 -568 590 -477 497 -464 485 -520 504 -45 14 -145
-16 -1010 16 -759 -1 -969 -4 -997 -14z m2346 -911 c88 -93 220 -232 294 -307
-l135 -138 -342 0 c-327 0 -342 1 -352 19 -6 13 -10 147 -10 369 l0 350 58 -61
-c32 -34 129 -138 217 -232z"/>
-<path d="M5720 4889 c-14 -6 -36 -20 -49 -32 -25 -23 -708 -880 -776 -973 -34
--47 -40 -63 -40 -104 0 -57 24 -96 76 -122 30 -16 66 -18 285 -18 229 0 252
--2 267 -18 15 -16 17 -93 19 -803 3 -741 4 -786 22 -821 10 -21 35 -48 55 -60
-33 -21 50 -23 191 -26 145 -3 158 -2 200 20 25 13 55 38 67 57 l23 34 0 786
-c0 696 2 789 16 809 15 22 18 22 280 22 284 0 315 5 348 51 20 29 21 81 2 117
--8 15 -96 133 -195 262 -100 129 -278 362 -397 517 -184 239 -223 284 -256
-297 -43 18 -101 20 -138 5z"/>
-</g>
+        <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            role="img"
+            aria-label={app_name ?? 'Pondshare'}
+            className={cn('text-[var(--ps-logo)]', className)}
+            {...props}
+        >
+            <defs>
+                <clipPath id={`${id}-ufer`}>
+                    <rect
+                        x={UFER}
+                        y={UFER}
+                        width={64 - 2 * UFER}
+                        height={64 - 2 * UFER}
+                        rx={TEICH_RADIUS - UFER}
+                    />
+                </clipPath>
+                <mask
+                    id={`${id}-maske`}
+                    maskUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="64"
+                    height="64"
+                >
+                    <rect
+                        width="64"
+                        height="64"
+                        rx={TEICH_RADIUS}
+                        fill="#fff"
+                    />
+                    <g clipPath={`url(#${id}-ufer)`}>
+                        <circle
+                            cx={MITTE.x}
+                            cy={MITTE.y}
+                            r={fassung.tropfen}
+                            fill="#000"
+                        />
+                        {fassung.ringe.map((r) => (
+                            <circle
+                                key={r}
+                                cx={MITTE.x}
+                                cy={MITTE.y}
+                                r={r}
+                                fill="none"
+                                stroke="#000"
+                                strokeWidth={fassung.staerke}
+                            />
+                        ))}
+                    </g>
+                </mask>
+            </defs>
+            <rect
+                width="64"
+                height="64"
+                rx={TEICH_RADIUS}
+                fill="currentColor"
+                mask={`url(#${id}-maske)`}
+            />
         </svg>
     );
 }

@@ -115,4 +115,23 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | Das Theme "pondshare" liegt unter resources/views/vendor/mail/html/themes
+    | und setzt den Styleguide um - Moor-Kopf, Nebel als Flaeche, Linien statt
+    | Schatten.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'pondshare',
+
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
 ];
