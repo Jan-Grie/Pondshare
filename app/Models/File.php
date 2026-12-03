@@ -17,6 +17,7 @@ class File extends Model
         'user_id',
         'uploaded_by',
         'name',
+        'relative_path',
         'extension',
         'path',
         'mime_type',
@@ -46,6 +47,88 @@ class File extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // ------------------------------------------------------------------
+    // Ordnerstruktur
+    // ------------------------------------------------------------------
+
+    /**
+     * Bereinigt einen vom Client gelieferten Ordnerpfad.
+     *
+     * Der Wert landet als Eintragsname im ZIP-Archiv. Ein Eintrag wie
+     * "../../.ssh/authorized_keys" würde beim Entpacken ausserhalb des
+     * Zielordners schreiben — bekannt als Zip Slip. Deshalb:
+     *
+     *   - Backslashes zu Schrägstrichen (Windows-Clients)
+     *   - Nullbytes und Steuerzeichen raus
+     *   - ".." und "." als Segmente verwerfen
+     *   - führende und doppelte Schrägstriche entfernen
+     *   - Laufwerksbuchstaben (C:) verwerfen
+     *   - Länge begrenzen
+     *
+     * Rückgabe ist entweder null (Datei liegt direkt im Pond) oder ein
+     * Pfad ohne führenden und mit abschliessendem Schrägstrich,
+     * z. B. "assets/logos/".
+     */
+    public static function sanitizeRelativePath(?string $raw): ?string
+    {
+        if ($raw === null) {
+            return null;
+        }
+
+        // Steuerzeichen und Nullbytes entfernen, Backslashes vereinheitlichen
+        $path = str_replace('\\', '/', $raw);
+        $path = preg_replace('/[\x00-\x1F\x7F]/u', '', $path) ?? '';
+
+        $segments = [];
+
+        foreach (explode('/', $path) as $segment) {
+            $segment = trim($segment);
+
+            // Leere Segmente, "." und ".." fallen weg. ".." wird bewusst
+            // NICHT als "eine Ebene hoch" interpretiert, sondern verworfen —
+            // ein hochgeladener Pfad darf den Pond nie verlassen.
+            if ($segment === '' || $segment === '.' || $segment === '..') {
+                continue;
+            }
+
+            // Laufwerksbuchstaben von Windows-Clients ("C:")
+            if (preg_match('/^[a-zA-Z]:$/', $segment)) {
+                continue;
+            }
+
+            $segments[] = $segment;
+        }
+
+        if ($segments === []) {
+            return null;
+        }
+
+        $clean = implode('/', $segments);
+
+        // Spaltenlänge ist 1024; grosszügig darunter bleiben.
+        if (mb_strlen($clean) > 900) {
+            return null;
+        }
+
+        return $clean . '/';
+    }
+
+    /**
+     * Pfad samt Dateiname — der Eintragsname im ZIP-Archiv.
+     */
+    public function archivePath(): string
+    {
+        return ($this->relative_path ?? '') . $this->name . '.' . $this->extension;
+    }
+
+    /**
+     * Ordner, in dem die Datei liegt. Leerstring heisst: direkt im Pond.
+     */
+    public function folder(): string
+    {
+        return rtrim($this->relative_path ?? '', '/');
     }
 
     public function isTrashed(): bool

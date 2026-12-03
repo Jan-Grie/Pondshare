@@ -41,23 +41,56 @@ class PondFileController extends Controller
 
     public function store(Request $request, Pond $pond)
     {
-        if ($pond->user_id !== Auth::id()) {
-            abort(403);
-        }
+        $this->authorize('uploadFiles', $pond);
 
         $maxUpload = $this->convertToBytes(ini_get('upload_max_filesize'));
         $postMax   = $this->convertToBytes(ini_get('post_max_size'));
 
         $maxBytes = min($maxUpload, $postMax);
 
-        $request->validate([
-            'files.*' => 'required|file|max:' . $maxBytes,
-        ]);
+        // Wenn PHP den Upload selbst verworfen hat (Datei groesser als
+        // upload_max_filesize, POST groesser als post_max_size, mehr Dateien
+        // als max_file_uploads), meldet Laravel nur "failed to upload".
+        // Diese Meldung sagt dem Nutzer nicht, woran es lag — deshalb hier
+        // eine eigene, die das Limit benennt.
+        $request->validate(
+            [
+                'files.*' => 'required|file|max:' . (int) ($maxBytes / 1024),
+                // Ordnerpfade kommen parallel zu den Dateien, gleiche
+                // Reihenfolge. Leer bedeutet: Datei liegt direkt im Pond.
+                'paths'   => 'sometimes|array',
+                'paths.*' => 'nullable|string|max:1024',
+            ],
+            [
+                'files.*.uploaded' => __(
+                    'The file could not be uploaded. It is probably larger than the server limit of :limit.',
+                    ['limit' => $this->formatBytes($maxBytes)]
+                ),
+                'files.*.max' => __(
+                    'The file is larger than the allowed limit of :limit.',
+                    ['limit' => $this->formatBytes($maxBytes)]
+                ),
+            ]
+        );
+
+        // Ein leerer POST trotz gesendeter Dateien deutet darauf hin, dass
+        // post_max_size ueberschritten wurde — PHP verwirft dann den
+        // gesamten Rumpf, inklusive aller Felder.
+        if ($request->hasHeader('Content-Length')
+            && (int) $request->header('Content-Length') > 0
+            && empty($request->file('files'))
+            && empty($request->all())) {
+            return response()->json([
+                'success' => false,
+                'message' => __(
+                    'The upload exceeded the server limit of :limit for a single request.',
+                    ['limit' => $this->formatBytes($postMax)]
+                ),
+            ], 413);
+        }
 
         //Check if user has enough quota
         $user = Auth::user();
-        $usedBytes = $user->usedQuota();
-        $quotaBytes = $user->quota_bytes;
 
         //Calculate total upload size
         $uploadFiles = $request->file('files', []);
@@ -66,19 +99,26 @@ class PondFileController extends Controller
             $newBytes += $file->getSize();
         }
 
-        //If not enough quota, return with error
-        if ($usedBytes + $newBytes > $quotaBytes) {
-            $remaining = $quotaBytes - $usedBytes;
+        // Reicht das Kontingent? canStore() kennt den Fall "unbegrenzt"
+        // (quota_bytes === null) und entscheidet an einer Stelle.
+        if (! $user->canStore($newBytes)) {
             return response()->json([
                 "success" => false,
-                "message" => __("You do not have enough quota to upload these files. Remaining quota: :remaining bytes", ['remaining' => $remaining]),
-            ], 422);            
+                "message" => __("You do not have enough quota to upload these files. Remaining quota: :remaining bytes", ['remaining' => $user->QuotaRemaining() ?? 0]),
+            ], 422);
         }
 
         $saved =[];
 
+        // Vom Client gelieferte Ordnerpfade, nach Index zugeordnet.
+        $rawPaths = $request->input('paths', []);
+
         //Store each file
-        foreach ($uploadFiles as $file) {
+        foreach ($uploadFiles as $index => $file) {
+            // Der Speicherort bleibt flach — nur die logische Struktur wird
+            // mitgefuehrt. Der Wert kommt vom Client und wird bereinigt.
+            $relativePath = File::sanitizeRelativePath($rawPaths[$index] ?? null);
+
             $path = $file->store("ponds/{$pond->id}", "local");
 
             $originalName = $file->getClientOriginalName();
@@ -91,6 +131,7 @@ class PondFileController extends Controller
                 "user_id" => Auth::id(),
                 "uploaded_by" => "", //Empty because uploaded by pond owner
                 "name" => pathinfo($originalName, PATHINFO_FILENAME),
+                "relative_path" => $relativePath,
                 "extension" => $extension,
                 "path" => $path,
                 "mime_type" => $mimeType,
@@ -178,11 +219,23 @@ class PondFileController extends Controller
         return response()->download($fullPath, $realFilename);
     }    
 
-    public function downloadZip(Pond $pond)
+    public function downloadZip(Request $request, Pond $pond)
     {
         $this->authorize("download", $pond);
 
-        $files = $pond->files()->where("scan_status", "!=", "infected")->get();
+        // Optional nur einen Ordner packen. Der Wert kommt vom Client und
+        // wird deshalb durch dieselbe Bereinigung geschickt wie beim Upload.
+        $folder = File::sanitizeRelativePath($request->query('folder'));
+
+        $query = $pond->files()->where("scan_status", "!=", "infected");
+
+        if ($folder !== null) {
+            // Unterordner gehoeren dazu: "assets/" faengt auch
+            // "assets/logos/" ein.
+            $query->where('relative_path', 'like', $folder . '%');
+        }
+
+        $files = $query->get();
 
         $tempZipPath = tempnam(sys_get_temp_dir(), "pond_" . $pond->id . "_") . ".zip";
         $zip = new \ZipArchive();
@@ -194,13 +247,21 @@ class PondFileController extends Controller
         foreach($files as $file){
             $fullPath = Storage::disk("local")->path($file->path);
             if(file_exists($fullPath)){
-                $zip->addFile($fullPath, $file->name . '.' . $file->extension);
+                // Beim Ordner-Download soll das Archiv den Ordner selbst als
+                // Wurzel haben, nicht den ganzen Pfad ab Pond-Wurzel.
+                $entry = $folder !== null
+                    ? substr($file->archivePath(), strlen($folder))
+                    : $file->archivePath();
+
+                $zip->addFile($fullPath, $entry);
             }
         }
 
         $zip->close();
 
-        $downloadName = ($pond->name ?: "pond_" . $pond->id) . ".zip";
+        $downloadName = $folder !== null
+            ? basename(rtrim($folder, '/')) . '.zip'
+            : ($pond->name ?: "pond_" . $pond->id) . ".zip";
 
         return response()->download(
             $tempZipPath,
