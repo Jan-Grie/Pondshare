@@ -245,7 +245,9 @@
         "branding_reset_color": "Reset to Moor",
         "branding_save": "Save",
         "branding_saved": "Saved.",
-        "branding_whitelabel_note": "This installation carries its own brand. Every public share page therefore shows the line “Powered by Pondshare” at the bottom."
+        "branding_whitelabel_note": "This installation carries its own brand. Every public share page therefore shows the line “Powered by Pondshare” at the bottom.",
+        "branding_veil_label": "Veil over the background image",
+        "branding_veil_hint": "Lays a light veil over the image so the card stays readable. Turn it off to show the image at full strength — then check the result reads well yourself."
     },
     "admin_overview": {
         "title": "Admin Overview",

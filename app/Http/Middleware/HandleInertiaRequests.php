@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             'app_name' => SystemSetting::appName(),
             'app_logo' => SystemSetting::appLogoUrl(),
             'app_background' => SystemSetting::appBackgroundUrl(),
+            'app_background_veil' => SystemSetting::appBackgroundVeil(),
             // Traegt die Installation eine fremde Marke, steht auf den
             // oeffentlichen Seiten eine Zeile, die Pondshare nennt.
             'white_labelled' => SystemSetting::isWhiteLabelled(),

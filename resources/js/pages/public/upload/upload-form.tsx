@@ -193,7 +193,7 @@ export default function UploadForm({
     const hasActivity = uploadingFiles.length > 0 || uploadedFiles.length > 0;
 
     return (
-        <div className="flex min-h-svh items-center justify-center ps-outer-surface p-6">
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6">
             <BrandBackground />
             <Head title={t('upload.form.title', { name: pond.name })} />
             <Card className="w-full max-w-xl rounded-xl">
@@ -318,7 +318,7 @@ export default function UploadForm({
                     </CardFooter>
                 )}
             </Card>
-            <PoweredBy className="mt-6" />
+            <PoweredBy />
         </div>
     );
 }

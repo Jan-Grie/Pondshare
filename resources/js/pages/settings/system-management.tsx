@@ -80,6 +80,7 @@ interface Branding {
     app_name: string;
     logo: string | null;
     background: string | null;
+    background_veil: boolean;
     primary_color: string | null;
     default_primary: string;
     palette: {
@@ -161,6 +162,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
             app_name: string;
             logo: File | null;
             background: File | null;
+            background_veil: boolean;
             primary_color: string;
             remove_logo: boolean;
             remove_background: boolean;
@@ -169,6 +171,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
             app_name: branding.app_name,
             logo: null,
             background: null,
+            background_veil: branding.background_veil,
             primary_color: branding.primary_color ?? branding.default_primary,
             remove_logo: false,
             remove_background: false,
@@ -306,6 +309,24 @@ function BrandingSection({ branding }: { branding: Branding }) {
                         {t('system_management.branding_background_hint')}
                     </p>
                     <InputError message={errors.background} />
+
+                    <div className="mt-2 flex items-start gap-3">
+                        <Checkbox
+                            id="background_veil"
+                            checked={data.background_veil}
+                            onCheckedChange={(checked) =>
+                                setData('background_veil', !!checked)
+                            }
+                        />
+                        <div className="grid gap-1">
+                            <Label htmlFor="background_veil">
+                                {t('system_management.branding_veil_label')}
+                            </Label>
+                            <p className="text-sm text-muted-foreground">
+                                {t('system_management.branding_veil_hint')}
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 <div className="grid gap-2">

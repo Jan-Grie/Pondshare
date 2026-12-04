@@ -113,6 +113,20 @@ class SystemSetting extends Model
         return ($wert && $wert !== 'default') ? $wert : null;
     }
 
+    /**
+     * Liegt ein Schleier ueber dem Hintergrundbild?
+     *
+     * Vorgabe ja. Er haelt die Karte lesbar, unabhaengig davon, welches
+     * Bild jemand hochlaedt — nimmt einem gestalteten Bild aber die Wirkung.
+     * Wer weiss, was er tut, schaltet ihn ab.
+     */
+    public static function appBackgroundVeil(): bool
+    {
+        $wert = static::getValue('app_background_veil', '1');
+
+        return $wert === null || $wert === '' ? true : (bool) $wert;
+    }
+
     /** Primaerfarbe der Installation, als Hexwert. */
     public static function appPrimaryColor(): ?string
     {

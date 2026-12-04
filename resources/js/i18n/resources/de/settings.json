@@ -245,7 +245,9 @@
         "branding_reset_color": "Auf Moor zurücksetzen",
         "branding_save": "Speichern",
         "branding_saved": "Gespeichert.",
-        "branding_whitelabel_note": "Diese Installation trägt eine eigene Marke. Auf allen öffentlichen Freigabe-Seiten steht deshalb unten die Zeile „Bereitgestellt mit Pondshare\"."
+        "branding_whitelabel_note": "Diese Installation trägt eine eigene Marke. Auf allen öffentlichen Freigabe-Seiten steht deshalb unten die Zeile „Bereitgestellt mit Pondshare\".",
+        "branding_veil_label": "Schleier über dem Hintergrundbild",
+        "branding_veil_hint": "Legt einen hellen Schleier über das Bild, damit die Karte darauf sicher lesbar bleibt. Ausschalten, wenn das Bild in voller Stärke wirken soll — prüfen Sie dann selbst, ob alles gut lesbar ist."
     },
     "admin_overview": {
         "title": "Admin-Übersicht",

@@ -100,7 +100,7 @@ export default function Show({
         : t('share.show.download_all');
 
     return (
-        <div className="flex min-h-svh items-center justify-center ps-outer-surface p-6">
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6">
             <BrandBackground />
             <Head title={pond.name} />
             <Card
@@ -279,7 +279,7 @@ export default function Show({
                     )
                 }
             />
-            <PoweredBy className="mt-6" />
+            <PoweredBy />
         </div>
     );
 }

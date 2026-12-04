@@ -14,14 +14,26 @@ import AppLogoIcon from './app-logo-icon';
  * Bewusst ohne Abschaltmöglichkeit.
  */
 export default function PoweredBy({ className = '' }: { className?: string }) {
-    const { white_labelled } = usePage().props as { white_labelled?: boolean };
+    const { white_labelled, app_background } = usePage().props as {
+        white_labelled?: boolean;
+        app_background?: string | null;
+    };
     const { t } = useTranslation('public');
 
     if (!white_labelled) return null;
 
+    // Auf einem Hintergrundbild bekommt die Zeile einen eigenen Untergrund.
+    // Ohne ihn hinge ihre Lesbarkeit davon ab, was im Bild gerade darunter
+    // liegt — und bei abgeschaltetem Schleier verschwände sie ganz.
+    const aufBild = Boolean(app_background);
+
     return (
         <p
-            className={`flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground ${className}`}
+            className={`flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground ${
+                aufBild
+                    ? 'rounded-full bg-background/85 px-3 py-1.5 backdrop-blur-sm'
+                    : ''
+            } ${className}`}
         >
             {/* Das Bildzeichen in der Textfarbe, nicht in der Markenfarbe der
                 Installation: Es gehört zu dieser Zeile, nicht zum Kopf. */}

@@ -245,7 +245,9 @@
         "branding_reset_color": "Terugzetten naar Moor",
         "branding_save": "Opslaan",
         "branding_saved": "Opgeslagen.",
-        "branding_whitelabel_note": "Deze installatie draagt een eigen merk. Op elke openbare deelpagina staat daarom onderaan de regel “Mogelijk gemaakt door Pondshare”."
+        "branding_whitelabel_note": "Deze installatie draagt een eigen merk. Op elke openbare deelpagina staat daarom onderaan de regel “Mogelijk gemaakt door Pondshare”.",
+        "branding_veil_label": "Sluier over de achtergrondafbeelding",
+        "branding_veil_hint": "Legt een lichte sluier over de afbeelding zodat de kaart leesbaar blijft. Schakel dit uit om de afbeelding op volle sterkte te tonen — controleer dan zelf of alles goed leesbaar is."
     },
     "admin_overview": {
         "title": "Beheerderoverzicht",

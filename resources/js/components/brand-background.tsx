@@ -8,12 +8,14 @@ import { usePage } from '@inertiajs/react';
  * bleibt es bewusst weg — dort stehen Tabellen und Dialoge, und der
  * Styleguide hält die Arbeitsfläche überwiegend hell und still.
  *
- * Über dem Bild liegt ein Schleier in der Hintergrundfarbe. Ohne ihn hinge
- * die Lesbarkeit der Karte davon ab, welches Bild jemand hochlädt.
+ * Über dem Bild liegt auf Wunsch ein Schleier in der Hintergrundfarbe. Er
+ * hält die Karte lesbar, unabhängig vom hochgeladenen Bild — nimmt einem
+ * gestalteten Bild aber die Wirkung. Abschaltbar in den Einstellungen.
  */
 export default function BrandBackground() {
-    const { app_background } = usePage().props as {
+    const { app_background, app_background_veil } = usePage().props as {
         app_background?: string | null;
+        app_background_veil?: boolean;
     };
 
     if (!app_background) return null;
@@ -29,7 +31,9 @@ export default function BrandBackground() {
                 className="absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: `url(${app_background})` }}
             />
-            <div className="absolute inset-0 bg-background/70 backdrop-blur-[2px]" />
+            {app_background_veil !== false && (
+                <div className="absolute inset-0 bg-background/70 backdrop-blur-[2px]" />
+            )}
         </div>
     );
 }

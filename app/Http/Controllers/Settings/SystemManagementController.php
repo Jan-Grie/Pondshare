@@ -95,6 +95,7 @@ class SystemManagementController extends Controller
                 'app_name' => SystemSetting::appName(),
                 'logo' => SystemSetting::appLogoUrl() !== 'default' ? SystemSetting::appLogoUrl() : null,
                 'background' => SystemSetting::appBackgroundUrl(),
+                'background_veil' => SystemSetting::appBackgroundVeil(),
                 'primary_color' => SystemSetting::appPrimaryColor(),
                 'default_primary' => self::STANDARD_PRIMAER,
                 // Die abgeleiteten Werte wandern mit, damit die Vorschau
@@ -130,10 +131,13 @@ class SystemManagementController extends Controller
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
             'background' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
             'primary_color' => ['nullable', 'string', 'regex:/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/'],
+            'background_veil' => ['boolean'],
             'remove_logo' => ['boolean'],
             'remove_background' => ['boolean'],
             'reset_color' => ['boolean'],
         ]);
+
+        $this->schreibe('app_background_veil', $request->boolean('background_veil') ? '1' : '0');
 
         $name = trim((string) ($validated['app_name'] ?? ''));
         $this->schreibe('app_name', $name !== '' ? $name : 'Pondshare');
