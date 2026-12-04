@@ -2,8 +2,7 @@ import AppLogoIcon from '@/components/app-logo-icon';
 import BrandBackground from '@/components/brand-background';
 import PoweredBy from '@/components/powered-by';
 import { Card, CardContent } from '@/components/ui/card';
-import { home } from '@/routes';
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { TimerOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,14 +13,11 @@ export default function ShareExpired() {
             <BrandBackground />
             <Head title={t('share.expired.title')} />
             <div className="flex w-full max-w-md flex-col gap-6">
-                <Link
-                    href={home()}
-                    className="flex items-center gap-2 self-center font-medium"
-                >
+                <div className="flex items-center gap-2 self-center font-medium">
                     <div className="flex h-9 w-9 items-center justify-center">
                         <AppLogoIcon className="size-9" />
                     </div>
-                </Link>
+                </div>
 
                 <Card className="rounded-xl">
                     <CardContent className="px-10 py-8">

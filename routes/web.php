@@ -1,17 +1,22 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-use Laravel\Fortify\Features;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Settings\ProfileController;
 
+/**
+ * Die Wurzel leitet weiter, statt eine eigene Seite zu zeigen.
+ *
+ * Hier stand bis Dezember 2026 die Startseite des Laravel-Geruests —
+ * englisch, mit Links zur Laravel-Dokumentation und einem "Deploy
+ * now"-Knopf. Pondshare braucht keine Begruessungsseite: Wer ein Konto
+ * hat, will ins Dashboard; wer keines hat, soll sich anmelden. Empfaenger
+ * einer Freigabe kommen ohnehin ueber ihren Link und nie hier vorbei.
+ */
 Route::get('/', function () {
-    return Inertia::render('welcome', [
-        'canRegister' => Features::enabled(Features::registration()),
-    ]);
+    return redirect()->route(auth()->check() ? 'dashboard' : 'login');
 })->name('home');
 
 
