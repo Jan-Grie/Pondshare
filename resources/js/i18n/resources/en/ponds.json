@@ -40,6 +40,7 @@
     "upload_running": "Upload in progress…",
     "upload_eta": "Remaining time: {{eta}}",
     "upload_speed": "Speed: {{speed}}",
+    "upload_finalizing": "Finishing up – assembling the file …",
     "upload_cancel": "Cancel upload",
     "files_title": "Files in this Pond",
     "download_zip": "Download ZIP",

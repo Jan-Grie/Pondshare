@@ -136,7 +136,20 @@ if [ "$ROLE" = "web" ] && [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force --no-interaction
 fi
 
-if [ "$ROLE" = "web" ] && [ "${RUN_SEED}" = "true" ]; then
+# -----------------------------------------------------------------------------
+# Seeder — ebenfalls nur im Webserver
+#
+# Vorgabe "true", und das ist wichtig: Ohne Vorgabewert blieb ${RUN_SEED} leer,
+# der Vergleich schlug fehl und der Seeder lief bei keiner Installation. Eine
+# frische Datenbank hatte dann weder Rollen noch Einstellungen noch einen
+# Admin-Zugang — und die Anwendung hiess "Laravel", weil der Name aus den
+# Einstellungen fehlte.
+#
+# Bei jedem Start zu saeen ist unbedenklich, alle drei Seeder vertragen das:
+# RolesSeeder nutzt updateOrInsert, SystemSettingsSeeder insertOrIgnore, und
+# der Admin-Zugang entsteht nur, solange es ueberhaupt keinen Nutzer gibt.
+# -----------------------------------------------------------------------------
+if [ "$ROLE" = "web" ] && [ "${RUN_SEED:-true}" = "true" ]; then
     log "Seeder …"
     if [ -n "$DB_SEED_CLASS" ]; then
         php artisan db:seed --force --no-interaction --class="$DB_SEED_CLASS"

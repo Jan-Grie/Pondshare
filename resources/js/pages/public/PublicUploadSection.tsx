@@ -14,7 +14,8 @@ interface UploadItem {
     name: string;
     size: number;
     progress: number;
-    status: 'uploading' | 'done' | 'error';
+    /** `finalizing`: alles uebertragen, der Server setzt die Datei zusammen. */
+    status: 'uploading' | 'finalizing' | 'done' | 'error';
     fileId?: number;
     error?: string;
 }
@@ -47,8 +48,11 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
     const { t } = useTranslation('public');
     const [items, setItems] = useState<UploadItem[]>([]);
 
-    // Warnen, solange mindestens eine Datei noch unterwegs ist.
-    useUnloadWarning(items.some((i) => i.status === 'uploading'));
+    // Warnen, solange mindestens eine Datei noch unterwegs ist. Das
+    // Zusammensetzen zaehlt dazu: Wer jetzt weggeht, bricht es ab.
+    useUnloadWarning(
+        items.some((i) => i.status === 'uploading' || i.status === 'finalizing'),
+    );
 
     const uploadOne = async (file: File) => {
         const uid = `${file.name}-${file.size}-${performance.now()}`;
@@ -78,6 +82,15 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
                         prev.map((i) => (i.uid === uid ? { ...i, progress } : i)),
                     );
                 },
+                // Stuecke sind oben, der Server setzt zusammen. Ohne diesen
+                // Zustand stuende die Datei auf 100 % und saehe fertig aus,
+                // waehrend sie es noch nicht ist.
+                onFinalizing: () =>
+                    setItems((prev) =>
+                        prev.map((i) =>
+                            i.uid === uid ? { ...i, status: 'finalizing' } : i,
+                        ),
+                    ),
             });
 
             setItems((prev) =>
@@ -163,10 +176,13 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
                                     <span className="shrink-0 text-xs text-muted-foreground">
                                         {item.status === 'uploading'
                                             ? `${item.progress}%`
-                                            : formatBytes(item.size)}
+                                            : item.status === 'finalizing'
+                                              ? t('upload.finalizing')
+                                              : formatBytes(item.size)}
                                     </span>
                                 </div>
-                                {item.status === 'uploading' && (
+                                {(item.status === 'uploading' ||
+                                    item.status === 'finalizing') && (
                                     <Progress value={item.progress} className="mt-1 h-1.5" />
                                 )}
                                 {item.status === 'error' && (

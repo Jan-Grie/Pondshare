@@ -13,7 +13,12 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    // Rueckfallwert bewusst "Pondshare" statt des Laravel-Standards: Das
+    // Image liefert keine .env mit, und wo APP_NAME im Stack fehlt, stand
+    // sonst ueberall "Laravel" — im Seitentitel, in Mails, im Browser-Tab.
+    // Den Namen im laufenden Betrieb aendert man ueber die Einstellungen,
+    // die haben Vorrang (SystemSetting::appName).
+    'name' => env('APP_NAME', 'Pondshare'),
 
     /*
     |--------------------------------------------------------------------------

@@ -40,6 +40,7 @@
     "upload_running": "Upload läuft …",
     "upload_eta": "Verbleibende Zeit: {{eta}}",
     "upload_speed": "Geschwindigkeit: {{speed}}",
+    "upload_finalizing": "Wird abgeschlossen – die Datei wird zusammengesetzt …",
     "upload_cancel": "Upload abbrechen",
     "files_title": "Dateien in diesem Pond",
     "download_zip": "ZIP herunterladen",

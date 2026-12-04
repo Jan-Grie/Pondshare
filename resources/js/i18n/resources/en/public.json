@@ -69,6 +69,7 @@
         "dropzone_hint": "Drag files here or click to choose",
         "as_name": "as {{name}}",
         "remove": "Remove",
-        "network_error": "Network error"
+        "network_error": "Network error",
+        "finalizing": "finishing up …"
     }
 }

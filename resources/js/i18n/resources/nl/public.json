@@ -69,6 +69,7 @@
         "dropzone_hint": "Sleep bestanden hierheen of klik om te kiezen",
         "as_name": "als {{name}}",
         "remove": "Verwijderen",
-        "network_error": "Netwerkfout"
+        "network_error": "Netwerkfout",
+        "finalizing": "wordt afgerond …"
     }
 }

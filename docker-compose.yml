@@ -21,6 +21,11 @@ x-app: &app
     APP_DEBUG: "false"
     APP_URL: ${APP_URL:?APP_URL muss gesetzt sein, z. B. https://pondshare.example.com}
 
+    # Name im Seitentitel, im Browser-Tab und als Absender in Mails.
+    # Ein Admin kann ihn spaeter in den Einstellungen ueberschreiben — die
+    # haben Vorrang vor diesem Wert.
+    APP_NAME: ${APP_NAME:-Pondshare}
+
     # Leer lassen: Der erste Start erzeugt einen Schlüssel und legt ihn im
     # storage-Volume ab. Ein eigener Wert hat Vorrang.
     APP_KEY: ${APP_KEY:-}
@@ -44,6 +49,16 @@ x-app: &app
 
     # Standard-Speicherkontingent je Nutzer in GB. 0 = unbegrenzt.
     DEFAULT_USER_QUOTA_GB: ${DEFAULT_USER_QUOTA_GB:-0}
+
+    # --- Erster Zugang --------------------------------------------------------
+    # Wird nur angelegt, solange es ueberhaupt keinen Nutzer gibt. Beim ersten
+    # Anmelden verlangt die Anwendung ein neues Passwort.
+    #
+    # Bei einer oeffentlich erreichbaren Installation ADMIN_PASSWORD setzen:
+    # Zwischen erstem Start und erster Anmeldung steht der Zugang sonst jedem
+    # offen, der die Adresse kennt.
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@admin}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
 
     # --- Mailversand (optional) ---------------------------------------------
     # Ohne MAIL_HOST schreibt Laravel Mails in die Logdatei, statt sie zu

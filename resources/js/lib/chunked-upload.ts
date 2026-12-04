@@ -30,6 +30,15 @@ export interface ChunkedUploadOptions {
     onProgress?: (sent: number, total: number) => void
     /** Wird bei jedem Wiederaufsetzen nach einem Fehler gerufen. */
     onRetry?: (attempt: number, offset: number) => void
+    /**
+     * Alle Stuecke sind uebertragen, der Server setzt die Datei zusammen.
+     *
+     * Dieser Abschnitt kann bei grossen Dateien spuerbar dauern. Ohne eigene
+     * Rueckmeldung stand der Balken auf 100 % und die Restzeit auf 00:00 —
+     * es sah fertig aus, war es aber nicht, und wer dann wegnavigierte, bekam
+     * zu Recht die Warnung vor dem laufenden Upload.
+     */
+    onFinalizing?: () => void
     signal?: AbortSignal
     /** Wie oft ein Stück wiederholt wird, bevor aufgegeben wird. */
     maxRetries?: number
@@ -136,6 +145,7 @@ export async function uploadFileInChunks({
     relativePath,
     onProgress,
     onRetry,
+    onFinalizing,
     signal,
     maxRetries = 10,
 }: ChunkedUploadOptions): Promise<UploadedFileInfo> {
@@ -233,7 +243,9 @@ export async function uploadFileInChunks({
         onProgress?.(offset, file.size)
     }
 
-    // 3. Abschliessen
+    // 3. Abschliessen — der Server fuegt die Stuecke zur Datei zusammen.
+    onFinalizing?.()
+
     const finished = await postJson(fill(endpoints.complete, token), {}, signal)
 
     if (!finished.ok) {

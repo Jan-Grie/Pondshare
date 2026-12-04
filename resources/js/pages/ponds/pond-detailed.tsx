@@ -310,6 +310,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
     const [uploadPercent, setUploadPercent] = useState(0)
     const [uploadSpeed, setUploadSpeed] = useState("0 B/s")
     const [uploadEta, setUploadEta] = useState("00:00")
+    // Alle Stuecke sind oben, der Server setzt noch zusammen.
+    const [finalizing, setFinalizing] = useState(false)
     // Abbruch des laufenden Uploads. AbortController statt axios-CancelToken,
     // weil der Chunk-Uploader mit fetch arbeitet.
     const abortRef = React.useRef<AbortController | null>(null)
@@ -346,6 +348,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
         setUploadPercent(0)
         setUploadSpeed("0 B/s")
         setUploadEta("00:00")
+        setFinalizing(false)
 
         // Abbruch über AbortController statt axios — der Chunk-Uploader
         // arbeitet mit fetch.
@@ -397,12 +400,17 @@ export default function PondDetailedPage(props: PondDetailProps) {
                         onRetry: (attempt) => {
                             setUploadSpeed(t("ponds:details.upload_retry", { attempt }))
                         },
+                        onFinalizing: () => setFinalizing(true),
                     })
                 } catch (err: any) {
                     if (err?.name === "AbortError") throw err
                     // Eine misslungene Datei soll den Rest nicht aufhalten.
                     errors.push(`${file.name}: ${err?.message ?? err}`)
                 }
+
+                // Zuruecksetzen, damit die naechste Datei wieder Tempo und
+                // Restzeit zeigt statt „wird abgeschlossen".
+                setFinalizing(false)
 
                 doneBytes += file.size
                 setUploadPercent(Math.round((doneBytes / totalBytes) * 100))
@@ -430,6 +438,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
             }
         } finally {
             setUploading(false)
+            setFinalizing(false)
             abortRef.current = null
         }
     }, [pond.id, t])
@@ -853,19 +862,33 @@ export default function PondDetailedPage(props: PondDetailProps) {
                             </p>
                         </div>
 
+                        {/* Nach dem letzten Stueck setzt der Server die Datei
+                            zusammen. Das kann dauern — ohne eigenen Hinweis
+                            stuenden hier 100 % und „00:00", und es saehe
+                            fertig aus, obwohl es das nicht ist. */}
                         <p className="text-sm text-muted-foreground">
-                            {t("ponds:details.upload_speed", { speed: uploadSpeed })} ·{" "}
-                            {t("ponds:details.upload_eta", { eta: uploadEta })}
+                            {finalizing ? (
+                                t("ponds:details.upload_finalizing")
+                            ) : (
+                                <>
+                                    {t("ponds:details.upload_speed", { speed: uploadSpeed })} ·{" "}
+                                    {t("ponds:details.upload_eta", { eta: uploadEta })}
+                                </>
+                            )}
                         </p>
 
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="mt-1"
-                            onClick={() => abortRef.current?.abort()}
-                        >
-                            {t("ponds:details.upload_cancel")}
-                        </Button>
+                        {/* Beim Zusammensetzen gibt es nichts mehr abzubrechen,
+                            was der Abbruch noch retten wuerde. */}
+                        {!finalizing && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="mt-1"
+                                onClick={() => abortRef.current?.abort()}
+                            >
+                                {t("ponds:details.upload_cancel")}
+                            </Button>
+                        )}
                     </div>
                 )}
 

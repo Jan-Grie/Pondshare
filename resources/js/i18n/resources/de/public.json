@@ -69,6 +69,7 @@
         "dropzone_hint": "Dateien hierher ziehen oder klicken zum Auswählen",
         "as_name": "als {{name}}",
         "remove": "Entfernen",
-        "network_error": "Netzwerkfehler"
+        "network_error": "Netzwerkfehler",
+        "finalizing": "wird abgeschlossen …"
     }
 }
