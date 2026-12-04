@@ -34,8 +34,18 @@ jobs:
 
       - name: Install Dependencies
         run: |
-          composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+          composer install -q --no-ansi --no-interaction --no-progress --prefer-dist
           npm ci
+
+      # resources/js/routes und resources/js/actions erzeugt Wayfinder aus den
+      # Routen. Die Dateien sind gitignored, liegen also nur lokal — ohne
+      # diesen Schritt findet der Typcheck in CI keinen einzigen `@/routes/...`
+      # Import.
+      - name: Generate route helpers
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan wayfinder:generate
 
       - name: Check PHP formatting
         run: vendor/bin/pint --test
