@@ -18,6 +18,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
    
     Route::get('settings/security', [ProfileController::class, 'security'])->name('profile.security');
+    Route::post('settings/security/refresh', [ProfileController::class, 'refreshClamav'])->name('profile.security.refresh');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('user-password.edit');
 

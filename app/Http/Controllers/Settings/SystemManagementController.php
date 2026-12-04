@@ -12,7 +12,9 @@ use App\Models\User;
 use App\Support\BrandPalette;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -77,7 +79,29 @@ class SystemManagementController extends Controller
         $diskFree = @disk_free_space($diskPath) ?: null;
         $usedByApp = File::sum('size');
 
+        // Der Zeitplaner hinterlässt jede Minute eine Spur (siehe
+        // routes/console.php). Fehlt sie oder ist sie alt, läuft
+        // `schedule:work` nicht — und damit auch nichts, was daran hängt.
+        $heartbeat = Cache::get('system.scheduler_heartbeat');
+        $heartbeatAge = $heartbeat
+            ? Carbon::parse($heartbeat)->diffInSeconds(now())
+            : null;
+
         return Inertia::render('settings/system-management', [
+            'installation' => [
+                // Von der Veröffentlichung ins Image gelegt; lokal leer.
+                'version' => env('APP_VERSION') ?: null,
+                'commit' => env('APP_COMMIT') ? substr(env('APP_COMMIT'), 0, 7) : null,
+                'php' => PHP_VERSION,
+                'laravel' => app()->version(),
+                'database' => config('database.default'),
+                'scheduler' => [
+                    'last_run' => $heartbeat,
+                    // Zwei Minuten Luft: Der Zeitplaner läuft im Minutentakt,
+                    // und ein einzelner verzögerter Durchlauf ist kein Ausfall.
+                    'healthy' => $heartbeatAge !== null && $heartbeatAge < 180,
+                ],
+            ],
             'settings' => $settings,
             'linkSettings' => $linkSettings,
             'domains' => $domains,

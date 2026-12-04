@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\File;
 use App\Services\ClamAVService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -107,6 +108,37 @@ class ProfileController extends Controller
             // Hintergrunddienst zu warten — sonst stünde hier bis zum
             // nächsten Lauf nur ein Strich.
             'clamav' => ClamAVService::cachedSignatureInfo(),
+            // Wohin Pondshare sich verbindet. Steht hier, weil eine nicht
+            // erreichbare Prüfung fast immer an dieser Adresse liegt.
+            'socket' => config('clamav.socket'),
+            // Was die Prüfung bisher ergeben hat. Die Einzelfälle stehen
+            // unter Datei-Sicherheit; hier nur die Bilanz.
+            'tally' => [
+                'total' => File::count(),
+                'clean' => File::where('scan_status', 'clean')->count(),
+                'infected' => File::where('scan_status', 'infected')->count(),
+                'failed' => File::where('scan_status', 'failed')->count(),
+                'pending' => File::where('scan_status', 'pending')->count(),
+                'skipped' => File::where('scan_status', 'skipped')->count(),
+            ],
         ]);
+    }
+
+    /**
+     * Signaturstand jetzt neu abfragen.
+     *
+     * Der Zeitplaner fragt alle sechs Stunden nach. Wer gerade freshclam
+     * laufen sah, will nicht so lange warten — und wer eine Störung behoben
+     * hat, will sofort sehen, ob es wieder geht.
+     */
+    public function refreshClamav(): RedirectResponse
+    {
+        if (! Auth::user()->isAdmin()) {
+            abort(403);
+        }
+
+        ClamAVService::cachedSignatureInfo(erneuern: true);
+
+        return back();
     }
 }

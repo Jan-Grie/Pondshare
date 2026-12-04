@@ -1,5 +1,6 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
 import {
+    CheckCircle2,
     Loader2,
     Plus,
     Send,
@@ -10,8 +11,9 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { IconTile } from '@/components/icon-tile';
 import InputError from '@/components/input-error';
-import { SettingsSection } from '@/components/settings-section';
+import { SettingsRow, SettingsSection } from '@/components/settings-section';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -22,6 +24,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -53,7 +56,20 @@ interface LinkSettings {
     quota_email_warning_threshold: number;
 }
 
+interface Installation {
+    version: string | null;
+    commit: string | null;
+    php: string;
+    laravel: string;
+    database: string;
+    scheduler: {
+        last_run: string | null;
+        healthy: boolean;
+    };
+}
+
 interface Props {
+    installation: Installation;
     settings: {
         registration_enabled: boolean;
         restrict_registration_to_domains: boolean;
@@ -93,6 +109,7 @@ interface Branding {
 }
 
 export default function SystemManagement({
+    installation,
     settings,
     linkSettings,
     domains,
@@ -119,6 +136,7 @@ export default function SystemManagement({
                             {t('system_management.description')}
                         </p>
                     </div>
+                    <InstallationSection installation={installation} />
                     <BrandingSection branding={branding} />
                     <RegistrationSection settings={settings} />
                     <LinkSettingsSection linkSettings={linkSettings} />
@@ -130,6 +148,101 @@ export default function SystemManagement({
                 </div>
             </SettingsLayout>
         </AppLayout>
+    );
+}
+
+/**
+ * Woran man erkennt, ob die Installation gesund ist.
+ *
+ * Der Zeitplaner steht ganz oben: Laeuft er nicht, hoert alles Geplante
+ * lautlos auf — Papierkorb leeren, misslungene Virenpruefungen wiederholen,
+ * den Signaturstand nachfragen. Nichts davon schlaegt fehl, es passiert
+ * nur nichts mehr. Darunter steht, welcher Stand ueberhaupt laeuft; ohne
+ * diese Angabe bleibt bei einer Stoerung nur Raten.
+ */
+function InstallationSection({ installation }: { installation: Installation }) {
+    const { t, i18n } = useTranslation('settings');
+
+    const zeitplanerLaeuft = installation.scheduler.healthy;
+
+    return (
+        <SettingsSection
+            title={t('system_management.installation_title')}
+            description={t('system_management.installation_description')}
+            bodyClassName="p-0"
+        >
+            <div className="flex flex-wrap items-center gap-4 border-b border-border p-5">
+                <IconTile
+                    variant="ruhig"
+                    className={`size-11 [&>svg]:size-5 ${
+                        zeitplanerLaeuft
+                            ? 'bg-erfolg-flaeche text-erfolg'
+                            : 'bg-warnung-flaeche text-warnung'
+                    }`}
+                >
+                    {zeitplanerLaeuft ? (
+                        <CheckCircle2 />
+                    ) : (
+                        <TriangleAlertIcon />
+                    )}
+                </IconTile>
+
+                <div className="min-w-0 flex-1">
+                    <p className="text-h2 text-foreground">
+                        {t('system_management.scheduler_title')}
+                    </p>
+                    <p className="text-small text-muted-foreground">
+                        {installation.scheduler.last_run
+                            ? t('system_management.scheduler_last_run', {
+                                  when: new Date(
+                                      installation.scheduler.last_run,
+                                  ).toLocaleTimeString(i18n.language),
+                              })
+                            : t('system_management.scheduler_never')}
+                    </p>
+                </div>
+
+                <Badge
+                    className={`px-2.5 py-1 ${
+                        zeitplanerLaeuft
+                            ? 'ps-status-erfolg'
+                            : 'ps-status-warnung'
+                    }`}
+                >
+                    {zeitplanerLaeuft
+                        ? t('system_management.scheduler_running')
+                        : t('system_management.scheduler_stopped')}
+                </Badge>
+            </div>
+
+            {!zeitplanerLaeuft && (
+                <p className="border-b border-border px-5 py-4 text-body text-muted-foreground">
+                    {t('system_management.scheduler_hint')}
+                </p>
+            )}
+
+            <div className="px-5 py-2">
+                <SettingsRow
+                    label={t('system_management.installation_version')}
+                >
+                    <span className="ps-zahlen">
+                        {installation.version ?? '—'}
+                        {installation.commit ? ` · ${installation.commit}` : ''}
+                    </span>
+                </SettingsRow>
+                <SettingsRow label="PHP">
+                    <span className="ps-zahlen">{installation.php}</span>
+                </SettingsRow>
+                <SettingsRow label="Laravel">
+                    <span className="ps-zahlen">{installation.laravel}</span>
+                </SettingsRow>
+                <SettingsRow
+                    label={t('system_management.installation_database')}
+                >
+                    {installation.database}
+                </SettingsRow>
+            </div>
+        </SettingsSection>
     );
 }
 

@@ -148,6 +148,14 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY docker/role.sh /usr/local/bin/role.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/role.sh
 
+# Welcher Stand laeuft hier? Ohne diese Angabe bleibt bei einer Stoerung
+# nur Raten — die Systemverwaltung zeigt sie deshalb an. Den Wert setzt der
+# Veroeffentlichungslauf; ohne ihn steht dort schlicht "unbekannt".
+ARG APP_VERSION=unbekannt
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
+
 EXPOSE 80 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

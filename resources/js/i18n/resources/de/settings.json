@@ -137,7 +137,20 @@
         "status_unreachable": "Nicht erreichbar",
         "status_unreachable_hint": "clamd antwortet nicht. Prüfe, ob der Dienst läuft und CLAMAV_SOCKET stimmt.",
         "signature_age_days_one": "Signaturen sind {{count}} Tag alt",
-        "signature_age_days_other": "Signaturen sind {{count}} Tage alt"
+        "signature_age_days_other": "Signaturen sind {{count}} Tage alt",
+        "refresh": "Neu abfragen",
+        "socket": "Scanner-Adresse",
+        "signature_age_today": "Signaturen heute aktualisiert",
+        "update_hint": "Die Signaturen aktualisiert der ClamAV-Dienst selbst (freshclam), standardmäßig einmal täglich. Pondshare fragt den Stand alle sechs Stunden ab — mit „Neu abfragen\" sofort.",
+        "tally_title": "Prüf-Bilanz",
+        "tally_description": "Was die Virenprüfung bisher ergeben hat. Die einzelnen Fälle stehen unter Datei-Sicherheit.",
+        "tally_link": "Zur Datei-Sicherheit",
+        "tally_total": "Dateien insgesamt",
+        "tally_clean": "Geprüft, ohne Fund",
+        "tally_infected": "Infiziert",
+        "tally_failed": "Prüfung fehlgeschlagen",
+        "tally_pending": "Wird geprüft",
+        "tally_skipped": "Nicht geprüft"
     },
     "file_security": {
         "title": "Datei-Sicherheit",
@@ -259,7 +272,17 @@
         "branding_save": "Speichern",
         "branding_saved": "Gespeichert.",
         "branding_veil_label": "Schleier über dem Hintergrundbild",
-        "branding_veil_hint": "Legt einen hellen Schleier über das Bild, damit die Karte darauf sicher lesbar bleibt. Ausschalten, wenn das Bild in voller Stärke wirken soll — prüfen Sie dann selbst, ob alles gut lesbar ist."
+        "branding_veil_hint": "Legt einen hellen Schleier über das Bild, damit die Karte darauf sicher lesbar bleibt. Ausschalten, wenn das Bild in voller Stärke wirken soll — prüfen Sie dann selbst, ob alles gut lesbar ist.",
+        "installation_title": "Installation",
+        "installation_description": "Welcher Stand läuft, und arbeiten die Hintergrunddienste?",
+        "installation_version": "Fassung",
+        "installation_database": "Datenbank",
+        "scheduler_title": "Zeitplaner",
+        "scheduler_running": "Läuft",
+        "scheduler_stopped": "Steht",
+        "scheduler_last_run": "Zuletzt um {{when}}",
+        "scheduler_never": "Noch kein Lebenszeichen",
+        "scheduler_hint": "Ohne Zeitplaner bleibt der Papierkorb ungeleert, misslungene Virenprüfungen werden nicht wiederholt und der Signaturstand nicht mehr nachgefragt. Prüfe, ob der Container mit der Rolle „scheduler\" läuft."
     },
     "admin_overview": {
         "title": "Admin-Übersicht",

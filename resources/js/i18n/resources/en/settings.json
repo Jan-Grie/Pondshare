@@ -137,7 +137,20 @@
         "status_unreachable": "Unreachable",
         "status_unreachable_hint": "clamd is not answering. Check that the service is running and CLAMAV_SOCKET is right.",
         "signature_age_days_one": "Signatures are {{count}} day old",
-        "signature_age_days_other": "Signatures are {{count}} days old"
+        "signature_age_days_other": "Signatures are {{count}} days old",
+        "refresh": "Check again",
+        "socket": "Scanner address",
+        "signature_age_today": "Signatures updated today",
+        "update_hint": "The ClamAV service updates the signatures itself (freshclam), once a day by default. Pondshare reads the state every six hours — or right away with “Check again”.",
+        "tally_title": "Scan tally",
+        "tally_description": "What the virus scan has found so far. The individual cases are under File security.",
+        "tally_link": "Go to file security",
+        "tally_total": "Files in total",
+        "tally_clean": "Scanned, nothing found",
+        "tally_infected": "Infected",
+        "tally_failed": "Scan failed",
+        "tally_pending": "Scanning",
+        "tally_skipped": "Not scanned"
     },
     "file_security": {
         "title": "File Security",
@@ -259,7 +272,17 @@
         "branding_save": "Save",
         "branding_saved": "Saved.",
         "branding_veil_label": "Veil over the background image",
-        "branding_veil_hint": "Lays a light veil over the image so the card stays readable. Turn it off to show the image at full strength — then check the result reads well yourself."
+        "branding_veil_hint": "Lays a light veil over the image so the card stays readable. Turn it off to show the image at full strength — then check the result reads well yourself.",
+        "installation_title": "Installation",
+        "installation_description": "Which build is running, and are the background services working?",
+        "installation_version": "Version",
+        "installation_database": "Database",
+        "scheduler_title": "Scheduler",
+        "scheduler_running": "Running",
+        "scheduler_stopped": "Stopped",
+        "scheduler_last_run": "Last seen at {{when}}",
+        "scheduler_never": "No sign of life yet",
+        "scheduler_hint": "Without the scheduler the bin is never emptied, failed virus scans are not retried and the signature state is no longer read. Check that the container with the “scheduler” role is running."
     },
     "admin_overview": {
         "title": "Admin Overview",
