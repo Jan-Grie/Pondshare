@@ -8,28 +8,22 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 class UpdateClamavSignatureCache implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function handle(ClamAVService $clamav): void
+    public function handle(): void
     {
-        try {
-            $info = $clamav->getSignatureInfo();
-
-            Cache::put('clamav.signature_info', [
-                'engine_version'     => (string) $info['engine_version'],
-                'signature_version'  => (int) $info['signature_version'],
-                'signature_date' => $signatureDate->format(DATE_ATOM),
-                'signature_age_days' => (int) $info['signature_age_days'],
-            ], now()->addHours(6));
-        } catch (\Throwable $e) {
-            Log::warning('ClamAV signature cache update failed', [
-                'exception' => $e->getMessage(),
-            ]);
-        }
+        // Hier stand bis Dezember 2026 eine eigene Abschrift, die
+        // $signatureDate benutzte — eine Variable, die es in dieser Methode
+        // nie gab. Der Aufruf schlug damit jedes Mal fehl, der Fehler ging
+        // im catch unter, und der Zwischenspeicher blieb für immer leer:
+        // die Sicherheitsübersicht zeigte nur Striche.
+        //
+        // Das Füllen steckt jetzt im Dienst selbst, der auch die
+        // Oberfläche bedient. So gibt es nur noch eine Stelle, die den
+        // Speicher schreibt.
+        ClamAVService::cachedSignatureInfo(erneuern: true);
     }
 }

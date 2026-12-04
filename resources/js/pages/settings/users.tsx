@@ -11,8 +11,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { SettingsSection } from '@/components/settings-section';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -639,25 +639,26 @@ export default function UsersManagement({ users, roles, filters }: Props) {
             <Head title={t('users.title')} />
 
             <SettingsLayout fullWidth>
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title={t('users.title')}
-                        description={t('users.description')}
-                    />
-
-                    <div className="flex items-center justify-between gap-4">
+                <SettingsSection
+                    title={t('users.title')}
+                    description={t('users.description')}
+                    bodyClassName="p-0"
+                    actions={
+                        <Button size="lg" onClick={() => setCreateOpen(true)}>
+                            {t('users.create_button')}
+                        </Button>
+                    }
+                >
+                    <div className="p-5">
                         <Input
                             placeholder={t('users.search_placeholder')}
                             value={search}
                             onChange={(e) => handleSearch(e.target.value)}
                             className="max-w-xs"
                         />
-                        <Button onClick={() => setCreateOpen(true)}>
-                            {t('users.create_button')}
-                        </Button>
                     </div>
 
-                    <div className="overflow-hidden rounded-lg border border-border bg-card">
+                    <div className="overflow-x-auto border-t border-border">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -811,7 +812,7 @@ export default function UsersManagement({ users, roles, filters }: Props) {
                         </Table>
                     </div>
 
-                    <div className="flex items-center justify-between text-sm text-muted-foreground">
+                    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4 text-small text-muted-foreground">
                         <span>
                             {users.from !== null && users.to !== null
                                 ? t('users.pagination_showing', {
@@ -856,7 +857,7 @@ export default function UsersManagement({ users, roles, filters }: Props) {
                             </Button>
                         </div>
                     </div>
-                </div>
+                </SettingsSection>
             </SettingsLayout>
 
             <CreateUserDialog

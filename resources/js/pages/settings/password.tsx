@@ -7,7 +7,7 @@ import { Transition } from '@headlessui/react';
 import { Form, Head } from '@inertiajs/react';
 import { useRef } from 'react';
 
-import HeadingSmall from '@/components/heading-small';
+import { SettingsSection } from '@/components/settings-section';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,12 +31,10 @@ export default function Password() {
             <Head title={t('password.head_title')} />
 
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title={t('password.title')}
-                        description={t('password.description')}
-                    />
-
+                <SettingsSection
+                    title={t('password.title')}
+                    description={t('password.description')}
+                >
                     <Form
                         {...PasswordController.update.form()}
                         options={{
@@ -144,7 +142,7 @@ export default function Password() {
                                         leave="transition ease-in-out"
                                         leaveTo="opacity-0"
                                     >
-                                        <p className="text-sm text-muted-foreground">
+                                        <p className="text-small text-muted-foreground">
                                             {t('password.saved')}
                                         </p>
                                     </Transition>
@@ -152,7 +150,7 @@ export default function Password() {
                             </>
                         )}
                     </Form>
-                </div>
+                </SettingsSection>
             </SettingsLayout>
         </AppLayout>
     );

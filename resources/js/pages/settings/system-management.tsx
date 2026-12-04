@@ -10,8 +10,8 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { SettingsSection } from '@/components/settings-section';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -22,13 +22,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { formatBytes } from '@/lib/formatBytes';
@@ -114,22 +111,21 @@ export default function SystemManagement({
             <Head title={t('system_management.head_title')} />
             <SettingsLayout fullWidth>
                 <div className="space-y-8">
-                    <HeadingSmall
-                        title={t('system_management.title')}
-                        description={t('system_management.description')}
-                    />
+                    <div className="space-y-1">
+                        <h2 className="text-h2 text-foreground">
+                            {t('system_management.title')}
+                        </h2>
+                        <p className="text-body text-muted-foreground">
+                            {t('system_management.description')}
+                        </p>
+                    </div>
                     <BrandingSection branding={branding} />
-                    <Separator />
                     <RegistrationSection settings={settings} />
-                    <Separator />
                     <LinkSettingsSection linkSettings={linkSettings} />
-                    <Separator />
                     <MailTestSection />
 
                     <DomainsSection domains={domains} />
-                    <Separator />
                     <QueueSection queue={queue} />
-                    <Separator />
                     <DiskSection disk={disk} />
                 </div>
             </SettingsLayout>
@@ -190,12 +186,10 @@ function BrandingSection({ branding }: { branding: Branding }) {
     const kontrastReicht = kontrast >= 4.5;
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.branding_title')}
-                description={t('system_management.branding_description')}
-            />
-
+        <SettingsSection
+            title={t('system_management.branding_title')}
+            description={t('system_management.branding_description')}
+        >
             <form onSubmit={submit} className="space-y-6">
                 <div className="grid gap-2">
                     <Label htmlFor="app_name">
@@ -207,7 +201,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
                         onChange={(e) => setData('app_name', e.target.value)}
                         className="max-w-sm"
                     />
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-small text-muted-foreground">
                         {t('system_management.branding_name_hint')}
                     </p>
                     <InputError message={errors.app_name} />
@@ -256,7 +250,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
                             </Button>
                         )}
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-small text-muted-foreground">
                         {t('system_management.branding_logo_hint')}
                     </p>
                     <InputError message={errors.logo} />
@@ -305,7 +299,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
                             </Button>
                         )}
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-small text-muted-foreground">
                         {t('system_management.branding_background_hint')}
                     </p>
                     <InputError message={errors.background} />
@@ -322,7 +316,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
                             <Label htmlFor="background_veil">
                                 {t('system_management.branding_veil_label')}
                             </Label>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-small text-muted-foreground">
                                 {t('system_management.branding_veil_hint')}
                             </p>
                         </div>
@@ -370,7 +364,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
                             {t('system_management.branding_reset_color')}
                         </Button>
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-small text-muted-foreground">
                         {t('system_management.branding_color_hint')}
                     </p>
                     <InputError message={errors.primary_color} />
@@ -417,12 +411,6 @@ function BrandingSection({ branding }: { branding: Branding }) {
                     </p>
                 </div>
 
-                {branding.white_labelled && (
-                    <p className="text-sm text-muted-foreground">
-                        {t('system_management.branding_whitelabel_note')}
-                    </p>
-                )}
-
                 <div className="flex items-center gap-4">
                     <Button type="submit" disabled={processing}>
                         {processing && (
@@ -431,13 +419,13 @@ function BrandingSection({ branding }: { branding: Branding }) {
                         {t('system_management.branding_save')}
                     </Button>
                     {recentlySuccessful && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-small text-muted-foreground">
                             {t('system_management.branding_saved')}
                         </p>
                     )}
                 </div>
             </form>
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -455,11 +443,10 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
     }
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.registration_title')}
-                description={t('system_management.registration_description')}
-            />
+        <SettingsSection
+            title={t('system_management.registration_title')}
+            description={t('system_management.registration_description')}
+        >
             <form onSubmit={submit} className="space-y-4">
                 <div className="flex items-center gap-3">
                     <Checkbox
@@ -496,13 +483,13 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                         {t('system_management.save')}
                     </Button>
                     {recentlySuccessful && (
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-small text-muted-foreground">
                             {t('system_management.saved')}
                         </span>
                     )}
                 </div>
             </form>
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -532,11 +519,10 @@ function MailTestSection() {
     }
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.mail_test_title')}
-                description={t('system_management.mail_test_description')}
-            />
+        <SettingsSection
+            title={t('system_management.mail_test_title')}
+            description={t('system_management.mail_test_description')}
+        >
             <form onSubmit={send} className="flex max-w-sm gap-2">
                 <div className="flex-1">
                     <Input
@@ -574,7 +560,7 @@ function MailTestSection() {
                     {t('system_management.mail_test_queued')}
                 </p>
             )}
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -604,11 +590,10 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
     }
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.domains_title')}
-                description={t('system_management.domains_description')}
-            />
+        <SettingsSection
+            title={t('system_management.domains_title')}
+            description={t('system_management.domains_description')}
+        >
             <form onSubmit={addDomain} className="flex max-w-sm gap-2">
                 <div className="flex-1">
                     <Input
@@ -630,7 +615,7 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
             </form>
 
             {domains.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-small text-muted-foreground">
                     {t('system_management.domains_empty')}
                 </p>
             ) : (
@@ -693,7 +678,7 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -708,39 +693,31 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
     }
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.queue_title')}
-                description={t('system_management.queue_description')}
-            />
-            <div className="flex flex-wrap gap-4">
-                <Card className="min-w-[140px]">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">
-                            {t('system_management.queue_pending')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <span className="text-2xl font-bold">
-                            {queue.pending}
-                        </span>
-                    </CardContent>
-                </Card>
-                <Card className="min-w-[140px]">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">
-                            {t('system_management.queue_failed')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex items-end justify-between gap-4">
-                        <span className="text-2xl font-bold">
-                            {queue.failed}
-                        </span>
-                        {queue.failed > 0 && (
-                            <Badge variant="destructive">{queue.failed}</Badge>
-                        )}
-                    </CardContent>
-                </Card>
+        <SettingsSection
+            title={t('system_management.queue_title')}
+            description={t('system_management.queue_description')}
+        >
+            <div className="flex flex-wrap gap-10">
+                <div>
+                    <p className="text-small text-muted-foreground">
+                        {t('system_management.queue_pending')}
+                    </p>
+                    <p className="text-h1 ps-zahlen text-foreground">
+                        {queue.pending}
+                    </p>
+                </div>
+                <div>
+                    <p className="text-small text-muted-foreground">
+                        {t('system_management.queue_failed')}
+                    </p>
+                    <p
+                        className={`text-h1 ps-zahlen ${
+                            queue.failed > 0 ? 'text-fehler' : 'text-foreground'
+                        }`}
+                    >
+                        {queue.failed}
+                    </p>
+                </div>
             </div>
 
             {queue.failed > 0 && (
@@ -749,7 +726,7 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                         <p className="text-sm font-medium">
                             {t('system_management.queue_recent_failed')}
                         </p>
-                        <div className="max-w-2xl overflow-hidden rounded-lg border border-border bg-card">
+                        <div className="max-w-2xl overflow-hidden rounded-md border border-border">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50">
                                     <tr>
@@ -792,7 +769,7 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
             )}
 
             {queue.failed === 0 && (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-small text-muted-foreground">
                     {t('system_management.queue_no_failed')}
                 </p>
             )}
@@ -830,7 +807,7 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -846,14 +823,12 @@ function DiskSection({ disk }: { disk: Props['disk'] }) {
         total > 0 ? Math.round((v / total) * 1000) / 10 : 0;
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.disk_title')}
-                description={t('system_management.disk_description')}
-            />
-
+        <SettingsSection
+            title={t('system_management.disk_title')}
+            description={t('system_management.disk_description')}
+        >
             {disk.total === null ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-small text-muted-foreground">
                     {t('system_management.disk_unknown')}
                 </p>
             ) : (
@@ -885,7 +860,7 @@ function DiskSection({ disk }: { disk: Props['disk'] }) {
                     </div>
                 </div>
             )}
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -930,11 +905,10 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
     }
 
     return (
-        <section className="space-y-4">
-            <HeadingSmall
-                title={t('system_management.link_settings_title')}
-                description={t('system_management.link_settings_description')}
-            />
+        <SettingsSection
+            title={t('system_management.link_settings_title')}
+            description={t('system_management.link_settings_description')}
+        >
             <form onSubmit={submit} className="max-w-lg space-y-4">
                 <div className="flex items-center gap-3">
                     <Checkbox
@@ -1071,12 +1045,12 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                         {t('system_management.link_save')}
                     </Button>
                     {recentlySuccessful && (
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-small text-muted-foreground">
                             {t('system_management.link_saved')}
                         </span>
                     )}
                 </div>
             </form>
-        </section>
+        </SettingsSection>
     );
 }

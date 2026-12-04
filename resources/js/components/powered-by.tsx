@@ -4,23 +4,20 @@ import { useTranslation } from 'react-i18next';
 import AppLogoIcon from './app-logo-icon';
 
 /**
- * Nennt Pondshare auf den öffentlichen Seiten.
+ * Die Zeile "Sicher geteilt mit Pondshare" unter den öffentlichen Seiten.
  *
- * Erscheint nur, wenn die Installation eine fremde Marke trägt — sonst
- * stünde zweimal dasselbe auf der Seite. Wer über einen Freigabe-Link
- * kommt, sieht sonst ausschliesslich das Logo der Agentur und erführe nie,
- * womit die Dateien eigentlich bereitgestellt werden.
+ * Steht immer da, auch wenn die Installation eine eigene Marke trägt. Wer
+ * über einen Freigabe-Link kommt, hat kein Konto und keinen Kontext — die
+ * Zeile sagt ihm, womit die Dateien bereitgestellt werden und dass der
+ * Zugang abgesichert ist.
  *
  * Bewusst ohne Abschaltmöglichkeit.
  */
 export default function PoweredBy({ className = '' }: { className?: string }) {
-    const { white_labelled, app_background } = usePage().props as {
-        white_labelled?: boolean;
+    const { app_background } = usePage().props as {
         app_background?: string | null;
     };
     const { t } = useTranslation('public');
-
-    if (!white_labelled) return null;
 
     // Auf einem Hintergrundbild bekommt die Zeile einen eigenen Untergrund.
     // Ohne ihn hinge ihre Lesbarkeit davon ab, was im Bild gerade darunter
@@ -29,7 +26,7 @@ export default function PoweredBy({ className = '' }: { className?: string }) {
 
     return (
         <p
-            className={`flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground ${
+            className={`flex items-center justify-center gap-1.5 text-center text-small text-muted-foreground ${
                 aufBild
                     ? 'rounded-full bg-background/85 px-3 py-1.5 backdrop-blur-sm'
                     : ''

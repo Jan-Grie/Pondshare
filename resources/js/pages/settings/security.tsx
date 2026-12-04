@@ -1,16 +1,18 @@
 import { Head } from '@inertiajs/react';
 import {
     CircleAlertIcon,
+    PlugZap,
     ShieldAlertIcon,
     ShieldCheckIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import HeadingSmall from '@/components/heading-small';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { IconTile } from '@/components/icon-tile';
+import { SettingsRow, SettingsSection } from '@/components/settings-section';
+import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { cn } from '@/lib/utils';
 import { security } from '@/routes/profile';
 import { type BreadcrumbItem } from '@/types';
 
@@ -33,7 +35,7 @@ interface Props {
 }
 
 export default function SecuritySettings({ clamavEnabled, clamav }: Props) {
-    const { t } = useTranslation('settings');
+    const { t, i18n } = useTranslation('settings');
 
     const breadcrumbs: BreadcrumbItem[] = [
         {
@@ -44,9 +46,12 @@ export default function SecuritySettings({ clamavEnabled, clamav }: Props) {
 
     const age = clamav?.signature_age_days ?? null;
 
+    // "unknown" heisst hier nicht mehr "wir wissen es nicht", sondern
+    // "clamd hat nicht geantwortet" — der Server fragt inzwischen selbst
+    // nach, statt auf den Hintergrunddienst zu warten.
     const status =
         age === null
-            ? 'unknown'
+            ? 'unreachable'
             : age <= 3
               ? 'ok'
               : age <= 7
@@ -56,116 +61,121 @@ export default function SecuritySettings({ clamavEnabled, clamav }: Props) {
     const StatusIcon =
         status === 'ok'
             ? ShieldCheckIcon
-            : status === 'warning'
-              ? ShieldAlertIcon
+            : status === 'unreachable'
+              ? PlugZap
               : ShieldAlertIcon;
 
-    const statusColorClass =
-        status === 'ok'
-            ? 'text-erfolg'
-            : status === 'warning'
-              ? 'text-warnung'
-              : status === 'critical'
-                ? 'text-destructive'
-                : 'text-muted-foreground';
+    const statusKlasse = {
+        ok: 'bg-erfolg-flaeche text-erfolg',
+        warning: 'bg-warnung-flaeche text-warnung',
+        critical: 'bg-fehler-flaeche text-fehler',
+        unreachable: 'bg-muted text-muted-foreground',
+    }[status];
+
+    const pilleKlasse = {
+        ok: 'ps-status-erfolg',
+        warning: 'ps-status-warnung',
+        critical: 'ps-status-fehler',
+        unreachable: 'ps-status-neutral',
+    }[status];
+
+    const signaturDatum = (() => {
+        const raw = clamav?.signature_date;
+
+        if (!raw) return '—';
+
+        const value = typeof raw === 'string' ? raw : raw.date;
+        const d = new Date(value);
+
+        return isNaN(d.getTime()) ? '—' : d.toLocaleString(i18n.language);
+    })();
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('settings:security.page_title')} />
 
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall
+                {!clamavEnabled ? (
+                    <SettingsSection
                         title={t('settings:security.page_title')}
                         description={t('settings:security.page_description')}
-                    />
-
-                    {!clamavEnabled && (
-                        <Alert className="border-none bg-info-flaeche text-info">
-                            <CircleAlertIcon />
-                            <AlertTitle>
+                        bodyClassName="flex flex-row items-start gap-3 p-5"
+                    >
+                        <CircleAlertIcon className="mt-0.5 size-[18px] shrink-0 text-info" />
+                        <div className="space-y-1">
+                            <p className="text-body font-semibold text-foreground">
                                 {t('settings:security.clamav_disabled_title')}
-                            </AlertTitle>
-                            <AlertDescription className="text-info/80">
+                            </p>
+                            <p className="text-body text-muted-foreground">
                                 {t(
                                     'settings:security.clamav_disabled_description',
                                 )}
-                            </AlertDescription>
-                        </Alert>
-                    )}
+                            </p>
+                        </div>
+                    </SettingsSection>
+                ) : (
+                    <SettingsSection
+                        title={t('settings:security.page_title')}
+                        description={t('settings:security.page_description')}
+                        bodyClassName="p-0"
+                    >
+                        <div className="flex flex-wrap items-center gap-4 border-b border-border p-5">
+                            <IconTile
+                                variant="ruhig"
+                                className={cn(
+                                    'size-11 [&>svg]:size-5',
+                                    statusKlasse,
+                                )}
+                            >
+                                <StatusIcon />
+                            </IconTile>
 
-                    {clamavEnabled && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="flex items-center gap-2">
-                                    <StatusIcon
-                                        className={`h-8 w-8 ${statusColorClass}`}
-                                    />
+                            <div className="min-w-0 flex-1">
+                                <p className="text-h2 text-foreground">
                                     {t('settings:security.clamav_status_title')}
-                                </CardTitle>
-                            </CardHeader>
-
-                            <CardContent className="space-y-3 text-sm">
-                                <div>
-                                    <strong>
-                                        {t('settings:security.engine_version')}:
-                                    </strong>{' '}
-                                    {clamav?.engine_version ?? '—'}
-                                </div>
-
-                                <div>
-                                    <strong>
-                                        {t(
-                                            'settings:security.signature_version',
-                                        )}
-                                        :
-                                    </strong>{' '}
-                                    {clamav?.signature_version ?? '—'}
-                                </div>
-
-                                <div>
-                                    <strong>
-                                        {t('settings:security.signature_date')}:
-                                    </strong>{' '}
-                                    {(() => {
-                                        const raw = clamav?.signature_date;
-
-                                        if (!raw) return '—';
-
-                                        const value =
-                                            typeof raw === 'string'
-                                                ? raw
-                                                : raw.date;
-
-                                        const d = new Date(value);
-                                        return isNaN(d.getTime())
-                                            ? '—'
-                                            : d.toLocaleString();
-                                    })()}
-                                </div>
-
-                                <div>
-                                    <strong>
-                                        {t('settings:security.signature_age')}:
-                                    </strong>{' '}
-                                    {age !== null
+                                </p>
+                                <p className="text-small text-muted-foreground">
+                                    {status === 'unreachable'
                                         ? t(
-                                              'settings:security.signature_age_days',
-                                              { days: age },
+                                              'settings:security.status_unreachable_hint',
                                           )
-                                        : t('settings:security.unknown')}
-                                </div>
+                                        : t(
+                                              'settings:security.signature_age_days',
+                                              { count: age ?? 0 },
+                                          )}
+                                </p>
+                            </div>
 
-                                <div>
-                                    <strong>
-                                        {t('settings:security.status')}:
-                                    </strong>{' '}
-                                    {t(`settings:security.status_${status}`)}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    )}
-                </div>
+                            <Badge className={cn(pilleKlasse, 'px-2.5 py-1')}>
+                                {t(`settings:security.status_${status}`)}
+                            </Badge>
+                        </div>
+
+                        <div className="px-5 py-2">
+                            <SettingsRow
+                                label={t('settings:security.engine_version')}
+                            >
+                                {clamav?.engine_version ?? '—'}
+                            </SettingsRow>
+
+                            <SettingsRow
+                                label={t('settings:security.signature_version')}
+                            >
+                                <span className="ps-zahlen">
+                                    {clamav?.signature_version ?? '—'}
+                                </span>
+                            </SettingsRow>
+
+                            <SettingsRow
+                                label={t('settings:security.signature_date')}
+                            >
+                                <span className="ps-zahlen">
+                                    {signaturDatum}
+                                </span>
+                            </SettingsRow>
+                        </div>
+                    </SettingsSection>
+                )}
             </SettingsLayout>
         </AppLayout>
     );

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Services\ClamAVService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -99,9 +100,13 @@ class ProfileController extends Controller
         }
 
         $clamavEnabled = config('clamav.enabled');
+
         return Inertia::render('settings/security', [
             'clamavEnabled' => $clamavEnabled,
-            'clamav' => Cache::get('clamav.signature_info'),
+            // Fragt notfalls selbst bei clamd nach, statt auf den
+            // Hintergrunddienst zu warten — sonst stünde hier bis zum
+            // nächsten Lauf nur ein Strich.
+            'clamav' => ClamAVService::cachedSignatureInfo(),
         ]);
     }
 }

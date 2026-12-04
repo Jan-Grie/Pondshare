@@ -126,7 +126,6 @@
         "signature_version": "Signature version",
         "signature_date": "Last signature update",
         "signature_age": "Signature age",
-        "signature_age_days": "{{days}} days",
         "status": "Status",
         "status_ok": "Up to date",
         "status_warning": "Outdated",
@@ -134,7 +133,11 @@
         "status_unknown": "Unknown",
         "unknown": "Unknown",
         "recovery_codes_region": "Recovery codes",
-        "recovery_codes_loading": "Loading recovery codes"
+        "recovery_codes_loading": "Loading recovery codes",
+        "status_unreachable": "Unreachable",
+        "status_unreachable_hint": "clamd is not answering. Check that the service is running and CLAMAV_SOCKET is right.",
+        "signature_age_days_one": "Signatures are {{count}} day old",
+        "signature_age_days_other": "Signatures are {{count}} days old"
     },
     "file_security": {
         "title": "File Security",
@@ -255,7 +258,6 @@
         "branding_reset_color": "Reset to Moor",
         "branding_save": "Save",
         "branding_saved": "Saved.",
-        "branding_whitelabel_note": "This installation carries its own brand. Every public share page therefore shows the line “Powered by Pondshare” at the bottom.",
         "branding_veil_label": "Veil over the background image",
         "branding_veil_hint": "Lays a light veil over the image so the card stays readable. Turn it off to show the image at full strength — then check the result reads well yourself."
     },

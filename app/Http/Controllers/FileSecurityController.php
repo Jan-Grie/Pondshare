@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 use App\Models\File;
 use App\Models\FileScan;
 use App\Jobs\ScanFileWithClamAV;
+use App\Services\ClamAVService;
 
 class FileSecurityController extends Controller
 {
@@ -84,9 +84,9 @@ class FileSecurityController extends Controller
             'files'    => $files,
             'counts'   => $counts,
             'overview' => $overview,
-            // Alter und Stand der Virensignaturen — der Hintergrunddienst legt
-            // das im Zwischenspeicher ab; ohne eingerichteten Scanner ist es leer.
-            'clamav'   => Cache::get('clamav.signature_info'),
+            // Alter und Stand der Virensignaturen. Ohne eingerichteten
+            // Scanner bleibt es leer.
+            'clamav'   => ClamAVService::cachedSignatureInfo(),
             'filters'  => [
                 'status' => $status,
                 'search' => $search,

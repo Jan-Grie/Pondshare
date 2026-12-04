@@ -1,4 +1,4 @@
-import HeadingSmall from '@/components/heading-small';
+import { SettingsSection } from '@/components/settings-section';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Badge } from '@/components/ui/badge';
@@ -46,14 +46,15 @@ export default function TwoFactor({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('two_factor_settings.head_title')} />
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title={t('two_factor_settings.title')}
-                        description={t('two_factor_settings.description')}
-                    />
+                <SettingsSection
+                    title={t('two_factor_settings.title')}
+                    description={t('two_factor_settings.description')}
+                >
                     {twoFactorEnabled ? (
                         <div className="flex flex-col items-start justify-start space-y-4">
-                            <Badge variant="default">{t('two_factor_settings.badge_enabled')}</Badge>
+                            <Badge className="ps-status-erfolg px-2.5 py-1">
+                                {t('two_factor_settings.badge_enabled')}
+                            </Badge>
                             <p className="text-muted-foreground">
                                 {t('two_factor_settings.enabled_description')}
                             </p>
@@ -72,7 +73,10 @@ export default function TwoFactor({
                                             type="submit"
                                             disabled={processing}
                                         >
-                                            <ShieldBan /> {t('two_factor_settings.disable_button')}
+                                            <ShieldBan />{' '}
+                                            {t(
+                                                'two_factor_settings.disable_button',
+                                            )}
                                         </Button>
                                     )}
                                 </Form>
@@ -80,7 +84,9 @@ export default function TwoFactor({
                         </div>
                     ) : (
                         <div className="flex flex-col items-start justify-start space-y-4">
-                            <Badge variant="destructive">{t('two_factor_settings.badge_disabled')}</Badge>
+                            <Badge className="ps-status-neutral px-2.5 py-1">
+                                {t('two_factor_settings.badge_disabled')}
+                            </Badge>
                             <p className="text-muted-foreground">
                                 {t('two_factor_settings.disabled_description')}
                             </p>
@@ -91,7 +97,9 @@ export default function TwoFactor({
                                         onClick={() => setShowSetupModal(true)}
                                     >
                                         <ShieldCheck />
-                                        {t('two_factor_settings.continue_setup')}
+                                        {t(
+                                            'two_factor_settings.continue_setup',
+                                        )}
                                     </Button>
                                 ) : (
                                     <Form
@@ -106,7 +114,9 @@ export default function TwoFactor({
                                                 disabled={processing}
                                             >
                                                 <ShieldCheck />
-                                                {t('two_factor_settings.enable_button')}
+                                                {t(
+                                                    'two_factor_settings.enable_button',
+                                                )}
                                             </Button>
                                         )}
                                     </Form>
@@ -126,7 +136,7 @@ export default function TwoFactor({
                         fetchSetupData={fetchSetupData}
                         errors={errors}
                     />
-                </div>
+                </SettingsSection>
             </SettingsLayout>
         </AppLayout>
     );

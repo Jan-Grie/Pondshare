@@ -5,8 +5,8 @@ import { Transition } from '@headlessui/react';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 
 import DeleteUser from '@/components/delete-user';
-import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { SettingsSection } from '@/components/settings-section';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -73,17 +73,17 @@ export default function Profile({
                             </AlertDescription>
                         </Alert>
 
-                        <Card className="w-full rounded-2xl shadow-none">
-                            <CardContent className="flex items-center justify-between">
+                        <Card className="w-full p-5">
+                            <CardContent className="flex items-center justify-between p-0">
                                 {/* Left */}
                                 <div className="flex min-w-0 items-center gap-4">
                                     <Microsoft className="h-15 w-15 rounded" />
 
                                     <div className="min-w-0">
-                                        <div className="truncate text-base font-semibold">
+                                        <div className="truncate text-body font-semibold text-foreground">
                                             {auth.user.name}
                                         </div>
-                                        <div className="truncate text-sm text-muted-foreground">
+                                        <div className="truncate text-small text-muted-foreground">
                                             {auth.user.email}
                                         </div>
                                     </div>
@@ -103,11 +103,10 @@ export default function Profile({
                         </Card>
                     </>
                 )}
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title={t('profile.info_title')}
-                        description={t('profile.info_description')}
-                    />
+                <SettingsSection
+                    title={t('profile.info_title')}
+                    description={t('profile.info_description')}
+                >
                     <Form
                         {...ProfileController.update.form()}
                         options={{
@@ -285,7 +284,7 @@ export default function Profile({
                                         leave="transition ease-in-out"
                                         leaveTo="opacity-0"
                                     >
-                                        <p className="text-sm text-erfolg">
+                                        <p className="text-small text-erfolg">
                                             {t('profile.saved')}
                                         </p>
                                     </Transition>
@@ -297,7 +296,7 @@ export default function Profile({
                                         leave="transition ease-in-out"
                                         leaveTo="opacity-0"
                                     >
-                                        <p className="text-sm text-destructive">
+                                        <p className="text-small text-fehler">
                                             {t('profile.failed_to_save')}
                                         </p>
                                     </Transition>
@@ -305,7 +304,7 @@ export default function Profile({
                             </>
                         )}
                     </Form>
-                </div>
+                </SettingsSection>
 
                 <DeleteUser user={auth.user} />
             </SettingsLayout>

@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 
 import AppearanceTabs from '@/components/appearance-tabs';
-import HeadingSmall from '@/components/heading-small';
+import { SettingsSection } from '@/components/settings-section';
 import { type BreadcrumbItem } from '@/types';
 
 import AppLayout from '@/layouts/app-layout';
@@ -24,13 +24,12 @@ export default function Appearance() {
             <Head title={t('appearance.title')} />
 
             <SettingsLayout>
-                <div className="space-y-6">
-                    <HeadingSmall
-                        title={t('appearance.title')}
-                        description={t('appearance.description')}
-                    />
+                <SettingsSection
+                    title={t('appearance.title')}
+                    description={t('appearance.description')}
+                >
                     <AppearanceTabs />
-                </div>
+                </SettingsSection>
             </SettingsLayout>
         </AppLayout>
     );

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Xenolope\Quahog\Client as QuahogClient;
 use Socket\Raw\Factory as SocketFactory;
@@ -88,5 +90,53 @@ final class ClamAVService
             'signature_age_days' => $signatureDate->diff($now)->days,
             'raw'                => $version,
         ];
-    }    
+    }
+
+    /**
+     * Stand der Signaturen, aus dem Zwischenspeicher.
+     *
+     * Der Hintergrunddienst füllt den Speicher alle sechs Stunden. Wo kein
+     * Zeitplan läuft — eine Installation ohne `schedule:work` — bliebe er
+     * sonst für immer leer und die Übersicht zeigte nur Striche. Deshalb
+     * fragt diese Methode notfalls selbst nach.
+     *
+     * Ein misslungener Versuch wird kurz gemerkt: Ist clamd nicht
+     * erreichbar, läuft jeder Aufruf in den Verbindungs-Timeout, und das
+     * soll nicht bei jedem Seitenaufruf aufs Neue passieren.
+     */
+    public static function cachedSignatureInfo(bool $erneuern = false): ?array
+    {
+        if (! config('clamav.enabled')) {
+            return null;
+        }
+
+        if (! $erneuern) {
+            $gespeichert = Cache::get('clamav.signature_info');
+
+            if ($gespeichert !== null) {
+                return $gespeichert;
+            }
+
+            if (Cache::get('clamav.signature_info.failed')) {
+                return null;
+            }
+        }
+
+        try {
+            $info = app(self::class)->getSignatureInfo();
+        } catch (\Throwable $e) {
+            Log::warning('ClamAV signature lookup failed', [
+                'exception' => $e->getMessage(),
+            ]);
+
+            Cache::put('clamav.signature_info.failed', true, now()->addMinutes(5));
+
+            return null;
+        }
+
+        Cache::forget('clamav.signature_info.failed');
+        Cache::put('clamav.signature_info', $info, now()->addHours(6));
+
+        return $info;
+    }
 }

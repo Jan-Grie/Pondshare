@@ -126,7 +126,6 @@
         "signature_version": "Handtekeningversie",
         "signature_date": "Laatste handtekeningupdate",
         "signature_age": "Leeftijd handtekening",
-        "signature_age_days": "{{days}} dagen",
         "status": "Status",
         "status_ok": "Up-to-date",
         "status_warning": "Verouderd",
@@ -134,7 +133,11 @@
         "status_unknown": "Onbekend",
         "unknown": "Onbekend",
         "recovery_codes_region": "Herstelcodes",
-        "recovery_codes_loading": "Herstelcodes worden geladen"
+        "recovery_codes_loading": "Herstelcodes worden geladen",
+        "status_unreachable": "Niet bereikbaar",
+        "status_unreachable_hint": "clamd antwoordt niet. Controleer of de dienst draait en of CLAMAV_SOCKET klopt.",
+        "signature_age_days_one": "Handtekeningen zijn {{count}} dag oud",
+        "signature_age_days_other": "Handtekeningen zijn {{count}} dagen oud"
     },
     "file_security": {
         "title": "Bestandsbeveiliging",
@@ -255,7 +258,6 @@
         "branding_reset_color": "Terugzetten naar Moor",
         "branding_save": "Opslaan",
         "branding_saved": "Opgeslagen.",
-        "branding_whitelabel_note": "Deze installatie draagt een eigen merk. Op elke openbare deelpagina staat daarom onderaan de regel “Mogelijk gemaakt door Pondshare”.",
         "branding_veil_label": "Sluier over de achtergrondafbeelding",
         "branding_veil_hint": "Legt een lichte sluier over de afbeelding zodat de kaart leesbaar blijft. Schakel dit uit om de afbeelding op volle sterkte te tonen — controleer dan zelf of alles goed leesbaar is."
     },
