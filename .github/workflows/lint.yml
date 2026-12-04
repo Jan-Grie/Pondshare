@@ -41,11 +41,15 @@ jobs:
       # Routen. Die Dateien sind gitignored, liegen also nur lokal — ohne
       # diesen Schritt findet der Typcheck in CI keinen einzigen `@/routes/...`
       # Import.
+      #
+      # --with-form entspricht `formVariants: true` in vite.config.ts. Ohne
+      # das fehlen die `.form`-Varianten, und der Typcheck haengt an jedem
+      # <Form action={login.form()}>.
       - name: Generate route helpers
         run: |
           cp .env.example .env
           php artisan key:generate
-          php artisan wayfinder:generate
+          php artisan wayfinder:generate --with-form
 
       - name: Check PHP formatting
         run: vendor/bin/pint --test
