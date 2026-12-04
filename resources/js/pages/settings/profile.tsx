@@ -26,7 +26,7 @@ import { useInitials } from '@/hooks/use-initials';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { edit } from '@/routes/profile';
-import { Microsoft } from 'developer-icons';
+import { Google, Microsoft } from 'developer-icons';
 import { CircleAlertIcon } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -34,9 +34,11 @@ import { useTranslation } from 'react-i18next';
 export default function Profile({
     mustVerifyEmail,
     status,
+    canDeleteAccount = true,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    canDeleteAccount?: boolean;
 }) {
     const { auth } = usePage<SharedData>().props;
 
@@ -77,7 +79,11 @@ export default function Profile({
                             <CardContent className="flex items-center justify-between p-0">
                                 {/* Left */}
                                 <div className="flex min-w-0 items-center gap-4">
-                                    <Microsoft className="h-15 w-15 rounded" />
+                                    {auth.user.provider === 'google' ? (
+                                        <Google className="size-14 rounded" />
+                                    ) : (
+                                        <Microsoft className="size-14 rounded" />
+                                    )}
 
                                     <div className="min-w-0">
                                         <div className="truncate text-body font-semibold text-foreground">
@@ -306,7 +312,7 @@ export default function Profile({
                     </Form>
                 </SettingsSection>
 
-                <DeleteUser user={auth.user} />
+                {canDeleteAccount && <DeleteUser user={auth.user} />}
             </SettingsLayout>
         </AppLayout>
     );

@@ -26,6 +26,7 @@ class ProfileController extends Controller
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'canDeleteAccount' => (bool) config('pondshare.allow_account_deletion'),
         ]);
     }
 
@@ -50,6 +51,11 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Die Oberflaeche blendet den Abschnitt aus — hier wird es
+        // durchgesetzt. Ein ausgeblendeter Knopf ist keine Sperre; die
+        // Adresse laesst sich auch ohne ihn aufrufen.
+        abort_unless(config('pondshare.allow_account_deletion'), 403);
+
         $user = $request->user();
         if ($user->provider) {
             $request->validate([

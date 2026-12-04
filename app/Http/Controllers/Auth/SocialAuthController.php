@@ -246,15 +246,7 @@ class SocialAuthController extends Controller
             return;
         }
 
-        $path = "avatars/{$provider}/" . Str::uuid() . '.jpg';
-
-        Storage::put($path, $response->body());
-
-        if ($user->avatar_url) {
-            Storage::delete($user->avatar_url);
-        }
-
-        $user->forceFill(['avatar_url' => $path])->save();
+        $this->speichereAvatar($response->body(), $user, $provider);
     }
 
     private function storeMicrosoftAvatar(string $accessToken, User $user): void
@@ -267,21 +259,40 @@ class SocialAuthController extends Controller
             return;
         }
 
-        // sicherer, nicht erratbarer Dateiname
-        $filename = Str::uuid() . '.jpg';
-        $path = "avatars/azure/{$filename}";
+        $this->speichereAvatar($response->body(), $user, 'azure');
+    }
 
-        // 🔒 PRIVAT speichern (storage/app/...)
-        Storage::put($path, $response->body());
+    /**
+     * Bild ablegen und den alten Stand ersetzen.
+     *
+     * Der Abgleich laeuft bei jeder Anmeldung — wer sein Bild beim Anbieter
+     * wechselt, hat es beim naechsten Mal auch hier. Hat sich nichts
+     * geaendert, bleibt die vorhandene Datei liegen: Sonst entstuende bei
+     * jeder Anmeldung eine neue Datei mit demselben Inhalt, und der
+     * Dateiname im Datensatz aenderte sich ohne Grund.
+     *
+     * Privat unter storage/app, nicht oeffentlich: Das Bild gehoert zum
+     * Konto und nicht ins offene Netz. Der Dateiname ist eine UUID und
+     * damit nicht zu erraten.
+     */
+    private function speichereAvatar(string $inhalt, User $user, string $provider): void
+    {
+        if ($user->avatar_url && Storage::exists($user->avatar_url)) {
+            $bisher = Storage::get($user->avatar_url);
 
-        // optional: alten Avatar löschen
+            if (hash_equals(hash('sha256', (string) $bisher), hash('sha256', $inhalt))) {
+                return;
+            }
+        }
+
+        $pfad = "avatars/{$provider}/" . Str::uuid() . '.jpg';
+
+        Storage::put($pfad, $inhalt);
+
         if ($user->avatar_url) {
             Storage::delete($user->avatar_url);
         }
 
-        // Pfad in DB speichern
-        $user->forceFill([
-            'avatar_url' => $path,
-        ])->save();
+        $user->forceFill(['avatar_url' => $pfad])->save();
     }
 }

@@ -54,6 +54,10 @@ x-app: &app
     # Wird nur angelegt, solange es ueberhaupt keinen Nutzer gibt. Beim ersten
     # Anmelden verlangt die Anwendung ein neues Passwort.
     #
+    # Duerfen Nutzer ihr eigenes Konto loeschen? Auf false bleibt das
+    # Loeschen der Nutzerverwaltung vorbehalten.
+    ALLOW_ACCOUNT_DELETION: ${ALLOW_ACCOUNT_DELETION:-true}
+
     # Ohne gesetztes ADMIN_PASSWORD erzeugt die Einrichtung ein zufaelliges
     # und gibt es einmalig im Protokoll aus:
     #

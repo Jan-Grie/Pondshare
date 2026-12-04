@@ -23,6 +23,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dürfen Nutzer ihr Konto selbst löschen?
+    |--------------------------------------------------------------------------
+    |
+    | Steht das auf false, verschwindet der Abschnitt „Konto löschen" aus den
+    | Einstellungen, und die Route weist den Versuch ab. Das Löschen bleibt
+    | dann der Nutzerverwaltung vorbehalten.
+    |
+    | Gedacht für Installationen, in denen das Konto nicht dem Nutzer gehört,
+    | sondern der Organisation — wer dort geht, soll nicht im Vorbeigehen
+    | seine Ponds mitnehmen können.
+    |
+    | Vorgabe true: Das war das bisherige Verhalten, und eine Aktualisierung
+    | soll niemandem stillschweigend etwas wegnehmen.
+    |
+    */
+
+    'allow_account_deletion' => filter_var(
+        env('ALLOW_ACCOUNT_DELETION', true),
+        FILTER_VALIDATE_BOOLEAN
+    ),
+
+    /*
+    |--------------------------------------------------------------------------
     | Ersten Zugang über SSO aufbauen
     |--------------------------------------------------------------------------
     |
