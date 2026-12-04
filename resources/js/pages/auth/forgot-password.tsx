@@ -23,7 +23,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title={t('forgot_password.head_title')} />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mb-4 text-center text-sm font-medium text-erfolg">
                     {status}
                 </div>
             )}
@@ -33,7 +33,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('forgot_password.email_label')}</Label>
+                                <Label htmlFor="email">
+                                    {t('forgot_password.email_label')}
+                                </Label>
                                 <Input
                                     aria-invalid={!!errors.email}
                                     id="email"
@@ -41,7 +43,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     name="email"
                                     autoComplete="off"
                                     autoFocus
-                                    placeholder={t('forgot_password.email_placeholder')}
+                                    placeholder={t(
+                                        'forgot_password.email_placeholder',
+                                    )}
                                 />
 
                                 <InputError message={errors.email} />
@@ -65,7 +69,9 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                 <div className="space-x-1 text-center text-sm text-muted-foreground">
                     <span>{t('forgot_password.return_to')}</span>
-                    <TextLink href={login()}>{t('forgot_password.log_in')}</TextLink>
+                    <TextLink href={login()}>
+                        {t('forgot_password.log_in')}
+                    </TextLink>
                 </div>
             </div>
         </AuthLayout>

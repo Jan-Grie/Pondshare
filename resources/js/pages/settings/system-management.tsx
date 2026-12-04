@@ -1,10 +1,17 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react'
-import { Loader2, Plus, Send, ServerCrash, Trash2, TriangleAlertIcon } from 'lucide-react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import {
+    Loader2,
+    Plus,
+    Send,
+    ServerCrash,
+    Trash2,
+    TriangleAlertIcon,
+} from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import HeadingSmall from '@/components/heading-small'
-import InputError from '@/components/input-error'
+import HeadingSmall from '@/components/heading-small';
+import InputError from '@/components/input-error';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -14,66 +21,72 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
-import AppLayout from '@/layouts/app-layout'
-import SettingsLayout from '@/layouts/settings/layout'
-import { formatBytes } from '@/lib/formatBytes'
-import { type BreadcrumbItem } from '@/types'
+} from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import AppLayout from '@/layouts/app-layout';
+import SettingsLayout from '@/layouts/settings/layout';
+import { formatBytes } from '@/lib/formatBytes';
+import { type BreadcrumbItem } from '@/types';
 
 interface Domain {
-    id: number
-    domain: string
+    id: number;
+    domain: string;
 }
 
 interface FailedJob {
-    id: number
-    queue: string
-    job: string
-    failed_at: string
+    id: number;
+    queue: string;
+    job: string;
+    failed_at: string;
 }
 
 interface LinkSettings {
-    force_password_for_all_links: boolean
-    link_password_min_length: number
-    require_expiry_for_links: boolean
-    default_link_expiration_days: number
-    max_links_expiration_days: number
-    default_quota_gb: number
-    quota_email_warning_threshold: number
+    force_password_for_all_links: boolean;
+    link_password_min_length: number;
+    require_expiry_for_links: boolean;
+    default_link_expiration_days: number;
+    max_links_expiration_days: number;
+    default_quota_gb: number;
+    quota_email_warning_threshold: number;
 }
 
 interface Props {
     settings: {
-        registration_enabled: boolean
-        restrict_registration_to_domains: boolean
-    }
-    linkSettings: LinkSettings
-    domains: Domain[]
+        registration_enabled: boolean;
+        restrict_registration_to_domains: boolean;
+    };
+    linkSettings: LinkSettings;
+    domains: Domain[];
     queue: {
-        pending: number
-        failed: number
-        recent_failed: FailedJob[]
-    }
+        pending: number;
+        failed: number;
+        recent_failed: FailedJob[];
+    };
     disk: {
-        total: number | null
-        free: number | null
-        used_by_app: number
-    }
+        total: number | null;
+        free: number | null;
+        used_by_app: number;
+    };
 }
 
-export default function SystemManagement({ settings, linkSettings, domains, queue, disk }: Props) {
-    const { t } = useTranslation('settings')
+export default function SystemManagement({
+    settings,
+    linkSettings,
+    domains,
+    queue,
+    disk,
+}: Props) {
+    const { t } = useTranslation('settings');
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: t('system_management.breadcrumb'), href: '/settings/system' },
-    ]
+    ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -98,19 +111,20 @@ export default function SystemManagement({ settings, linkSettings, domains, queu
                 </div>
             </SettingsLayout>
         </AppLayout>
-    )
+    );
 }
 
 function RegistrationSection({ settings }: { settings: Props['settings'] }) {
-    const { t } = useTranslation('settings')
+    const { t } = useTranslation('settings');
     const { data, setData, patch, processing, recentlySuccessful } = useForm({
         registration_enabled: settings.registration_enabled,
-        restrict_registration_to_domains: settings.restrict_registration_to_domains,
-    })
+        restrict_registration_to_domains:
+            settings.restrict_registration_to_domains,
+    });
 
     function submit(e: React.FormEvent) {
-        e.preventDefault()
-        patch('/settings/system')
+        e.preventDefault();
+        patch('/settings/system');
     }
 
     return (
@@ -124,7 +138,9 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                     <Checkbox
                         id="registration_enabled"
                         checked={data.registration_enabled}
-                        onCheckedChange={(checked) => setData('registration_enabled', !!checked)}
+                        onCheckedChange={(checked) =>
+                            setData('registration_enabled', !!checked)
+                        }
                     />
                     <Label htmlFor="registration_enabled">
                         {t('system_management.registration_enabled_label')}
@@ -135,7 +151,10 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                         id="restrict_domains"
                         checked={data.restrict_registration_to_domains}
                         onCheckedChange={(checked) =>
-                            setData('restrict_registration_to_domains', !!checked)
+                            setData(
+                                'restrict_registration_to_domains',
+                                !!checked,
+                            )
                         }
                     />
                     <Label htmlFor="restrict_domains">
@@ -144,7 +163,9 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                 </div>
                 <div className="flex items-center gap-4">
                     <Button type="submit" disabled={processing}>
-                        {processing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {processing && (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        )}
                         {t('system_management.save')}
                     </Button>
                     {recentlySuccessful && (
@@ -155,7 +176,7 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                 </div>
             </form>
         </section>
-    )
+    );
 }
 
 /**
@@ -166,20 +187,21 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
  * erfährt davon erst, wenn ein Kunde sich meldet, dass nichts angekommen ist.
  */
 function MailTestSection() {
-    const { t } = useTranslation('settings')
-    const page = usePage()
+    const { t } = useTranslation('settings');
+    const page = usePage();
     // Ausdrücklich als string typisiert — ohne das leitet useForm aus einem
     // any-Wert einen zu tiefen Typ ab und TypeScript bricht ab.
-    const ownEmail: string = (page.props as any)?.auth?.user?.email ?? ''
-    const flash = (page.props as any)?.flash ?? {}
+    const ownEmail: string = (page.props as any)?.auth?.user?.email ?? '';
+    const flash = (page.props as any)?.flash ?? {};
 
-    const { data, setData, post, processing, errors, recentlySuccessful } = useForm<{ email: string }>({
-        email: ownEmail,
-    })
+    const { data, setData, post, processing, errors, recentlySuccessful } =
+        useForm<{ email: string }>({
+            email: ownEmail,
+        });
 
     function send(e: React.FormEvent) {
-        e.preventDefault()
-        post('/settings/system/test-mail', { preserveScroll: true })
+        e.preventDefault();
+        post('/settings/system/test-mail', { preserveScroll: true });
     }
 
     return (
@@ -194,17 +216,22 @@ function MailTestSection() {
                         type="email"
                         value={data.email}
                         onChange={(e) => setData('email', e.target.value)}
-                        placeholder={t('system_management.mail_test_placeholder')}
+                        placeholder={t(
+                            'system_management.mail_test_placeholder',
+                        )}
                     />
                     <InputError message={errors.email} className="mt-1" />
                 </div>
-                <Button type="submit" disabled={processing || !data.email.trim()}>
+                <Button
+                    type="submit"
+                    disabled={processing || !data.email.trim()}
+                >
                     <Send className="mr-1 h-4 w-4" />
                     {t('system_management.mail_test_button')}
                 </Button>
             </form>
             {flash.success && (
-                <p className="text-sm text-green-600">{flash.success}</p>
+                <p className="text-sm text-erfolg">{flash.success}</p>
             )}
 
             {/* Die eigentliche Fehlermeldung des Mailservers — der Grund,
@@ -216,35 +243,37 @@ function MailTestSection() {
             )}
 
             {recentlySuccessful && !flash.success && !flash.error && (
-                <p className="text-sm text-green-600">
+                <p className="text-sm text-erfolg">
                     {t('system_management.mail_test_queued')}
                 </p>
             )}
         </section>
-    )
+    );
 }
 
 function DomainsSection({ domains }: { domains: Domain[] }) {
-    const { t } = useTranslation('settings')
-    const [deleteTarget, setDeleteTarget] = useState<Domain | null>(null)
-    const { data, setData, post, processing, errors, reset } = useForm({ domain: '' })
+    const { t } = useTranslation('settings');
+    const [deleteTarget, setDeleteTarget] = useState<Domain | null>(null);
+    const { data, setData, post, processing, errors, reset } = useForm({
+        domain: '',
+    });
 
     function addDomain(e: React.FormEvent) {
-        e.preventDefault()
+        e.preventDefault();
         post('/settings/system/domains', {
             onSuccess: () => reset(),
-        })
+        });
     }
 
     function confirmDelete(domain: Domain) {
-        setDeleteTarget(domain)
+        setDeleteTarget(domain);
     }
 
     function deleteDomain() {
-        if (!deleteTarget) return
+        if (!deleteTarget) return;
         router.delete(`/settings/system/domains/${deleteTarget.id}`, {
             onSuccess: () => setDeleteTarget(null),
-        })
+        });
     }
 
     return (
@@ -258,11 +287,16 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
                     <Input
                         value={data.domain}
                         onChange={(e) => setData('domain', e.target.value)}
-                        placeholder={t('system_management.domains_add_placeholder')}
+                        placeholder={t(
+                            'system_management.domains_add_placeholder',
+                        )}
                     />
                     <InputError message={errors.domain} className="mt-1" />
                 </div>
-                <Button type="submit" disabled={processing || !data.domain.trim()}>
+                <Button
+                    type="submit"
+                    disabled={processing || !data.domain.trim()}
+                >
                     <Plus className="mr-1 h-4 w-4" />
                     {t('system_management.domains_add_button')}
                 </Button>
@@ -279,12 +313,16 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
                             key={domain.id}
                             className="flex items-center justify-between rounded-md border px-3 py-2"
                         >
-                            <span className="text-sm font-mono">{domain.domain}</span>
+                            <span className="font-mono text-sm">
+                                {domain.domain}
+                            </span>
                             <Button
                                 variant="ghost"
                                 size="icon"
                                 className="h-7 w-7 text-destructive hover:text-destructive"
-                                title={t('system_management.domains_delete_title')}
+                                title={t(
+                                    'system_management.domains_delete_title',
+                                )}
                                 onClick={() => confirmDelete(domain)}
                             >
                                 <Trash2 className="h-4 w-4" />
@@ -294,19 +332,25 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
                 </div>
             )}
 
-            <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+            <AlertDialog
+                open={!!deleteTarget}
+                onOpenChange={(open) => !open && setDeleteTarget(null)}
+            >
                 <AlertDialogContent>
                     <AlertDialogHeader className="items-center text-center">
-                        <div className="bg-destructive/20 dark:bg-destructive/35 mx-auto mb-2 flex size-12 items-center justify-center rounded-full">
-                            <TriangleAlertIcon className="text-destructive size-6" />
+                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
+                            <TriangleAlertIcon className="size-6 text-destructive" />
                         </div>
                         <AlertDialogTitle>
                             {t('system_management.domains_delete_dialog_title')}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            {t('system_management.domains_delete_dialog_description', {
-                                domain: deleteTarget?.domain ?? '',
-                            })}
+                            {t(
+                                'system_management.domains_delete_dialog_description',
+                                {
+                                    domain: deleteTarget?.domain ?? '',
+                                },
+                            )}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -314,7 +358,7 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
                             {t('system_management.domains_delete_cancel')}
                         </AlertDialogCancel>
                         <AlertDialogAction
-                            className="bg-destructive dark:bg-destructive/60 hover:bg-destructive text-white"
+                            className="bg-destructive text-white hover:bg-destructive dark:bg-destructive/60"
                             onClick={deleteDomain}
                         >
                             {t('system_management.domains_delete_confirm')}
@@ -323,17 +367,17 @@ function DomainsSection({ domains }: { domains: Domain[] }) {
                 </AlertDialogContent>
             </AlertDialog>
         </section>
-    )
+    );
 }
 
 function QueueSection({ queue }: { queue: Props['queue'] }) {
-    const { t } = useTranslation('settings')
-    const [showClearDialog, setShowClearDialog] = useState(false)
+    const { t } = useTranslation('settings');
+    const [showClearDialog, setShowClearDialog] = useState(false);
 
     function clearFailed() {
         router.delete('/settings/system/failed-jobs', {
             onSuccess: () => setShowClearDialog(false),
-        })
+        });
     }
 
     return (
@@ -350,7 +394,9 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <span className="text-2xl font-bold">{queue.pending}</span>
+                        <span className="text-2xl font-bold">
+                            {queue.pending}
+                        </span>
                     </CardContent>
                 </Card>
                 <Card className="min-w-[140px]">
@@ -360,7 +406,9 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="flex items-end justify-between gap-4">
-                        <span className="text-2xl font-bold">{queue.failed}</span>
+                        <span className="text-2xl font-bold">
+                            {queue.failed}
+                        </span>
                         {queue.failed > 0 && (
                             <Badge variant="destructive">{queue.failed}</Badge>
                         )}
@@ -382,7 +430,9 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                                             {t('system_management.queue_job')}
                                         </th>
                                         <th className="px-3 py-2 text-left font-medium">
-                                            {t('system_management.queue_failed_at')}
+                                            {t(
+                                                'system_management.queue_failed_at',
+                                            )}
                                         </th>
                                     </tr>
                                 </thead>
@@ -393,7 +443,9 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                                                 {job.job}
                                             </td>
                                             <td className="px-3 py-2 text-muted-foreground">
-                                                {new Date(job.failed_at).toLocaleString()}
+                                                {new Date(
+                                                    job.failed_at,
+                                                ).toLocaleString()}
                                             </td>
                                         </tr>
                                     ))}
@@ -418,17 +470,24 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                 </p>
             )}
 
-            <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+            <AlertDialog
+                open={showClearDialog}
+                onOpenChange={setShowClearDialog}
+            >
                 <AlertDialogContent>
                     <AlertDialogHeader className="items-center text-center">
-                        <div className="bg-destructive/20 dark:bg-destructive/35 mx-auto mb-2 flex size-12 items-center justify-center rounded-full">
-                            <TriangleAlertIcon className="text-destructive size-6" />
+                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
+                            <TriangleAlertIcon className="size-6 text-destructive" />
                         </div>
                         <AlertDialogTitle>
-                            {t('system_management.queue_clear_failed_dialog_title')}
+                            {t(
+                                'system_management.queue_clear_failed_dialog_title',
+                            )}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            {t('system_management.queue_clear_failed_dialog_description')}
+                            {t(
+                                'system_management.queue_clear_failed_dialog_description',
+                            )}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -436,7 +495,7 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                             {t('system_management.queue_clear_failed_cancel')}
                         </AlertDialogCancel>
                         <AlertDialogAction
-                            className="bg-destructive dark:bg-destructive/60 hover:bg-destructive text-white"
+                            className="bg-destructive text-white hover:bg-destructive dark:bg-destructive/60"
                             onClick={clearFailed}
                         >
                             {t('system_management.queue_clear_failed_confirm')}
@@ -445,18 +504,19 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                 </AlertDialogContent>
             </AlertDialog>
         </section>
-    )
+    );
 }
 
 function DiskSection({ disk }: { disk: Props['disk'] }) {
-    const { t } = useTranslation('settings')
+    const { t } = useTranslation('settings');
 
-    const total = disk.total ?? 0
-    const free = disk.free ?? 0
-    const usedByApp = disk.used_by_app ?? 0
-    const otherUsed = total > 0 ? Math.max(0, total - free - usedByApp) : 0
+    const total = disk.total ?? 0;
+    const free = disk.free ?? 0;
+    const usedByApp = disk.used_by_app ?? 0;
+    const otherUsed = total > 0 ? Math.max(0, total - free - usedByApp) : 0;
 
-    const toPercent = (v: number) => (total > 0 ? Math.round((v / total) * 1000) / 10 : 0)
+    const toPercent = (v: number) =>
+        total > 0 ? Math.round((v / total) * 1000) / 10 : 0;
 
     return (
         <section className="space-y-4">
@@ -486,34 +546,46 @@ function DiskSection({ disk }: { disk: Props['disk'] }) {
                         value={formatBytes(free)}
                         percent={toPercent(free)}
                     />
-                    <div className="border-t pt-3 mt-1">
+                    <div className="mt-1 border-t pt-3">
                         <div className="flex items-baseline justify-between text-sm">
                             <span className="text-muted-foreground">
                                 {t('system_management.disk_total')}
                             </span>
-                            <span className="font-semibold">{formatBytes(disk.total!)}</span>
+                            <span className="font-semibold">
+                                {formatBytes(disk.total!)}
+                            </span>
                         </div>
                     </div>
                 </div>
             )}
         </section>
-    )
+    );
 }
 
-function DiskRow({ label, value, percent }: { label: string; value: string; percent: number }) {
+function DiskRow({
+    label,
+    value,
+    percent,
+}: {
+    label: string;
+    value: string;
+    percent: number;
+}) {
     return (
         <div className="flex items-baseline justify-between text-sm">
             <span className="text-muted-foreground">{label}</span>
             <span className="font-mono font-medium">
                 {value}
-                <span className="ml-2 text-xs text-muted-foreground">{percent.toFixed(1)}%</span>
+                <span className="ml-2 text-xs text-muted-foreground">
+                    {percent.toFixed(1)}%
+                </span>
             </span>
         </div>
-    )
+    );
 }
 
 function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
-    const { t } = useTranslation('settings')
+    const { t } = useTranslation('settings');
     const { data, setData, patch, processing, recentlySuccessful } = useForm({
         force_password_for_all_links: linkSettings.force_password_for_all_links,
         link_password_min_length: linkSettings.link_password_min_length,
@@ -521,12 +593,13 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
         default_link_expiration_days: linkSettings.default_link_expiration_days,
         max_links_expiration_days: linkSettings.max_links_expiration_days,
         default_quota_gb: linkSettings.default_quota_gb,
-        quota_email_warning_threshold: linkSettings.quota_email_warning_threshold,
-    })
+        quota_email_warning_threshold:
+            linkSettings.quota_email_warning_threshold,
+    });
 
     function submit(e: React.FormEvent) {
-        e.preventDefault()
-        patch('/settings/system/link-settings')
+        e.preventDefault();
+        patch('/settings/system/link-settings');
     }
 
     return (
@@ -535,12 +608,14 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                 title={t('system_management.link_settings_title')}
                 description={t('system_management.link_settings_description')}
             />
-            <form onSubmit={submit} className="space-y-4 max-w-lg">
+            <form onSubmit={submit} className="max-w-lg space-y-4">
                 <div className="flex items-center gap-3">
                     <Checkbox
                         id="force_password"
                         checked={data.force_password_for_all_links}
-                        onCheckedChange={(checked) => setData('force_password_for_all_links', !!checked)}
+                        onCheckedChange={(checked) =>
+                            setData('force_password_for_all_links', !!checked)
+                        }
                     />
                     <Label htmlFor="force_password">
                         {t('system_management.link_force_password_label')}
@@ -550,7 +625,9 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1">
                         <Label htmlFor="min_password_length">
-                            {t('system_management.link_password_min_length_label')}
+                            {t(
+                                'system_management.link_password_min_length_label',
+                            )}
                         </Label>
                         <Input
                             id="min_password_length"
@@ -558,7 +635,12 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                             min={4}
                             max={64}
                             value={data.link_password_min_length}
-                            onChange={(e) => setData('link_password_min_length', parseInt(e.target.value) || 4)}
+                            onChange={(e) =>
+                                setData(
+                                    'link_password_min_length',
+                                    parseInt(e.target.value) || 4,
+                                )
+                            }
                         />
                     </div>
 
@@ -572,7 +654,12 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                             min={1}
                             max={100}
                             value={data.quota_email_warning_threshold}
-                            onChange={(e) => setData('quota_email_warning_threshold', parseInt(e.target.value) || 80)}
+                            onChange={(e) =>
+                                setData(
+                                    'quota_email_warning_threshold',
+                                    parseInt(e.target.value) || 80,
+                                )
+                            }
                         />
                     </div>
                 </div>
@@ -581,7 +668,9 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                     <Checkbox
                         id="require_expiry"
                         checked={data.require_expiry_for_links}
-                        onCheckedChange={(checked) => setData('require_expiry_for_links', !!checked)}
+                        onCheckedChange={(checked) =>
+                            setData('require_expiry_for_links', !!checked)
+                        }
                     />
                     <Label htmlFor="require_expiry">
                         {t('system_management.link_require_expiry_label')}
@@ -599,7 +688,12 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                             min={1}
                             max={3650}
                             value={data.default_link_expiration_days}
-                            onChange={(e) => setData('default_link_expiration_days', parseInt(e.target.value) || 30)}
+                            onChange={(e) =>
+                                setData(
+                                    'default_link_expiration_days',
+                                    parseInt(e.target.value) || 30,
+                                )
+                            }
                         />
                     </div>
 
@@ -613,7 +707,12 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                             min={1}
                             max={3650}
                             value={data.max_links_expiration_days}
-                            onChange={(e) => setData('max_links_expiration_days', parseInt(e.target.value) || 365)}
+                            onChange={(e) =>
+                                setData(
+                                    'max_links_expiration_days',
+                                    parseInt(e.target.value) || 365,
+                                )
+                            }
                         />
                     </div>
                 </div>
@@ -628,13 +727,20 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                         min={0}
                         step={0.5}
                         value={data.default_quota_gb}
-                        onChange={(e) => setData('default_quota_gb', parseFloat(e.target.value) || 0)}
+                        onChange={(e) =>
+                            setData(
+                                'default_quota_gb',
+                                parseFloat(e.target.value) || 0,
+                            )
+                        }
                     />
                 </div>
 
                 <div className="flex items-center gap-4">
                     <Button type="submit" disabled={processing}>
-                        {processing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {processing && (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        )}
                         {t('system_management.link_save')}
                     </Button>
                     {recentlySuccessful && (
@@ -645,5 +751,5 @@ function LinkSettingsSection({ linkSettings }: { linkSettings: LinkSettings }) {
                 </div>
             </form>
         </section>
-    )
+    );
 }

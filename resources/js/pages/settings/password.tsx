@@ -73,7 +73,9 @@ export default function Password() {
                                         type="password"
                                         className="mt-1 block w-full"
                                         autoComplete="current-password"
-                                        placeholder={t('password.current_password_placeholder')}
+                                        placeholder={t(
+                                            'password.current_password_placeholder',
+                                        )}
                                         aria-invalid={!!errors.current_password}
                                     />
 
@@ -94,7 +96,9 @@ export default function Password() {
                                         type="password"
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
-                                        placeholder={t('password.new_password_placeholder')}
+                                        placeholder={t(
+                                            'password.new_password_placeholder',
+                                        )}
                                         aria-invalid={!!errors.password}
                                     />
 
@@ -112,8 +116,12 @@ export default function Password() {
                                         type="password"
                                         className="mt-1 block w-full"
                                         autoComplete="new-password"
-                                        placeholder={t('password.confirm_password_placeholder')}
-                                        aria-invalid={!!errors.password_confirmation}
+                                        placeholder={t(
+                                            'password.confirm_password_placeholder',
+                                        )}
+                                        aria-invalid={
+                                            !!errors.password_confirmation
+                                        }
                                     />
 
                                     <InputError
@@ -136,7 +144,7 @@ export default function Password() {
                                         leave="transition ease-in-out"
                                         leaveTo="opacity-0"
                                     >
-                                        <p className="text-sm text-neutral-600">
+                                        <p className="text-sm text-muted-foreground">
                                             {t('password.saved')}
                                         </p>
                                     </Transition>

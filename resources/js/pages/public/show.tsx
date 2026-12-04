@@ -1,16 +1,15 @@
+import PreviewDialog from '@/components/PreviewDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatBytes } from '@/lib/formatBytes';
+import PublicFilesBrowser from '@/pages/public/PublicFilesBrowser';
+import PublicUploadSection from '@/pages/public/PublicUploadSection';
 import { downloadFile, downloadZip, previewFile } from '@/routes/shares';
-import PreviewDialog from '@/components/PreviewDialog';
 import { Head } from '@inertiajs/react';
-import { Download, Eye } from 'lucide-react';
+import { Download, Eye, FolderOpen, List } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import PublicUploadSection from '@/pages/public/PublicUploadSection';
-import PublicFilesBrowser from '@/pages/public/PublicFilesBrowser';
-import { FolderOpen, List } from 'lucide-react';
 
 interface ShareFile {
     id: number;
@@ -37,7 +36,13 @@ interface ShowProps {
     uploader_name?: string | null;
 }
 
-export default function Show({ token, pond, files, can_upload = false, uploader_name }: ShowProps) {
+export default function Show({
+    token,
+    pond,
+    files,
+    can_upload = false,
+    uploader_name,
+}: ShowProps) {
     const { t } = useTranslation('public');
     const [selectedFiles, setSelectedFiles] = useState<Set<number>>(new Set());
 
@@ -82,7 +87,9 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
         const base = downloadZip.url(token);
         if (!someSelected) return base;
         const params = new URLSearchParams();
-        selectedFiles.forEach((id) => params.append('file_ids[]', id.toString()));
+        selectedFiles.forEach((id) =>
+            params.append('file_ids[]', id.toString()),
+        );
         return `${base}?${params.toString()}`;
     };
 
@@ -93,13 +100,16 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
     return (
         <div className="flex min-h-svh items-center justify-center bg-muted p-6 dark:bg-background">
             <Head title={pond.name} />
-            <Card className={`w-full rounded-xl ${can_upload ? "max-w-2xl" : "max-w-xl"}`}>
+            <Card
+                className={`w-full rounded-xl ${can_upload ? 'max-w-2xl' : 'max-w-xl'}`}
+            >
                 <CardContent className="p-6">
                     <div className="mb-4">
                         <h1 className="text-xl font-semibold">{pond.name}</h1>
                         <p className="text-sm text-muted-foreground">
                             {t('share.show.file', { count: pond.file_count })} ·{' '}
-                            {t('share.show.total_size')} {formatBytes(pond.total_size_bytes)}
+                            {t('share.show.total_size')}{' '}
+                            {formatBytes(pond.total_size_bytes)}
                         </p>
                     </div>
 
@@ -148,18 +158,31 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
                         <>
                             <div className="flex items-center gap-3 border-b py-2">
                                 <Checkbox
-                                    checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                                    checked={
+                                        allSelected
+                                            ? true
+                                            : someSelected
+                                              ? 'indeterminate'
+                                              : false
+                                    }
                                     onCheckedChange={toggleAll}
                                 />
-                                <span className="text-sm text-muted-foreground">{t('share.show.select_all')}</span>
+                                <span className="text-sm text-muted-foreground">
+                                    {t('share.show.select_all')}
+                                </span>
                             </div>
 
                             <div className="max-h-96 divide-y overflow-y-auto">
                                 {files.map((file) => (
-                                    <div key={file.id} className="flex items-center gap-3 py-3">
+                                    <div
+                                        key={file.id}
+                                        className="flex items-center gap-3 py-3"
+                                    >
                                         <Checkbox
                                             checked={selectedFiles.has(file.id)}
-                                            onCheckedChange={() => toggleFile(file.id)}
+                                            onCheckedChange={() =>
+                                                toggleFile(file.id)
+                                            }
                                         />
                                         <span className="grid min-w-0 flex-1">
                                             {file.folder && (
@@ -177,14 +200,23 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
                                         {file.previewable && (
                                             <button
                                                 type="button"
-                                                onClick={() => openPreview(file)}
-                                                title={t('share.browser.preview')}
-                                                className="shrink-0 text-green-600 hover:text-green-800"
+                                                onClick={() =>
+                                                    openPreview(file)
+                                                }
+                                                title={t(
+                                                    'share.browser.preview',
+                                                )}
+                                                className="shrink-0 text-erfolg hover:text-erfolg"
                                             >
                                                 <Eye className="h-4 w-4" />
                                             </button>
                                         )}
-                                        <a href={downloadFile.url({ token, file: file.id })}>
+                                        <a
+                                            href={downloadFile.url({
+                                                token,
+                                                file: file.id,
+                                            })}
+                                        >
                                             <Button size="sm">
                                                 <Download className="mr-1.5 h-4 w-4" />
                                                 Download
@@ -214,7 +246,7 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
                 </CardContent>
 
                 {files.length > 0 && (
-                    <CardFooter className="px-6 pb-6 pt-0">
+                    <CardFooter className="px-6 pt-0 pb-6">
                         <a href={buildZipUrl()} className="w-full">
                             <Button className="w-full">
                                 <Download className="mr-2 h-4 w-4" />
@@ -230,11 +262,19 @@ export default function Show({ token, pond, files, can_upload = false, uploader_
                 onOpenChange={(open) => !open && setPreviewIndex(-1)}
                 title={current ? `${current.name}.${current.extension}` : ''}
                 mimeType={current?.mime_type ?? ''}
-                url={current ? previewFile.url({ token, file: current.id }) : ''}
+                url={
+                    current ? previewFile.url({ token, file: current.id }) : ''
+                }
                 hasPrevious={previewIndex > 0}
-                hasNext={previewIndex >= 0 && previewIndex < previewable.length - 1}
+                hasNext={
+                    previewIndex >= 0 && previewIndex < previewable.length - 1
+                }
                 onPrevious={() => setPreviewIndex((i) => Math.max(0, i - 1))}
-                onNext={() => setPreviewIndex((i) => Math.min(previewable.length - 1, i + 1))}
+                onNext={() =>
+                    setPreviewIndex((i) =>
+                        Math.min(previewable.length - 1, i + 1),
+                    )
+                }
             />
         </div>
     );

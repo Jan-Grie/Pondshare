@@ -44,7 +44,11 @@ function getCsrfToken(): string {
     return match ? decodeURIComponent(match[1]) : '';
 }
 
-export default function UploadForm({ token, pond, upload_link }: UploadFormProps) {
+export default function UploadForm({
+    token,
+    pond,
+    upload_link,
+}: UploadFormProps) {
     const { t } = useTranslation('public');
     const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([]);
     const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
@@ -60,7 +64,9 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
                     if (e.lengthComputable) {
                         const progress = Math.round((e.loaded / e.total) * 100);
                         setUploadingFiles((prev) =>
-                            prev.map((f) => (f.uid === uid ? { ...f, progress } : f)),
+                            prev.map((f) =>
+                                f.uid === uid ? { ...f, progress } : f,
+                            ),
                         );
                     }
                 });
@@ -71,7 +77,11 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
                             const data = JSON.parse(xhr.responseText);
                             resolve(data.files[0] as UploadedFile);
                         } catch {
-                            reject(new Error(t('upload.form.error_invalid_response')));
+                            reject(
+                                new Error(
+                                    t('upload.form.error_invalid_response'),
+                                ),
+                            );
                         }
                     } else {
                         let message = t('upload.form.error_upload_failed');
@@ -83,7 +93,9 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
                     }
                 });
 
-                xhr.addEventListener('error', () => reject(new Error(t('upload.form.error_network'))));
+                xhr.addEventListener('error', () =>
+                    reject(new Error(t('upload.form.error_network'))),
+                );
 
                 xhr.open('POST', `/uploads/${token}/upload`);
                 xhr.setRequestHeader('X-XSRF-TOKEN', getCsrfToken());
@@ -101,19 +113,31 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
 
                 setUploadingFiles((prev) => [
                     ...prev,
-                    { uid, name: rawFile.name, size: rawFile.size, progress: 0, status: 'uploading' },
+                    {
+                        uid,
+                        name: rawFile.name,
+                        size: rawFile.size,
+                        progress: 0,
+                        status: 'uploading',
+                    },
                 ]);
 
                 uploadSingleFile(rawFile, uid)
                     .then((uploaded) => {
-                        setUploadingFiles((prev) => prev.filter((f) => f.uid !== uid));
+                        setUploadingFiles((prev) =>
+                            prev.filter((f) => f.uid !== uid),
+                        );
                         setUploadedFiles((prev) => [...prev, uploaded]);
                     })
                     .catch((err: Error) => {
                         setUploadingFiles((prev) =>
                             prev.map((f) =>
                                 f.uid === uid
-                                    ? { ...f, status: 'error', errorMessage: err.message }
+                                    ? {
+                                          ...f,
+                                          status: 'error',
+                                          errorMessage: err.message,
+                                      }
                                     : f,
                             ),
                         );
@@ -145,12 +169,16 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
                 setUploadedFiles((prev) => prev.filter((f) => f.id !== fileId));
             } else {
                 setUploadedFiles((prev) =>
-                    prev.map((f) => (f.id === fileId ? { ...f, deleting: false } : f)),
+                    prev.map((f) =>
+                        f.id === fileId ? { ...f, deleting: false } : f,
+                    ),
                 );
             }
         } catch {
             setUploadedFiles((prev) =>
-                prev.map((f) => (f.id === fileId ? { ...f, deleting: false } : f)),
+                prev.map((f) =>
+                    f.id === fileId ? { ...f, deleting: false } : f,
+                ),
             );
         }
     };
@@ -168,8 +196,12 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
             <Card className="w-full max-w-xl rounded-xl">
                 <CardContent className="p-6">
                     <div className="mb-6">
-                        <h1 className="text-xl font-semibold">{upload_link.name}</h1>
-                        <p className="text-sm text-muted-foreground">{t('upload.form.description', { name: pond.name })}</p>
+                        <h1 className="text-xl font-semibold">
+                            {upload_link.name}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            {t('upload.form.description', { name: pond.name })}
+                        </p>
                     </div>
 
                     {/* Dropzone */}
@@ -205,26 +237,36 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
                                     <div className="flex items-center gap-3">
                                         <div className="min-w-0 flex-1">
                                             <div className="mb-1 flex justify-between gap-2 text-sm">
-                                                <span className="truncate font-medium">{f.name}</span>
+                                                <span className="truncate font-medium">
+                                                    {f.name}
+                                                </span>
                                                 {f.status === 'uploading' ? (
                                                     <span className="shrink-0 text-muted-foreground">
                                                         {f.progress}%
                                                     </span>
                                                 ) : (
-                                                    <span className="shrink-0 text-destructive text-xs">
-                                                        {f.errorMessage ?? t('upload.form.error_fallback')}
+                                                    <span className="shrink-0 text-xs text-destructive">
+                                                        {f.errorMessage ??
+                                                            t(
+                                                                'upload.form.error_fallback',
+                                                            )}
                                                     </span>
                                                 )}
                                             </div>
                                             {f.status === 'uploading' ? (
-                                                <Progress value={f.progress} className="h-1.5" />
+                                                <Progress
+                                                    value={f.progress}
+                                                    className="h-1.5"
+                                                />
                                             ) : (
                                                 <div className="h-1.5 rounded-full bg-destructive/20" />
                                             )}
                                         </div>
                                         {f.status === 'error' && (
                                             <button
-                                                onClick={() => dismissError(f.uid)}
+                                                onClick={() =>
+                                                    dismissError(f.uid)
+                                                }
                                                 className="shrink-0 text-muted-foreground hover:text-foreground"
                                             >
                                                 <X className="h-4 w-4" />
@@ -236,8 +278,11 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
 
                             {/* Uploaded */}
                             {uploadedFiles.map((f) => (
-                                <div key={f.id} className="flex items-center gap-3 py-3">
-                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-green-500" />
+                                <div
+                                    key={f.id}
+                                    className="flex items-center gap-3 py-3"
+                                >
+                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-erfolg" />
                                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
                                         {f.name}.{f.extension}
                                     </span>
@@ -260,10 +305,11 @@ export default function UploadForm({ token, pond, upload_link }: UploadFormProps
                 </CardContent>
 
                 {uploadedFiles.length > 0 && (
-                    <CardFooter className="px-6 pb-6 pt-0">
+                    <CardFooter className="px-6 pt-0 pb-6">
                         <p className="text-xs text-muted-foreground">
-                            {t('upload.form.uploaded_count', { count: uploadedFiles.length })}
-                            {' '}
+                            {t('upload.form.uploaded_count', {
+                                count: uploadedFiles.length,
+                            })}{' '}
                             {t('upload.form.uploaded_hint')}
                         </p>
                     </CardFooter>

@@ -7,33 +7,29 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import DeleteUser from '@/components/delete-user';
 import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { useInitials } from '@/hooks/use-initials';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { edit } from '@/routes/profile';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card"
-import { useTranslation } from "react-i18next"
+import { Microsoft } from 'developer-icons';
+import { CircleAlertIcon } from 'lucide-react';
 import { useEffect } from 'react';
-import { CircleAlertIcon } from 'lucide-react'
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
-import { Microsoft } from "developer-icons";
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useInitials } from '@/hooks/use-initials';
-
+import { useTranslation } from 'react-i18next';
 
 export default function Profile({
     mustVerifyEmail,
@@ -67,47 +63,45 @@ export default function Profile({
             <Head title={t('profile.head_title')} />
 
             <SettingsLayout>
-
                 {auth.user.provider !== null && (
+                    <>
+                        <Alert className="mb-4 border-none bg-warnung-flaeche text-warnung">
+                            <CircleAlertIcon />
+                            <AlertTitle>{t('profile.linked_title')}</AlertTitle>
+                            <AlertDescription className="text-warnung/80">
+                                {t('profile.linked_description')}
+                            </AlertDescription>
+                        </Alert>
 
-                <>
-                    <Alert className='border-none bg-amber-600/10 text-amber-600 dark:bg-amber-400/10 dark:text-amber-400 mb-4'>
-                        <CircleAlertIcon />
-                        <AlertTitle>{t('profile.linked_title')}</AlertTitle>
-                        <AlertDescription className='text-amber-600/80 dark:text-amber-400/80'>
-                            {t('profile.linked_description')}
-                        </AlertDescription>
-                    </Alert>
+                        <Card className="w-full rounded-2xl shadow-none">
+                            <CardContent className="flex items-center justify-between">
+                                {/* Left */}
+                                <div className="flex min-w-0 items-center gap-4">
+                                    <Microsoft className="h-15 w-15 rounded" />
 
-                    <Card className="w-full rounded-2xl shadow-none">
-                        <CardContent className="flex items-center justify-between">
-                            {/* Left */}
-                            <div className="flex items-center gap-4 min-w-0">
-                                <Microsoft className="h-15 w-15 rounded" />
-
-                            <div className="min-w-0">
-                                <div className="truncate text-base font-semibold">
-                                {auth.user.name}
+                                    <div className="min-w-0">
+                                        <div className="truncate text-base font-semibold">
+                                            {auth.user.name}
+                                        </div>
+                                        <div className="truncate text-sm text-muted-foreground">
+                                            {auth.user.email}
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="truncate text-sm text-muted-foreground">
-                                {auth.user.email}
-                                </div>
-                            </div>
-                            </div>
 
-                            {/* Right */}
-                            <Avatar className="h-15 w-15 shrink-0">
-                            <AvatarImage
-                                src={auth.user.avatar}
-                                alt={auth.user.name}
-                            />
-                            <AvatarFallback>
-                                {getInitials(auth.user.name)}
-                            </AvatarFallback>
-                            </Avatar>
-                        </CardContent>
-                    </Card>
-                </>
+                                {/* Right */}
+                                <Avatar className="h-15 w-15 shrink-0">
+                                    <AvatarImage
+                                        src={auth.user.avatar}
+                                        alt={auth.user.name}
+                                    />
+                                    <AvatarFallback>
+                                        {getInitials(auth.user.name)}
+                                    </AvatarFallback>
+                                </Avatar>
+                            </CardContent>
+                        </Card>
+                    </>
                 )}
                 <div className="space-y-6">
                     <HeadingSmall
@@ -116,18 +110,17 @@ export default function Profile({
                     />
                     <Form
                         {...ProfileController.update.form()}
-
                         options={{
                             preserveScroll: true,
-
                         }}
-
                         className="space-y-6"
                     >
                         {({ processing, recentlySuccessful, errors }) => (
                             <>
                                 <div className="grid gap-2">
-                                    <Label htmlFor="name">{t('profile.name_label')}</Label>
+                                    <Label htmlFor="name">
+                                        {t('profile.name_label')}
+                                    </Label>
 
                                     <Input
                                         id="name"
@@ -136,7 +129,9 @@ export default function Profile({
                                         name="name"
                                         required
                                         autoComplete="name"
-                                        placeholder={t('profile.name_placeholder')}
+                                        placeholder={t(
+                                            'profile.name_placeholder',
+                                        )}
                                         aria-invalid={!!errors.name}
                                         disabled={auth.user.provider !== null}
                                     />
@@ -148,7 +143,9 @@ export default function Profile({
                                 </div>
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">{t('profile.email_label')}</Label>
+                                    <Label htmlFor="email">
+                                        {t('profile.email_label')}
+                                    </Label>
 
                                     <Input
                                         id="email"
@@ -158,10 +155,11 @@ export default function Profile({
                                         name="email"
                                         required
                                         autoComplete="username"
-                                        placeholder={t('profile.email_placeholder')}
+                                        placeholder={t(
+                                            'profile.email_placeholder',
+                                        )}
                                         aria-invalid={!!errors.email}
                                         disabled={auth.user.provider !== null}
-
                                     />
 
                                     <InputError
@@ -178,7 +176,7 @@ export default function Profile({
                                                 <Link
                                                     href={send()}
                                                     as="button"
-                                                    className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                    className="text-foreground underline decoration-border underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
                                                 >
                                                     {t('profile.email_resend')}
                                                 </Link>
@@ -186,27 +184,43 @@ export default function Profile({
 
                                             {status ===
                                                 'verification-link-sent' && (
-                                                <div className="mt-2 text-sm font-medium text-green-600">
+                                                <div className="mt-2 text-sm font-medium text-erfolg">
                                                     {t('profile.email_resent')}
                                                 </div>
                                             )}
                                         </div>
-                                    )
-                                }
+                                    )}
 
                                 <div className="grid gap-2">
-                                    <Label htmlFor="locale">{t('profile.labels.locale')}</Label>
+                                    <Label htmlFor="locale">
+                                        {t('profile.labels.locale')}
+                                    </Label>
 
-                                    <Select defaultValue={auth.user.locale || "en"} name="locale">
+                                    <Select
+                                        defaultValue={auth.user.locale || 'en'}
+                                        name="locale"
+                                    >
                                         <SelectTrigger>
-                                            <SelectValue placeholder={t('profile.select_language')} />
+                                            <SelectValue
+                                                placeholder={t(
+                                                    'profile.select_language',
+                                                )}
+                                            />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectGroup>
-                                                <SelectLabel>{t('profile.labels.locale')}</SelectLabel>
-                                                <SelectItem value="en">English</SelectItem>
-                                                <SelectItem value="de">Deutsch</SelectItem>
-                                                <SelectItem value="nl">Nederlands</SelectItem>
+                                                <SelectLabel>
+                                                    {t('profile.labels.locale')}
+                                                </SelectLabel>
+                                                <SelectItem value="en">
+                                                    English
+                                                </SelectItem>
+                                                <SelectItem value="de">
+                                                    Deutsch
+                                                </SelectItem>
+                                                <SelectItem value="nl">
+                                                    Nederlands
+                                                </SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
@@ -217,19 +231,35 @@ export default function Profile({
                                     />
                                 </div>
 
-
                                 <div className="grid gap-2">
-                                    <Label htmlFor="layout">{t("profile.labels.app_layout")}</Label>
+                                    <Label htmlFor="layout">
+                                        {t('profile.labels.app_layout')}
+                                    </Label>
 
-                                    <Select defaultValue={auth.user.app_layout} name="app_layout">
+                                    <Select
+                                        defaultValue={auth.user.app_layout}
+                                        name="app_layout"
+                                    >
                                         <SelectTrigger>
-                                            <SelectValue placeholder={t("profile.labels.select_layout")} />
+                                            <SelectValue
+                                                placeholder={t(
+                                                    'profile.labels.select_layout',
+                                                )}
+                                            />
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectGroup>
-                                                <SelectLabel>{t("profile.labels.app_layout")}</SelectLabel>
-                                                <SelectItem value="sidebar">{t("profile.sidebar")}</SelectItem>
-                                                <SelectItem value="topnav">{t("profile.topnav")}</SelectItem>
+                                                <SelectLabel>
+                                                    {t(
+                                                        'profile.labels.app_layout',
+                                                    )}
+                                                </SelectLabel>
+                                                <SelectItem value="sidebar">
+                                                    {t('profile.sidebar')}
+                                                </SelectItem>
+                                                <SelectItem value="topnav">
+                                                    {t('profile.topnav')}
+                                                </SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
@@ -239,7 +269,6 @@ export default function Profile({
                                         message={errors.app_layout}
                                     />
                                 </div>
-
 
                                 <div className="flex items-center gap-4">
                                     <Button
@@ -256,7 +285,7 @@ export default function Profile({
                                         leave="transition ease-in-out"
                                         leaveTo="opacity-0"
                                     >
-                                        <p className="text-sm text-green-600">
+                                        <p className="text-sm text-erfolg">
                                             {t('profile.saved')}
                                         </p>
                                     </Transition>

@@ -18,20 +18,20 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type DeleteUserProps = {
-  user: {
-    email: string
-    provider: string | null
-  }
-}
+    user: {
+        email: string;
+        provider: string | null;
+    };
+};
 
 export default function DeleteUser({ user }: DeleteUserProps) {
-  const { t } = useTranslation('settings');
-  const isSocialUser = !!user.provider
+    const { t } = useTranslation('settings');
+    const isSocialUser = !!user.provider;
 
-  const passwordInput = useRef<HTMLInputElement>(null)
-  const emailInput = useRef<HTMLInputElement>(null)
+    const passwordInput = useRef<HTMLInputElement>(null);
+    const emailInput = useRef<HTMLInputElement>(null);
 
-  const [email, setEmail] = useState('')
+    const [email, setEmail] = useState('');
 
     return (
         <div className="space-y-6">
@@ -39,8 +39,8 @@ export default function DeleteUser({ user }: DeleteUserProps) {
                 title={t('delete_account.title')}
                 description={t('delete_account.description')}
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
+            <div className="space-y-4 rounded-lg border border-fehler bg-fehler-flaeche p-4">
+                <div className="relative space-y-0.5 text-fehler">
                     <p className="font-medium">{t('delete_account.warning')}</p>
                     <p className="text-sm">
                         {t('delete_account.warning_text')}
@@ -63,97 +63,120 @@ export default function DeleteUser({ user }: DeleteUserProps) {
                         <DialogDescription>
                             {isSocialUser
                                 ? t('delete_account.dialog_description_social')
-                                : t('delete_account.dialog_description_password')
-                            }
+                                : t(
+                                      'delete_account.dialog_description_password',
+                                  )}
                         </DialogDescription>
 
-                            <Form
+                        <Form
                             {...ProfileController.destroy.form()}
                             options={{ preserveScroll: true }}
                             resetOnSuccess
                             onError={() => {
                                 if (isSocialUser) {
-                                emailInput.current?.focus()
+                                    emailInput.current?.focus();
                                 } else {
-                                passwordInput.current?.focus()
+                                    passwordInput.current?.focus();
                                 }
                             }}
                             className="space-y-6"
-                            >
+                        >
                             {({ processing, errors, resetAndClearErrors }) => (
                                 <>
-                                <div className="grid gap-2">
-                                    {isSocialUser ? (
-                                    <>
-                                        <Label htmlFor="email" className="sr-only">
-                                        {t('delete_account.email_label')}
-                                        </Label>
+                                    <div className="grid gap-2">
+                                        {isSocialUser ? (
+                                            <>
+                                                <Label
+                                                    htmlFor="email"
+                                                    className="sr-only"
+                                                >
+                                                    {t(
+                                                        'delete_account.email_label',
+                                                    )}
+                                                </Label>
 
-                                        <Input
-                                        id="email"
-                                        name="email"
-                                        type="email"
-                                        ref={emailInput}
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder={user.email}
-                                        autoComplete="email"
-                                        aria-invalid={!!errors.email}
-                                        />
+                                                <Input
+                                                    id="email"
+                                                    name="email"
+                                                    type="email"
+                                                    ref={emailInput}
+                                                    value={email}
+                                                    onChange={(e) =>
+                                                        setEmail(e.target.value)
+                                                    }
+                                                    placeholder={user.email}
+                                                    autoComplete="email"
+                                                    aria-invalid={
+                                                        !!errors.email
+                                                    }
+                                                />
 
-                                        <InputError message={errors.email} />
-                                    </>
-                                    ) : (
-                                        <>
-                                            <Label htmlFor="password" className="sr-only">
-                                            {t('delete_account.password_label')}
-                                            </Label>
+                                                <InputError
+                                                    message={errors.email}
+                                                />
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Label
+                                                    htmlFor="password"
+                                                    className="sr-only"
+                                                >
+                                                    {t(
+                                                        'delete_account.password_label',
+                                                    )}
+                                                </Label>
 
-                                            <Input
-                                            id="password"
-                                            name="password"
-                                            type="password"
-                                            ref={passwordInput}
-                                            autoComplete="current-password"
-                                            placeholder={t('delete_account.password_placeholder')}
-                                            aria-invalid={!!errors.password}
-                                            />
+                                                <Input
+                                                    id="password"
+                                                    name="password"
+                                                    type="password"
+                                                    ref={passwordInput}
+                                                    autoComplete="current-password"
+                                                    placeholder={t(
+                                                        'delete_account.password_placeholder',
+                                                    )}
+                                                    aria-invalid={
+                                                        !!errors.password
+                                                    }
+                                                />
 
-                                            <InputError message={errors.password} />
-                                        </>
+                                                <InputError
+                                                    message={errors.password}
+                                                />
+                                            </>
                                         )}
                                     </div>
 
-
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
-                                        <Button
-                                            variant="secondary"
-                                            onClick={() => {
-                                            resetAndClearErrors()
-                                            setEmail('')
-                                            }}
-                                        >
-                                            {t('delete_account.cancel')}
-                                        </Button>
+                                            <Button
+                                                variant="secondary"
+                                                onClick={() => {
+                                                    resetAndClearErrors();
+                                                    setEmail('');
+                                                }}
+                                            >
+                                                {t('delete_account.cancel')}
+                                            </Button>
                                         </DialogClose>
 
                                         <Button
-                                        variant="destructive"
-                                        disabled={
-                                            processing ||
-                                            (isSocialUser && email !== user.email)
-                                        }
-                                        asChild
+                                            variant="destructive"
+                                            disabled={
+                                                processing ||
+                                                (isSocialUser &&
+                                                    email !== user.email)
+                                            }
+                                            asChild
                                         >
-                                        <button type="submit">
-                                            {t('delete_account.submit')}
-                                        </button>
+                                            <button type="submit">
+                                                {t('delete_account.submit')}
+                                            </button>
                                         </Button>
                                     </DialogFooter>
-                                    </>
-                                )}
-                                </Form>
+                                </>
+                            )}
+                        </Form>
                     </DialogContent>
                 </Dialog>
             </div>

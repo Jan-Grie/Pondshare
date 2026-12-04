@@ -19,7 +19,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title={t('verify_email.head_title')} />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mb-4 text-center text-sm font-medium text-erfolg">
                     {t('verify_email.verification_sent')}
                 </div>
             )}

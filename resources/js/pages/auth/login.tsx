@@ -4,14 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLayout from '@/layouts/auth-layout';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
-import { Microsoft } from "developer-icons";
-import { Separator } from "@/components/ui/separator";
+import { Microsoft } from 'developer-icons';
 import { useTranslation } from 'react-i18next';
 
 interface LoginProps {
@@ -47,7 +47,9 @@ export default function Login({
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('login.email_label')}</Label>
+                                <Label htmlFor="email">
+                                    {t('login.email_label')}
+                                </Label>
                                 <Input
                                     aria-invalid={!!errors.email}
                                     id="email"
@@ -64,7 +66,9 @@ export default function Login({
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">{t('login.password_label')}</Label>
+                                    <Label htmlFor="password">
+                                        {t('login.password_label')}
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
@@ -83,7 +87,9 @@ export default function Login({
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder={t('login.password_placeholder')}
+                                    placeholder={t(
+                                        'login.password_placeholder',
+                                    )}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -94,12 +100,14 @@ export default function Login({
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">{t('login.remember_me')}</Label>
+                                <Label htmlFor="remember">
+                                    {t('login.remember_me')}
+                                </Label>
                             </div>
 
                             <Button
                                 type="submit"
-                                className=" w-full"
+                                className="w-full"
                                 tabIndex={5}
                                 disabled={processing}
                                 data-test="login-button"
@@ -108,34 +116,34 @@ export default function Login({
                                 {t('login.submit')}
                             </Button>
 
-                            {socialProviders.azure  && (
-                            <div className="relative">
-                                <div className="absolute inset-0 flex items-center">
-                                <Separator />
+                            {socialProviders.azure && (
+                                <div className="relative">
+                                    <div className="absolute inset-0 flex items-center">
+                                        <Separator />
+                                    </div>
+                                    <div className="relative flex justify-center text-xs uppercase">
+                                        <span className="bg-background px-2 text-muted-foreground">
+                                            {t('login.or_continue_with')}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className="relative flex justify-center text-xs uppercase">
-                                <span className="bg-background px-2 text-muted-foreground">
-                                    {t('login.or_continue_with')}
-                                </span>
-                                </div>
-                            </div>
                             )}
 
                             {socialProviders.azure && (
-
                                 <Button
                                     type="button"
-                                    className=" w-full"
+                                    className="w-full"
                                     tabIndex={4}
                                     variant="outline"
                                     onClick={() => {
-                                        window.location.href = '/auth/azure/redirect'
+                                        window.location.href =
+                                            '/auth/azure/redirect';
                                     }}
                                 >
-                                    <Microsoft /> {t('login.login_with_microsoft')}
+                                    <Microsoft />{' '}
+                                    {t('login.login_with_microsoft')}
                                 </Button>
                             )}
-
                         </div>
 
                         {canRegister && (
@@ -151,7 +159,7 @@ export default function Login({
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="mb-4 text-center text-sm font-medium text-erfolg">
                     {status}
                 </div>
             )}

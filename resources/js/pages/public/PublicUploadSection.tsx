@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { useUnloadWarning } from '@/hooks/use-unload-warning';
+import { uploadFileInChunks } from '@/lib/chunked-upload';
 import { formatBytes } from '@/lib/formatBytes';
 import { router } from '@inertiajs/react';
 import { CheckCircle2, Trash2, Upload, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { uploadFileInChunks } from '@/lib/chunked-upload';
-import { useUnloadWarning } from '@/hooks/use-unload-warning';
 import { useTranslation } from 'react-i18next';
 
 interface UploadItem {
@@ -44,14 +44,20 @@ interface Props {
  * Download auch Uploads erlaubt — die Kombination, die vor der
  * Zusammenführung von Share- und Upload-Links nicht möglich war.
  */
-export default function PublicUploadSection({ token, prefix = 'shares', uploaderName }: Props) {
+export default function PublicUploadSection({
+    token,
+    prefix = 'shares',
+    uploaderName,
+}: Props) {
     const { t } = useTranslation('public');
     const [items, setItems] = useState<UploadItem[]>([]);
 
     // Warnen, solange mindestens eine Datei noch unterwegs ist. Das
     // Zusammensetzen zaehlt dazu: Wer jetzt weggeht, bricht es ab.
     useUnloadWarning(
-        items.some((i) => i.status === 'uploading' || i.status === 'finalizing'),
+        items.some(
+            (i) => i.status === 'uploading' || i.status === 'finalizing',
+        ),
     );
 
     const uploadOne = async (file: File) => {
@@ -59,7 +65,13 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
 
         setItems((prev) => [
             ...prev,
-            { uid, name: file.name, size: file.size, progress: 0, status: 'uploading' },
+            {
+                uid,
+                name: file.name,
+                size: file.size,
+                progress: 0,
+                status: 'uploading',
+            },
         ]);
 
         // Dieselben Endpunkte wie intern, nur über das öffentliche Präfix.
@@ -79,7 +91,9 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
                 onProgress: (sent, total) => {
                     const progress = Math.round((sent / total) * 100);
                     setItems((prev) =>
-                        prev.map((i) => (i.uid === uid ? { ...i, progress } : i)),
+                        prev.map((i) =>
+                            i.uid === uid ? { ...i, progress } : i,
+                        ),
                     );
                 },
                 // Stuecke sind oben, der Server setzt zusammen. Ohne diesen
@@ -96,7 +110,12 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
             setItems((prev) =>
                 prev.map((i) =>
                     i.uid === uid
-                        ? { ...i, progress: 100, status: 'done', fileId: uploaded.id }
+                        ? {
+                              ...i,
+                              progress: 100,
+                              status: 'done',
+                              fileId: uploaded.id,
+                          }
                         : i,
                 ),
             );
@@ -106,7 +125,12 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
             setItems((prev) =>
                 prev.map((i) =>
                     i.uid === uid
-                        ? { ...i, status: 'error', error: error?.message ?? t('upload.network_error') }
+                        ? {
+                              ...i,
+                              status: 'error',
+                              error:
+                                  error?.message ?? t('upload.network_error'),
+                          }
                         : i,
                 ),
             );
@@ -116,7 +140,9 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
     const removeUploaded = async (item: UploadItem) => {
         if (!item.fileId) return;
 
-        const csrf = decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '');
+        const csrf = decodeURIComponent(
+            document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
+        );
 
         await fetch(`/${prefix}/${token}/files/${item.fileId}`, {
             method: 'DELETE',
@@ -151,20 +177,27 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
             <div
                 {...getRootProps()}
                 className={`cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-                    isDragActive ? 'border-primary bg-accent/40' : 'hover:bg-accent/20'
+                    isDragActive
+                        ? 'border-primary bg-accent/40'
+                        : 'hover:bg-accent/20'
                 }`}
             >
                 <input {...getInputProps()} />
                 <Upload className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">{t('upload.dropzone_hint')}</p>
+                <p className="text-sm text-muted-foreground">
+                    {t('upload.dropzone_hint')}
+                </p>
             </div>
 
             {items.length > 0 && (
                 <div className="mt-3 divide-y">
                     {items.map((item) => (
-                        <div key={item.uid} className="flex items-center gap-3 py-2">
+                        <div
+                            key={item.uid}
+                            className="flex items-center gap-3 py-2"
+                        >
                             {item.status === 'done' && (
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-erfolg" />
                             )}
                             {item.status === 'error' && (
                                 <XCircle className="h-4 w-4 shrink-0 text-destructive" />
@@ -172,7 +205,9 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
 
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline justify-between gap-2">
-                                    <span className="truncate text-sm">{item.name}</span>
+                                    <span className="truncate text-sm">
+                                        {item.name}
+                                    </span>
                                     <span className="shrink-0 text-xs text-muted-foreground">
                                         {item.status === 'uploading'
                                             ? `${item.progress}%`
@@ -183,10 +218,15 @@ export default function PublicUploadSection({ token, prefix = 'shares', uploader
                                 </div>
                                 {(item.status === 'uploading' ||
                                     item.status === 'finalizing') && (
-                                    <Progress value={item.progress} className="mt-1 h-1.5" />
+                                    <Progress
+                                        value={item.progress}
+                                        className="mt-1 h-1.5"
+                                    />
                                 )}
                                 {item.status === 'error' && (
-                                    <p className="text-xs text-destructive">{item.error}</p>
+                                    <p className="text-xs text-destructive">
+                                        {item.error}
+                                    </p>
                                 )}
                             </div>
 

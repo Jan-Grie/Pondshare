@@ -10,7 +10,14 @@ import {
 import { useFolderTree, useResetMissingPath } from '@/hooks/use-folder-tree';
 import { formatBytes } from '@/lib/formatBytes';
 import { downloadFile, downloadZip } from '@/routes/shares';
-import { ChevronRight, CornerLeftUp, Download, Eye, Folder as FolderIcon, Home } from 'lucide-react';
+import {
+    ChevronRight,
+    CornerLeftUp,
+    Download,
+    Eye,
+    Folder as FolderIcon,
+    Home,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -39,11 +46,20 @@ interface Props {
  * bringt aber eine eigene Darstellung mit: Auswahl-Kästchen statt
  * Lösch-Aktionen, und die öffentlichen Download-Routen.
  */
-export default function PublicFilesBrowser({ token, files, selectedFiles, onToggleFile, onPreview }: Props) {
+export default function PublicFilesBrowser({
+    token,
+    files,
+    selectedFiles,
+    onToggleFile,
+    onPreview,
+}: Props) {
     const { t } = useTranslation('public');
     const [path, setPath] = useState('');
 
-    const { prefix, subfolders, filesHere, parentPath, crumbs } = useFolderTree(files, path);
+    const { prefix, subfolders, filesHere, parentPath, crumbs } = useFolderTree(
+        files,
+        path,
+    );
     useResetMissingPath(files, path, setPath);
 
     const sorted = [...filesHere].sort((a, b) => a.name.localeCompare(b.name));
@@ -69,9 +85,13 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
                         <ChevronRight className="h-4 w-4 text-muted-foreground" />
                         <button
                             type="button"
-                            onClick={() => setPath(crumbs.slice(0, i + 1).join('/'))}
+                            onClick={() =>
+                                setPath(crumbs.slice(0, i + 1).join('/'))
+                            }
                             className={`rounded px-2 py-1 hover:bg-accent ${
-                                i === crumbs.length - 1 ? 'font-medium' : 'text-muted-foreground'
+                                i === crumbs.length - 1
+                                    ? 'font-medium'
+                                    : 'text-muted-foreground'
                             }`}
                         >
                             {crumb}
@@ -100,7 +120,9 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
                             <div className="flex items-center gap-3 py-3">
                                 <button
                                     type="button"
-                                    onClick={() => setPath(prefix + folder.name)}
+                                    onClick={() =>
+                                        setPath(prefix + folder.name)
+                                    }
                                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                                 >
                                     <FolderIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
@@ -108,7 +130,9 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
                                         {folder.name}
                                     </span>
                                     <span className="shrink-0 text-sm text-muted-foreground">
-                                        {t('share.browser.file_count', { count: folder.count })}
+                                        {t('share.browser.file_count', {
+                                            count: folder.count,
+                                        })}
                                     </span>
                                 </button>
 
@@ -122,14 +146,18 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
                         </ContextMenuTrigger>
 
                         <ContextMenuContent>
-                            <ContextMenuItem onSelect={() => setPath(prefix + folder.name)}>
+                            <ContextMenuItem
+                                onSelect={() => setPath(prefix + folder.name)}
+                            >
                                 <FolderIcon className="mr-2 h-4 w-4" />
                                 {t('share.browser.open')}
                             </ContextMenuItem>
                             <ContextMenuSeparator />
                             <ContextMenuItem
                                 onSelect={() => {
-                                    window.location.href = folderZipUrl(prefix + folder.name);
+                                    window.location.href = folderZipUrl(
+                                        prefix + folder.name,
+                                    );
                                 }}
                             >
                                 <Download className="mr-2 h-4 w-4" />
@@ -145,7 +173,9 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
                             <div className="flex items-center gap-3 py-3">
                                 <Checkbox
                                     checked={selectedFiles.has(file.id)}
-                                    onCheckedChange={() => onToggleFile(file.id)}
+                                    onCheckedChange={() =>
+                                        onToggleFile(file.id)
+                                    }
                                 />
                                 <span className="min-w-0 flex-1 truncate text-sm font-medium">
                                     {file.name}.{file.extension}
@@ -158,12 +188,17 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
                                         type="button"
                                         onClick={() => onPreview(file)}
                                         title={t('share.browser.preview')}
-                                        className="shrink-0 text-green-600 hover:text-green-800"
+                                        className="shrink-0 text-erfolg hover:text-erfolg"
                                     >
                                         <Eye className="h-4 w-4" />
                                     </button>
                                 )}
-                                <a href={downloadFile.url({ token, file: file.id })}>
+                                <a
+                                    href={downloadFile.url({
+                                        token,
+                                        file: file.id,
+                                    })}
+                                >
                                     <Button size="sm">
                                         <Download className="mr-1.5 h-4 w-4" />
                                         Download
@@ -174,7 +209,9 @@ export default function PublicFilesBrowser({ token, files, selectedFiles, onTogg
 
                         <ContextMenuContent>
                             {file.previewable && onPreview && (
-                                <ContextMenuItem onSelect={() => onPreview(file)}>
+                                <ContextMenuItem
+                                    onSelect={() => onPreview(file)}
+                                >
                                     <Eye className="mr-2 h-4 w-4" />
                                     {t('share.browser.preview')}
                                 </ContextMenuItem>

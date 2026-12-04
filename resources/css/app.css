@@ -91,13 +91,16 @@
     --color-linie: #e2e7e2;
     --color-sekundaer: #5b6760;
 
-    --color-erfolg: var(--ps-success);
+    /* text-erfolg usw. nehmen die Textfassung, die in der dunklen
+       Darstellung aufgehellt ist. Die -flaeche-Varianten bleiben die
+       hellen Chip-Hintergruende. */
+    --color-erfolg: var(--ps-success-text);
     --color-erfolg-flaeche: var(--ps-success-bg);
-    --color-warnung: var(--ps-warning);
+    --color-warnung: var(--ps-warning-text);
     --color-warnung-flaeche: var(--ps-warning-bg);
-    --color-fehler: var(--ps-danger);
+    --color-fehler: var(--ps-danger-text);
     --color-fehler-flaeche: var(--ps-danger-bg);
-    --color-info: var(--ps-info);
+    --color-info: var(--ps-info-text);
     --color-info-flaeche: var(--ps-info-bg);
 
     --color-background: var(--background);
@@ -172,6 +175,13 @@
     --ps-info: #2f5e8c;
     --ps-info-bg: #e8f0f8;
 
+    /* Statusfarbe als Textfarbe auf dem Seitengrund.
+       Im Hellen dasselbe wie oben; im Dunkeln nicht, siehe .dark. */
+    --ps-success-text: var(--ps-success);
+    --ps-warning-text: var(--ps-warning);
+    --ps-danger-text: var(--ps-danger);
+    --ps-info-text: var(--ps-info);
+
     /* Form */
     --ps-radius-sm: 6px;
     --ps-radius: 10px;
@@ -241,9 +251,20 @@
     --accent: var(--ps-line);
     --accent-foreground: var(--ps-text);
 
-    /* Statusfarben bleiben wie im Hellen - nur das Rot als Textfarbe
-       braucht auf Nacht mehr Helligkeit. */
-    --destructive-foreground: #f0948b;
+    /* Die Statusfarben der Flaechen bleiben wie im Hellen: ein Chip ist
+       dunkler Text auf heller Flaeche und liest sich auf jedem Grund.
+       Als Textfarbe auf Nacht oder Moorgrund taugen sie dagegen nicht —
+       Erfolg kaeme dort auf 3,1:1, Warnung auf 2,3:1. Dafuer gibt es
+       aufgehellte Entsprechungen, alle ueber 7:1.
+
+       Der Styleguide gibt fuer die dunkle Darstellung keine Statusfarben
+       vor; diese vier sind abgeleitet. */
+    --ps-success-text: #6fc48d;
+    --ps-warning-text: #e0ae62;
+    --ps-danger-text: #f0948b;
+    --ps-info-text: #8fb9e3;
+
+    --destructive-foreground: var(--ps-danger-text);
 
     --sidebar-accent: var(--ps-line);
     --sidebar-accent-foreground: var(--ps-text);
@@ -263,4 +284,110 @@
 @utility ps-zahlen {
     font-variant-numeric: tabular-nums;
     font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------
+   Linien statt Schatten
+
+   Der Styleguide zeichnet mit feinen Linien: eine Karte ist 1 px Linie und
+   Radius 16, ohne Schatten. Der Dialog ist der einzige Ort, an dem einer
+   vorkommt. Die Vorlagen unter components/ui bringen dagegen ueberall
+   shadow-sm mit — hier zurueckgenommen, statt die erzeugten Dateien
+   anzufassen.
+   --------------------------------------------------------------------------- */
+[data-slot='card'] {
+    box-shadow: none;
+}
+
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'] {
+    box-shadow: 0 12px 32px rgb(18 21 18 / 0.12);
+}
+
+/* ---------------------------------------------------------------------------
+   Status-Labels
+
+   Pillen mit Statusfarbe auf heller Flaeche, so wie im Styleguide unter
+   "Bausteine" gezeigt. Die Statusfarbe steht immer zusammen mit einem Wort,
+   nie allein als Farbpunkt — deshalb sind das Textklassen und keine
+   Farbtupfer.
+
+   Bewusst hier und nicht in badge.tsx: Die Dateien unter components/ui sind
+   erzeugt und sollen nicht von Hand angefasst werden.
+   --------------------------------------------------------------------------- */
+@utility ps-status-erfolg {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: var(--ps-success-bg);
+    color: var(--ps-success);
+}
+
+@utility ps-status-warnung {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: var(--ps-warning-bg);
+    color: var(--ps-warning);
+}
+
+@utility ps-status-fehler {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: var(--ps-danger-bg);
+    color: var(--ps-danger);
+}
+
+@utility ps-status-info {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: var(--ps-info-bg);
+    color: var(--ps-info);
+}
+
+/* Fuer Zustaende ohne Wertung: "Passwortgeschuetzt", "Abgelaufen". */
+@utility ps-status-neutral {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: var(--ps-surface);
+    color: var(--ps-text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+   Rueckmeldungen (Toasts)
+
+   Zentral hier statt an jeder Aufrufstelle. Vorher setzte jeder einzelne
+   toast()-Aufruf seine eigene Hintergrundfarbe aus der Tailwind-Palette —
+   satte Flaechen in Gruen, Rot und Blau, die es im Styleguide nicht gibt.
+
+   Dort steht: Farbe setzt Akzente, sie fuellt keine Flaechen. Statusfarben
+   erscheinen als dunkler Text auf heller Flaeche, in den geprueften Paaren
+   aus den Design-Tokens.
+   --------------------------------------------------------------------------- */
+[data-sonner-toast][data-type='success'] {
+    --normal-bg: var(--ps-success-bg);
+    --normal-text: var(--ps-success);
+    --normal-border: color-mix(in oklab, var(--ps-success) 30%, transparent);
+}
+
+[data-sonner-toast][data-type='error'] {
+    --normal-bg: var(--ps-danger-bg);
+    --normal-text: var(--ps-danger);
+    --normal-border: color-mix(in oklab, var(--ps-danger) 30%, transparent);
+}
+
+[data-sonner-toast][data-type='warning'] {
+    --normal-bg: var(--ps-warning-bg);
+    --normal-text: var(--ps-warning);
+    --normal-border: color-mix(in oklab, var(--ps-warning) 30%, transparent);
+}
+
+[data-sonner-toast][data-type='info'] {
+    --normal-bg: var(--ps-info-bg);
+    --normal-text: var(--ps-info);
+    --normal-border: color-mix(in oklab, var(--ps-info) 30%, transparent);
+}
+
+/* Die Beschreibungszeile erbt die Statusfarbe, nur etwas zurueckgenommen —
+   sonst stuende dort das Grau aus der Vorlage auf farbiger Flaeche. */
+[data-sonner-toast][data-type] [data-description] {
+    color: color-mix(in oklab, currentColor 75%, transparent);
 }
