@@ -11,7 +11,7 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { Form, Head } from '@inertiajs/react';
-import { Microsoft } from 'developer-icons';
+import { Google, Microsoft } from 'developer-icons';
 import { useTranslation } from 'react-i18next';
 
 interface LoginProps {
@@ -20,6 +20,7 @@ interface LoginProps {
     canRegister: boolean;
     socialProviders: {
         azure: boolean;
+        google: boolean;
     };
 }
 
@@ -116,13 +117,17 @@ export default function Login({
                                 {t('login.submit')}
                             </Button>
 
-                            {socialProviders.azure && (
+                            {/* Die Trennlinie gehoert zu den Knoepfen
+                                darunter — ohne einen von beiden stuende sie
+                                allein am Ende des Formulars. */}
+                            {(socialProviders.azure ||
+                                socialProviders.google) && (
                                 <div className="relative">
                                     <div className="absolute inset-0 flex items-center">
                                         <Separator />
                                     </div>
                                     <div className="relative flex justify-center text-xs uppercase">
-                                        <span className="bg-background px-2 text-muted-foreground">
+                                        <span className="bg-card px-2 text-muted-foreground">
                                             {t('login.or_continue_with')}
                                         </span>
                                     </div>
@@ -142,6 +147,21 @@ export default function Login({
                                 >
                                     <Microsoft />{' '}
                                     {t('login.login_with_microsoft')}
+                                </Button>
+                            )}
+
+                            {socialProviders.google && (
+                                <Button
+                                    type="button"
+                                    className="w-full"
+                                    tabIndex={4}
+                                    variant="outline"
+                                    onClick={() => {
+                                        window.location.href =
+                                            '/auth/google/redirect';
+                                    }}
+                                >
+                                    <Google /> {t('login.login_with_google')}
                                 </Button>
                             )}
                         </div>

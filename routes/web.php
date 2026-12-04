@@ -51,6 +51,13 @@ Route::get('/auth/azure/redirect', [SocialAuthController::class, 'redirectAzure'
 Route::get('/auth/azure/callback', [SocialAuthController::class, 'callbackAzure'])
     ->name('auth.azure.callback');
 
+// Ohne hinterlegte Zugangsdaten antworten beide mit 404 — siehe Controller.
+Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectGoogle'])
+    ->name('auth.google.redirect');
+
+Route::get('/auth/google/callback', [SocialAuthController::class, 'callbackGoogle'])
+    ->name('auth.google.callback');
+
 
 Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(function () {
     Route::get('/avatars/{path}', [ProfileController::class, 'avatar'])

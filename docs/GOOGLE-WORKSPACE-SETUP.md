@@ -5,7 +5,7 @@ Was du am Ende brauchst — nur diese drei Werte:
 ```
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
-GOOGLE_REDIRECT_URI=https://deine-domain.de/auth/google/callback
+GOOGLE_REDIRECT_URI=https://example.com/auth/google/callback
 ```
 
 Alles Weitere unten ist der Weg dorthin.
@@ -48,7 +48,7 @@ Zu finden unter **APIs & Dienste → OAuth-Zustimmungsbildschirm**
    - **App-Name** — erscheint im Anmeldedialog, also z. B. `Pondshare`
    - **Support-E-Mail** — eine Adresse eurer Domain
    - **App-Logo** (optional) — erscheint ebenfalls im Dialog
-   - **Autorisierte Domain** — `deine-domain.de`
+   - **Autorisierte Domain** — `example.com`
    - **Kontakt-E-Mail des Entwicklers**
 
 3. Berechtigungen hinzufügen — es reichen diese drei:
@@ -75,7 +75,7 @@ Unter **APIs & Dienste → Anmeldedaten** → **Anmeldedaten erstellen** →
    der Pondshare erreichbar ist, plus `/auth/google/callback`:
 
    ```
-   https://pondshare.deine-domain.de/auth/google/callback
+   https://pondshare.example.com/auth/google/callback
    ```
 
    Für lokale Tests zusätzlich:
@@ -100,16 +100,19 @@ Unter **APIs & Dienste → Anmeldedaten** → **Anmeldedaten erstellen** →
 In die `.env` — oder, beim Portainer-Stack, in die Umgebungsvariablen:
 
 ```
-GOOGLE_ACTIVE=true
 GOOGLE_CLIENT_ID=123456789-abcdef.apps.googleusercontent.com
 GOOGLE_CLIENT_SECRET=GOCSPX-...
-GOOGLE_REDIRECT_URI=https://pondshare.deine-domain.de/auth/google/callback
+GOOGLE_REDIRECT_URI=https://pondshare.example.com/auth/google/callback
 ```
+
+Einen Schalter `GOOGLE_ACTIVE` gibt es nicht: Sind alle drei Werte gesetzt,
+erscheint der Knopf auf der Anmeldeseite — sonst nicht, und die Adressen
+unter `/auth/google/` antworten mit 404.
 
 Optional, wenn ihr mehrere Domains habt und nur eine zulassen wollt:
 
 ```
-GOOGLE_HOSTED_DOMAIN=deine-domain.de
+GOOGLE_HOSTED_DOMAIN=example.com
 ```
 
 Damit zeigt Google von vornherein nur Konten dieser Domain zur Auswahl an.
@@ -129,6 +132,32 @@ zum Anmeldedialog zu.
 erlaubte E-Mail-Domains hinterlegen (`AllowedEmailDomain`). Das greift
 zusätzlich und ist die Stelle, an der ihr etwa Subunternehmer-Domains
 freischaltet, die nicht in eurem Workspace liegen.
+
+Beides wirkt nur auf **neue** Konten. Wer schon eines hat, meldet sich
+weiterhin an — sonst sperrte eine nachträglich enger gezogene Regel
+bestehende Nutzer aus.
+
+Ist die Registrierung in der Systemverwaltung abgeschaltet, legt auch Google
+keine neuen Konten mehr an. Dann kommt nur hinein, wer schon eines hat.
+
+---
+
+## 6. Ersten Zugang über Google aufbauen
+
+Normalerweise legt die Einrichtung einen Admin mit Passwort an. Wer die
+Installation ausschliesslich über Google betreibt, will den gar nicht:
+
+```
+SSO_BOOTSTRAP_ADMIN=true
+```
+
+Dann erzeugt die Einrichtung keinen Admin, und die **erste** Person, die sich
+über Google oder Microsoft anmeldet, wird Administrator. Jede weitere bekommt
+die normale Nutzerrolle.
+
+Dieses Zeitfenster steht jedem offen, der die Adresse kennt. Trag deshalb die
+erlaubten Domains ein oder setze `GOOGLE_HOSTED_DOMAIN`, bevor die
+Installation öffentlich erreichbar ist.
 
 ---
 

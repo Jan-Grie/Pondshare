@@ -21,6 +21,31 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Ersten Zugang über SSO aufbauen
+    |--------------------------------------------------------------------------
+    |
+    | Normalerweise legt die Einrichtung einen Admin mit Passwort an, damit
+    | man überhaupt hineinkommt. Wer die Installation ausschliesslich über
+    | Google oder Microsoft betreibt, will diesen Zugang gar nicht.
+    |
+    | Steht das auf true, erzeugt der Seeder keinen Admin. Stattdessen wird
+    | die erste Person, die sich über SSO anmeldet, zum Administrator —
+    | aber nur, solange es überhaupt keinen Nutzer gibt. Danach bekommt jede
+    | weitere die normale Nutzerrolle.
+    |
+    | Das Zeitfenster steht jedem offen, der die Adresse kennt. Dasselbe gilt
+    | für den vorgegebenen Admin mit Passwort; sicherer wird es erst, wenn
+    | die Anmeldung auf erlaubte Domains eingeschränkt ist.
+    |
+    */
+
+    'sso_bootstrap_admin' => filter_var(
+        env('SSO_BOOTSTRAP_ADMIN', false),
+        FILTER_VALIDATE_BOOLEAN
+    ),
+
     'default_user_quota_gb' => (int) env('DEFAULT_USER_QUOTA_GB', 0),
 
     /**
