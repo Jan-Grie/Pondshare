@@ -1,4 +1,5 @@
 import AppLogo from '@/components/app-logo';
+import BrandBackground from '@/components/brand-background';
 import {
     Card,
     CardContent,
@@ -22,7 +23,8 @@ export default function AuthCardLayout({
     // Hell: Nebel als Flaeche, weisse Karte darauf.
     // Dunkel: Nacht als Grund, die Karte uebernimmt Moorgrund.
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10 dark:bg-background">
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
+            <BrandBackground />
             <div className="flex w-full max-w-md flex-col gap-6">
                 <Link
                     href={home()}

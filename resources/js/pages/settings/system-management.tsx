@@ -73,6 +73,25 @@ interface Props {
         free: number | null;
         used_by_app: number;
     };
+    branding: Branding;
+}
+
+interface Branding {
+    app_name: string;
+    logo: string | null;
+    background: string | null;
+    primary_color: string | null;
+    default_primary: string;
+    palette: {
+        primary: string;
+        primary_hover: string;
+        on_primary: string;
+        dark_primary: string;
+        dark_on_primary: string;
+        contrast: number;
+        dark_contrast: number;
+    };
+    white_labelled: boolean;
 }
 
 export default function SystemManagement({
@@ -81,6 +100,7 @@ export default function SystemManagement({
     domains,
     queue,
     disk,
+    branding,
 }: Props) {
     const { t } = useTranslation('settings');
 
@@ -97,6 +117,8 @@ export default function SystemManagement({
                         title={t('system_management.title')}
                         description={t('system_management.description')}
                     />
+                    <BrandingSection branding={branding} />
+                    <Separator />
                     <RegistrationSection settings={settings} />
                     <Separator />
                     <LinkSettingsSection linkSettings={linkSettings} />
@@ -111,6 +133,290 @@ export default function SystemManagement({
                 </div>
             </SettingsLayout>
         </AppLayout>
+    );
+}
+
+/**
+ * Erscheinungsbild der Installation.
+ *
+ * Der Abschnitt schickt ein multipart-Formular, weil Logo und Hintergrund
+ * Dateien sind. Inertia braucht dafuer POST — ein PATCH mit Dateien kaeme
+ * bei PHP leer an.
+ */
+function BrandingSection({ branding }: { branding: Branding }) {
+    const { t } = useTranslation('settings');
+
+    const [farbe, setFarbe] = useState(
+        branding.primary_color ?? branding.default_primary,
+    );
+    const [logoVorschau, setLogoVorschau] = useState<string | null>(
+        branding.logo,
+    );
+    const [hintergrundVorschau, setHintergrundVorschau] = useState<
+        string | null
+    >(branding.background);
+
+    const { data, setData, post, processing, recentlySuccessful, errors } =
+        useForm<{
+            app_name: string;
+            logo: File | null;
+            background: File | null;
+            primary_color: string;
+            remove_logo: boolean;
+            remove_background: boolean;
+            reset_color: boolean;
+        }>({
+            app_name: branding.app_name,
+            logo: null,
+            background: null,
+            primary_color: branding.primary_color ?? branding.default_primary,
+            remove_logo: false,
+            remove_background: false,
+            reset_color: false,
+        });
+
+    function submit(e: React.FormEvent) {
+        e.preventDefault();
+        post('/settings/system/branding', { forceFormData: true });
+    }
+
+    // Die Vorschau rechnet nicht nach, sondern zeigt die Werte, die der
+    // Server zuletzt abgeleitet hat. Nach dem Speichern kommen sie frisch.
+    const gespeicherteFarbe = branding.palette.primary;
+    const kontrast = branding.palette.contrast;
+    const kontrastReicht = kontrast >= 4.5;
+
+    return (
+        <section className="space-y-4">
+            <HeadingSmall
+                title={t('system_management.branding_title')}
+                description={t('system_management.branding_description')}
+            />
+
+            <form onSubmit={submit} className="space-y-6">
+                <div className="grid gap-2">
+                    <Label htmlFor="app_name">
+                        {t('system_management.branding_name_label')}
+                    </Label>
+                    <Input
+                        id="app_name"
+                        value={data.app_name}
+                        onChange={(e) => setData('app_name', e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <p className="text-sm text-muted-foreground">
+                        {t('system_management.branding_name_hint')}
+                    </p>
+                    <InputError message={errors.app_name} />
+                </div>
+
+                <div className="grid gap-2">
+                    <Label htmlFor="logo">
+                        {t('system_management.branding_logo_label')}
+                    </Label>
+                    <div className="flex items-center gap-4">
+                        {logoVorschau && (
+                            <img
+                                src={logoVorschau}
+                                alt=""
+                                className="h-12 w-12 rounded-md border object-contain p-1"
+                            />
+                        )}
+                        <Input
+                            id="logo"
+                            type="file"
+                            accept=".png,.jpg,.jpeg,.webp,.svg"
+                            className="max-w-sm"
+                            onChange={(e) => {
+                                const datei = e.target.files?.[0] ?? null;
+                                setData('logo', datei);
+                                setData('remove_logo', false);
+                                setLogoVorschau(
+                                    datei
+                                        ? URL.createObjectURL(datei)
+                                        : branding.logo,
+                                );
+                            }}
+                        />
+                        {logoVorschau && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    setData('logo', null);
+                                    setData('remove_logo', true);
+                                    setLogoVorschau(null);
+                                }}
+                            >
+                                {t('system_management.branding_remove')}
+                            </Button>
+                        )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                        {t('system_management.branding_logo_hint')}
+                    </p>
+                    <InputError message={errors.logo} />
+                </div>
+
+                <div className="grid gap-2">
+                    <Label htmlFor="background">
+                        {t('system_management.branding_background_label')}
+                    </Label>
+                    <div className="flex items-center gap-4">
+                        {hintergrundVorschau && (
+                            <img
+                                src={hintergrundVorschau}
+                                alt=""
+                                className="h-12 w-20 rounded-md border object-cover"
+                            />
+                        )}
+                        <Input
+                            id="background"
+                            type="file"
+                            accept=".png,.jpg,.jpeg,.webp"
+                            className="max-w-sm"
+                            onChange={(e) => {
+                                const datei = e.target.files?.[0] ?? null;
+                                setData('background', datei);
+                                setData('remove_background', false);
+                                setHintergrundVorschau(
+                                    datei
+                                        ? URL.createObjectURL(datei)
+                                        : branding.background,
+                                );
+                            }}
+                        />
+                        {hintergrundVorschau && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                    setData('background', null);
+                                    setData('remove_background', true);
+                                    setHintergrundVorschau(null);
+                                }}
+                            >
+                                {t('system_management.branding_remove')}
+                            </Button>
+                        )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                        {t('system_management.branding_background_hint')}
+                    </p>
+                    <InputError message={errors.background} />
+                </div>
+
+                <div className="grid gap-2">
+                    <Label htmlFor="primary_color">
+                        {t('system_management.branding_color_label')}
+                    </Label>
+                    <div className="flex items-center gap-3">
+                        <input
+                            id="primary_color"
+                            type="color"
+                            value={farbe}
+                            onChange={(e) => {
+                                setFarbe(e.target.value);
+                                setData('primary_color', e.target.value);
+                                setData('reset_color', false);
+                            }}
+                            className="h-9 w-14 cursor-pointer rounded-md border bg-transparent p-1"
+                        />
+                        <Input
+                            value={farbe}
+                            onChange={(e) => {
+                                setFarbe(e.target.value);
+                                setData('primary_color', e.target.value);
+                                setData('reset_color', false);
+                            }}
+                            className="w-32 ps-zahlen"
+                        />
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                                setFarbe(branding.default_primary);
+                                setData(
+                                    'primary_color',
+                                    branding.default_primary,
+                                );
+                                setData('reset_color', true);
+                            }}
+                        >
+                            {t('system_management.branding_reset_color')}
+                        </Button>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                        {t('system_management.branding_color_hint')}
+                    </p>
+                    <InputError message={errors.primary_color} />
+                </div>
+
+                {/* Vorschau mit den Werten, die der Server abgeleitet hat.
+                    Zeigt zugleich, ob die Schrift auf der Flaeche liest —
+                    manche Farben koennen das schlicht nicht. */}
+                <div className="grid gap-2">
+                    <Label>{t('system_management.branding_preview')}</Label>
+                    <div className="flex items-center gap-3">
+                        <span
+                            className="inline-flex items-center rounded-[10px] px-5 py-3 text-sm font-medium"
+                            style={{
+                                backgroundColor: branding.palette.primary,
+                                color: branding.palette.on_primary,
+                            }}
+                        >
+                            {t('system_management.branding_preview_button')}
+                        </span>
+                        <span
+                            className="inline-flex items-center rounded-[10px] px-5 py-3 text-sm font-medium"
+                            style={{
+                                backgroundColor: branding.palette.dark_primary,
+                                color: branding.palette.dark_on_primary,
+                            }}
+                        >
+                            {t('system_management.branding_preview_button')}
+                        </span>
+                        <span className="text-xs ps-zahlen text-muted-foreground">
+                            {gespeicherteFarbe}
+                        </span>
+                    </div>
+                    <p
+                        className={`text-sm ${kontrastReicht ? 'text-muted-foreground' : 'text-warnung'}`}
+                    >
+                        {kontrastReicht
+                            ? t('system_management.branding_contrast_ok', {
+                                  value: kontrast,
+                              })
+                            : t('system_management.branding_contrast_low', {
+                                  value: kontrast,
+                              })}
+                    </p>
+                </div>
+
+                {branding.white_labelled && (
+                    <p className="text-sm text-muted-foreground">
+                        {t('system_management.branding_whitelabel_note')}
+                    </p>
+                )}
+
+                <div className="flex items-center gap-4">
+                    <Button type="submit" disabled={processing}>
+                        {processing && (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        )}
+                        {t('system_management.branding_save')}
+                    </Button>
+                    {recentlySuccessful && (
+                        <p className="text-sm text-muted-foreground">
+                            {t('system_management.branding_saved')}
+                        </p>
+                    )}
+                </div>
+            </form>
+        </section>
     );
 }
 

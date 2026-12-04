@@ -287,6 +287,38 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Flaeche der aeusseren Seiten
+
+   Anmeldung und Freigabe-Links. Hell liegt die Karte auf Nebel, dunkel auf
+   Nacht — und sobald ein Hintergrundbild hinterlegt ist, wird die Flaeche
+   durchsichtig, damit das Bild zu sehen ist.
+
+   Noetig, weil die Bildebene zwar hinter dem Inhalt liegt, der Wrapper
+   seinen Hintergrund aber danach zeichnet und das Bild sonst verdeckt.
+   Das Attribut setzt der Server im Kopf des Dokuments.
+   --------------------------------------------------------------------------- */
+@utility ps-outer-surface {
+    background-color: var(--muted);
+}
+
+.dark .ps-outer-surface,
+.dark.ps-outer-surface {
+    background-color: var(--background);
+}
+
+html[data-brand-bg] .ps-outer-surface {
+    background-color: transparent;
+}
+
+/* Die Bildebene liegt auf einer negativen Ebene, damit der Inhalt darüber
+   zeichnet. Dort läge sie aber auch hinter dem Hintergrund von html und
+   body — beide müssen deshalb durchsichtig werden. */
+html[data-brand-bg],
+html[data-brand-bg] body {
+    background-color: transparent;
+}
+
+/* ---------------------------------------------------------------------------
    Linien statt Schatten
 
    Der Styleguide zeichnet mit feinen Linien: eine Karte ist 1 px Linie und

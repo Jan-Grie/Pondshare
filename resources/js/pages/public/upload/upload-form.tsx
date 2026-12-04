@@ -1,3 +1,5 @@
+import BrandBackground from '@/components/brand-background';
+import PoweredBy from '@/components/powered-by';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -191,7 +193,8 @@ export default function UploadForm({
     const hasActivity = uploadingFiles.length > 0 || uploadedFiles.length > 0;
 
     return (
-        <div className="flex min-h-svh items-center justify-center bg-muted p-6 dark:bg-background">
+        <div className="flex min-h-svh items-center justify-center ps-outer-surface p-6">
+            <BrandBackground />
             <Head title={t('upload.form.title', { name: pond.name })} />
             <Card className="w-full max-w-xl rounded-xl">
                 <CardContent className="p-6">
@@ -315,6 +318,7 @@ export default function UploadForm({
                     </CardFooter>
                 )}
             </Card>
+            <PoweredBy className="mt-6" />
         </div>
     );
 }

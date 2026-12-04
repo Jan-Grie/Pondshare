@@ -1,3 +1,5 @@
+import BrandBackground from '@/components/brand-background';
+import PoweredBy from '@/components/powered-by';
 import PreviewDialog from '@/components/PreviewDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
@@ -98,7 +100,8 @@ export default function Show({
         : t('share.show.download_all');
 
     return (
-        <div className="flex min-h-svh items-center justify-center bg-muted p-6 dark:bg-background">
+        <div className="flex min-h-svh items-center justify-center ps-outer-surface p-6">
+            <BrandBackground />
             <Head title={pond.name} />
             <Card
                 className={`w-full rounded-xl ${can_upload ? 'max-w-2xl' : 'max-w-xl'}`}
@@ -276,6 +279,7 @@ export default function Show({
                     )
                 }
             />
+            <PoweredBy className="mt-6" />
         </div>
     );
 }

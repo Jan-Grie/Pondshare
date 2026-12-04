@@ -52,6 +52,10 @@ class HandleInertiaRequests extends Middleware
             ],
             'app_name' => SystemSetting::appName(),
             'app_logo' => SystemSetting::appLogoUrl(),
+            'app_background' => SystemSetting::appBackgroundUrl(),
+            // Traegt die Installation eine fremde Marke, steht auf den
+            // oeffentlichen Seiten eine Zeile, die Pondshare nennt.
+            'white_labelled' => SystemSetting::isWhiteLabelled(),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => fn () => $request->user()

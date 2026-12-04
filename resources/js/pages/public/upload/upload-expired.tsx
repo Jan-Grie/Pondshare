@@ -1,4 +1,6 @@
 import AppLogoIcon from '@/components/app-logo-icon';
+import BrandBackground from '@/components/brand-background';
+import PoweredBy from '@/components/powered-by';
 import { Card, CardContent } from '@/components/ui/card';
 import { home } from '@/routes';
 import { Head, Link } from '@inertiajs/react';
@@ -8,7 +10,8 @@ import { useTranslation } from 'react-i18next';
 export default function UploadExpired() {
     const { t } = useTranslation('public');
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10 dark:bg-background">
+        <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
+            <BrandBackground />
             <Head title={t('upload.expired.title')} />
             <div className="flex w-full max-w-md flex-col gap-6">
                 <Link
@@ -36,6 +39,7 @@ export default function UploadExpired() {
                     </CardContent>
                 </Card>
             </div>
+            <PoweredBy className="mt-6" />
         </div>
     );
 }

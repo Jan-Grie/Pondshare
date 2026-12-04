@@ -105,6 +105,37 @@ class SystemSetting extends Model
         return static::getValue('app_logo', null);
     }
 
+    /** Hintergrundbild der Anmeldeseite und der oeffentlichen Link-Seiten. */
+    public static function appBackgroundUrl(): ?string
+    {
+        $wert = static::getValue('app_background', null);
+
+        return ($wert && $wert !== 'default') ? $wert : null;
+    }
+
+    /** Primaerfarbe der Installation, als Hexwert. */
+    public static function appPrimaryColor(): ?string
+    {
+        return \App\Support\BrandPalette::normalise(static::getValue('app_primary_color', null));
+    }
+
+    /**
+     * Traegt diese Installation eine fremde Marke?
+     *
+     * Dann steht auf den oeffentlichen Seiten eine Zeile, die Pondshare
+     * nennt. Absichtlich "oder" statt "und": Wer nur den Namen aendert,
+     * aber kein Logo hinterlegt, hat Pondshare ebenso unsichtbar gemacht.
+     */
+    public static function isWhiteLabelled(): bool
+    {
+        $logo = static::appLogoUrl();
+        $hatLogo = $logo && $logo !== 'default';
+
+        $hatEigenenNamen = static::appName() !== 'Pondshare';
+
+        return $hatLogo || $hatEigenenNamen;
+    }
+
     /**
      * Grösste zulässige Einzeldatei.
      *

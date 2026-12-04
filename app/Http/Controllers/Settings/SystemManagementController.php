@@ -7,17 +7,23 @@ use App\Mail\MailConfigurationTest;
 use App\Models\AllowedEmailDomain;
 use App\Models\File;
 use App\Models\Pond;
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Support\BrandPalette;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SystemManagementController extends Controller
 {
+    /** Moor aus dem Styleguide — die Farbe ohne eigene Einstellung. */
+    private const STANDARD_PRIMAER = '#2f4a3a';
+
     private function requireAdmin(): void
     {
         abort_unless(Auth::user()->isAdmin(), 403);
@@ -85,7 +91,111 @@ class SystemManagementController extends Controller
                 'free' => $diskFree,
                 'used_by_app' => $usedByApp,
             ],
+            'branding' => [
+                'app_name' => SystemSetting::appName(),
+                'logo' => SystemSetting::appLogoUrl() !== 'default' ? SystemSetting::appLogoUrl() : null,
+                'background' => SystemSetting::appBackgroundUrl(),
+                'primary_color' => SystemSetting::appPrimaryColor(),
+                'default_primary' => self::STANDARD_PRIMAER,
+                // Die abgeleiteten Werte wandern mit, damit die Vorschau
+                // zeigt, was tatsaechlich ankommt — und damit die Oberflaeche
+                // warnen kann, wenn eine Farbe keine lesbare Schrift traegt.
+                'palette' => BrandPalette::fromPrimary(
+                    SystemSetting::appPrimaryColor() ?? self::STANDARD_PRIMAER
+                ),
+                'white_labelled' => SystemSetting::isWhiteLabelled(),
+            ],
         ]);
+    }
+
+    /**
+     * Logo, Hintergrundbild, Name und Primärfarbe der Installation.
+     *
+     * Bilder landen unter storage/app/public/branding und sind damit über
+     * den storage-Link öffentlich erreichbar — sie werden auf Seiten
+     * gebraucht, die ohne Anmeldung aufgerufen werden.
+     *
+     * Beim Austausch wird die vorige Datei gelöscht. Ohne das sammelte sich
+     * bei jedem Probieren eine weitere Datei im Volumen an, die niemand je
+     * wieder zu Gesicht bekäme.
+     */
+    public function updateBranding(Request $request): RedirectResponse
+    {
+        $this->requireAdmin();
+
+        $validated = $request->validate([
+            'app_name' => ['nullable', 'string', 'max:60'],
+            // Kein 'image': Das verlangt eine von PHP lesbare Bilddatei und
+            // schliesst damit SVG aus, das Logos oft mitbringen.
+            'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'background' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
+            'primary_color' => ['nullable', 'string', 'regex:/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/'],
+            'remove_logo' => ['boolean'],
+            'remove_background' => ['boolean'],
+            'reset_color' => ['boolean'],
+        ]);
+
+        $name = trim((string) ($validated['app_name'] ?? ''));
+        $this->schreibe('app_name', $name !== '' ? $name : 'Pondshare');
+
+        if ($request->boolean('remove_logo')) {
+            $this->entferneDatei(SystemSetting::appLogoUrl());
+            $this->schreibe('app_logo', 'default');
+        } elseif ($request->hasFile('logo')) {
+            $this->entferneDatei(SystemSetting::appLogoUrl());
+            $pfad = $request->file('logo')->store('branding', 'public');
+            $this->schreibe('app_logo', Storage::disk('public')->url($pfad));
+        }
+
+        if ($request->boolean('remove_background')) {
+            $this->entferneDatei(SystemSetting::appBackgroundUrl());
+            $this->schreibe('app_background', 'default');
+        } elseif ($request->hasFile('background')) {
+            $this->entferneDatei(SystemSetting::appBackgroundUrl());
+            $pfad = $request->file('background')->store('branding', 'public');
+            $this->schreibe('app_background', Storage::disk('public')->url($pfad));
+        }
+
+        if ($request->boolean('reset_color')) {
+            $this->schreibe('app_primary_color', '');
+        } elseif (! empty($validated['primary_color'])) {
+            $farbe = BrandPalette::normalise($validated['primary_color']);
+            if ($farbe) {
+                $this->schreibe('app_primary_color', $farbe);
+            }
+        }
+
+        return back()->with('success', __('Branding saved.'));
+    }
+
+    private function schreibe(string $schluessel, string $wert): void
+    {
+        DB::table('settings')->updateOrInsert(
+            ['key' => $schluessel],
+            ['value' => $wert, 'updated_at' => now()]
+        );
+    }
+
+    /**
+     * Löscht eine zuvor hochgeladene Datei.
+     *
+     * Gespeichert ist eine öffentliche Adresse, kein Pfad — deshalb wird
+     * hier der Teil hinter /storage/ wieder herausgeschnitten. Dateien, die
+     * nicht unter branding/ liegen, bleiben unangetastet: Der Wert könnte
+     * von Hand gesetzt worden sein und auf etwas ganz anderes zeigen.
+     */
+    private function entferneDatei(?string $url): void
+    {
+        if (! $url || $url === 'default') {
+            return;
+        }
+
+        $pfad = ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $pfad = preg_replace('#^storage/#', '', $pfad);
+
+        if ($pfad && str_starts_with($pfad, 'branding/')) {
+            Storage::disk('public')->delete($pfad);
+        }
     }
 
     public function updateSettings(Request $request): RedirectResponse

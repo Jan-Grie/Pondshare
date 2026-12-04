@@ -27,10 +27,17 @@ const KLEINFASSUNG = { tropfen: 7, ringe: [18], staerke: 7 };
 type Props = SVGAttributes<SVGElement> & {
     /** Kleinfassung erzwingen - sonst ab 32 px und darunter einsetzen. */
     klein?: boolean;
+    /**
+     * Immer das Pondshare-Zeichen, auch wenn ein eigenes Logo hinterlegt
+     * ist. Gebraucht fuer die Zeile "Bereitgestellt mit Pondshare": Dort
+     * stuende sonst das Logo der Installation und die Zeile liefe leer.
+     */
+    forceDefault?: boolean;
 };
 
 export default function AppLogoIcon({
     klein = false,
+    forceDefault = false,
     className,
     ...props
 }: Props) {
@@ -40,7 +47,7 @@ export default function AppLogoIcon({
         app_name?: string;
     };
 
-    if (app_logo && app_logo !== 'default') {
+    if (!forceDefault && app_logo && app_logo !== 'default') {
         return (
             <img
                 src={app_logo}

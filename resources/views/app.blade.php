@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+{{-- data-brand-bg schaltet die Flaeche der aeusseren Seiten durchsichtig,
+     damit das hinterlegte Hintergrundbild zu sehen ist. --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+      @class(['dark' => ($appearance ?? 'system') == 'dark'])
+      @if(\App\Models\SystemSetting::appBackgroundUrl()) data-brand-bg @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,6 +36,15 @@
 
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
         <meta name="theme-color" content="#121512" media="(prefers-color-scheme: dark)">
+
+        {{-- Eigene Primaerfarbe der Installation.
+
+             Hier im Kopf und nicht aus dem Frontend heraus: Sonst zeigte die
+             Seite einen Lidschlag lang Moor und spraenge dann um. --}}
+        @php($markenFarbe = \App\Support\BrandPalette::cssFor(\App\Models\SystemSetting::appPrimaryColor()))
+        @if($markenFarbe)
+            <style>{!! $markenFarbe !!}</style>
+        @endif
 
         <title inertia>{{ App\Models\SystemSetting::appName() }}</title>
 

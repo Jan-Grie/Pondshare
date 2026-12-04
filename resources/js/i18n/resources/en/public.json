@@ -71,5 +71,6 @@
         "remove": "Remove",
         "network_error": "Network error",
         "finalizing": "finishing up …"
-    }
+    },
+    "powered_by": "Powered by Pondshare"
 }
