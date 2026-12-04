@@ -1,5 +1,5 @@
-import { router } from '@inertiajs/react'
-import * as React from 'react'
+import { router } from '@inertiajs/react';
+import * as React from 'react';
 
 /**
  * Warnt beim Verlassen der Seite, solange etwas läuft.
@@ -20,51 +20,52 @@ import * as React from 'react'
 export function useUnloadWarning(active: boolean, message?: string): void {
     // Über eine Ref, damit die Listener nicht bei jeder Änderung neu
     // registriert werden müssen.
-    const activeRef = React.useRef(active)
+    const activeRef = React.useRef(active);
 
     React.useEffect(() => {
-        activeRef.current = active
-    }, [active])
+        activeRef.current = active;
+    }, [active]);
 
     // --- Tab schliessen, neu laden, externe Adresse ---
     React.useEffect(() => {
-        if (!active) return
+        if (!active) return;
 
         const handler = (event: BeforeUnloadEvent) => {
-            event.preventDefault()
+            event.preventDefault();
 
             // Für Browser vor Chrome/Edge 119, die preventDefault allein
             // ignorieren. Entscheidend ist ein Wert, der NICHT der leere
             // String ist — den wertet die Spezifikation als „nicht
             // nachfragen". Der Text selbst wird von keinem Browser mehr
             // angezeigt.
-            event.returnValue = true
+            event.returnValue = true;
 
             // Bewusst kein return: Was der Handler zurückgibt, schreibt der
             // Browser erneut in returnValue und würde das Obige wieder
             // aufheben.
-        }
+        };
 
-        window.addEventListener('beforeunload', handler)
+        window.addEventListener('beforeunload', handler);
 
-        return () => window.removeEventListener('beforeunload', handler)
-    }, [active])
+        return () => window.removeEventListener('beforeunload', handler);
+    }, [active]);
 
     // --- Navigation innerhalb der Anwendung ---
     React.useEffect(() => {
         const stop = router.on('before', (event) => {
-            if (!activeRef.current) return
+            if (!activeRef.current) return;
 
             const confirmed = window.confirm(
-                message ?? 'Es läuft noch ein Upload. Wenn du die Seite verlässt, geht er verloren.',
-            )
+                message ??
+                    'Es läuft noch ein Upload. Wenn du die Seite verlässt, geht er verloren.',
+            );
 
             if (!confirmed) {
                 // false bricht den Inertia-Besuch ab.
-                event.preventDefault()
+                event.preventDefault();
             }
-        })
+        });
 
-        return () => stop()
-    }, [message])
+        return () => stop();
+    }, [message]);
 }

@@ -17,7 +17,6 @@ return [
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
-
     // Anmeldung ueber Google oder Microsoft.
     'social_failed' => 'Signing in failed. Please try again.',
     'social_no_email' => 'The provider did not send an email address. Without it no account can be matched.',

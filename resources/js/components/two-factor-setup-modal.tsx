@@ -336,7 +336,9 @@ export default function TwoFactorSetupModal({
                             buttonText={modalConfig.buttonText}
                             onNextStep={handleModalNextStep}
                             errors={errors}
-                            orEnterManually={t('two_factor_setup.or_enter_manually')}
+                            orEnterManually={t(
+                                'two_factor_setup.or_enter_manually',
+                            )}
                         />
                     )}
                 </div>

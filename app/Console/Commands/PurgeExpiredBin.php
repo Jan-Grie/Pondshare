@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 class PurgeExpiredBin extends Command
 {
     protected $signature = 'bin:purge {--days=30 : Days after which trashed items are permanently deleted}';
+
     protected $description = 'Permanently delete ponds and files that have been in the bin for longer than the configured period';
 
     public function handle(): int
@@ -27,7 +28,7 @@ class PurgeExpiredBin extends Command
 
         foreach ($ponds as $pond) {
             $filePaths = $pond->files->pluck('path')->toArray();
-            if (!empty($filePaths)) {
+            if (! empty($filePaths)) {
                 DeletePondFiles::dispatch($filePaths, $pond->id);
             }
             $pond->files()->withTrashed()->forceDelete();

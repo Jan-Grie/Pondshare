@@ -39,7 +39,7 @@ class Pond extends Model
     ];
 
     protected $attributes = [
-        'visibility'      => self::VISIBILITY_PRIVATE,
+        'visibility' => self::VISIBILITY_PRIVATE,
         'team_permission' => 'write',
     ];
 
@@ -55,8 +55,8 @@ class Pond extends Model
     {
         return $query->where(function ($q) use ($user) {
             $q->where('user_id', $user->id)
-              ->orWhere('visibility', self::VISIBILITY_TEAM)
-              ->orWhereHas('collaborators', fn($c) => $c->where('user_id', $user->id));
+                ->orWhere('visibility', self::VISIBILITY_TEAM)
+                ->orWhereHas('collaborators', fn ($c) => $c->where('user_id', $user->id));
         });
     }
 

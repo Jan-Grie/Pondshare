@@ -40,7 +40,7 @@ export interface User {
     created_at: string;
     updated_at: string;
     locale: string;
-    app_layout?: "sidebar" | "topnav";
+    app_layout?: 'sidebar' | 'topnav';
     provider: string | null;
     [key: string]: unknown; // This allows for additional properties...
 }

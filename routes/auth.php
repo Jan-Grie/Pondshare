@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 use App\Http\Controllers\Auth\PasswordChangePromptController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/must-change-password', PasswordChangePromptController::class)
     ->middleware(['auth', 'verified'])
@@ -11,5 +10,3 @@ Route::get('/must-change-password', PasswordChangePromptController::class)
 Route::post('/must-change-password', [PasswordChangePromptController::class, 'update'])
     ->middleware(['auth', 'verified'])
     ->name('password.force.update');
-
-

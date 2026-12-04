@@ -2,38 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Pond;
+use App\Jobs\DeletePondFiles;
 use App\Models\File;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Pond;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-
-
-
-use App\Jobs\DeletePondFiles;
+use Inertia\Inertia;
 
 class BinController extends Controller
 {
     use AuthorizesRequests;
 
     /**
-    * Display all soft-deleted ponds for the authenticated user.
-    */
-    public function index(){
+     * Display all soft-deleted ponds for the authenticated user.
+     */
+    public function index()
+    {
         $user = Auth::user();
 
-        //Get all soft-deleted ponds of the user
+        // Get all soft-deleted ponds of the user
         $trashedPonds = Pond::onlyTrashed()
             ->where('user_id', $user->id)
             ->with('user')
             ->withCount('files')
             ->get()
-            ->map(function($pond) {
-                //Calculate total size of files in the pond
+            ->map(function ($pond) {
+                // Calculate total size of files in the pond
                 $sizeBytes = $pond->files()->sum('size');
                 $sizeMB = $sizeBytes / (1024 * 1024);
 
@@ -48,9 +45,9 @@ class BinController extends Controller
                 ];
             });
 
-        //Get all soft-deleted files from not deleted ponds
+        // Get all soft-deleted files from not deleted ponds
         $trashedFiles = File::onlyTrashed()
-            ->whereHas('pond', function($query) use ($user) {
+            ->whereHas('pond', function ($query) use ($user) {
                 $query->where('user_id', $user->id);
             })
             ->with('user')
@@ -58,7 +55,7 @@ class BinController extends Controller
             ->map(function ($file) {
                 return [
                     'id' => $file->id,
-                    'name' => $file->name . "." . $file->extension,
+                    'name' => $file->name.'.'.$file->extension,
                     'extension' => $file->extension,
                     'size' => $file->size,
                     'deleted_at' => $file->deleted_at,
@@ -74,7 +71,7 @@ class BinController extends Controller
             'trashedFiles' => $trashedFiles,
             'totalFileSize' => $trashedFiles->sum('size'),
             'totalSize' => $trashedPonds->sum('size') + $trashedFiles->sum('size'),
-        ]);            
+        ]);
     }
 
     /**
@@ -123,39 +120,37 @@ class BinController extends Controller
     }
 
     /**
-    * Deletes permanently all soft-deleted ponds and files of the authenticated user.
-    * @param \App\Models\Pond $pond
-    * @return \Illuminate\Http\RedirectResponse
-    */
+     * Deletes permanently all soft-deleted ponds and files of the authenticated user.
+     *
+     * @param  \App\Models\Pond  $pond
+     */
     public function forceDeletePond(int $id): RedirectResponse
     {
         $pond = Pond::onlyTrashed()
             ->with(['files' => fn ($query) => $query->withTrashed()])
             ->findOrFail($id);
-        
-        //Check Policy
+
+        // Check Policy
         $this->authorize('forceDelete', $pond);
 
-        //Collect all file paths for the job
+        // Collect all file paths for the job
         $filePaths = $pond->files->pluck('path')->toArray();
 
-        //Dispatch Job to delete files from storage
+        // Dispatch Job to delete files from storage
         DeletePondFiles::dispatch($filePaths, $pond->id);
 
-        //Permanently delete the pond and its files from database
+        // Permanently delete the pond and its files from database
         $pond->files()->withTrashed()->forceDelete();
         $pond->forceDelete();
 
         return Redirect::route('bin.index')
-            ->with('success',  __('Pond permanently deleted.'));
+            ->with('success', __('Pond permanently deleted.'));
 
     }
 
     /**
-    * Restore a soft-deleted pond.
-    * @param int $id
-    * @return \Illuminate\Http\RedirectResponse
-    */
+     * Restore a soft-deleted pond.
+     */
     public function restorePond(int $id): RedirectResponse
     {
         $pond = Pond::onlyTrashed()->findOrFail($id);
@@ -167,7 +162,6 @@ class BinController extends Controller
         return Redirect::route('bin.index')
             ->with('success', __('Pond restored.'));
     }
-
 
     public function restoreFile(int $id)
     {
@@ -181,22 +175,18 @@ class BinController extends Controller
 
     /**
      * Permanently delete a soft-deleted file.
-     * @param int $id     
      */
     public function forceDeleteFile(int $id)
     {
         $file = File::withTrashed()->findOrFail($id);
         $this->authorize('forceDelete', $file);
 
-        //Delete file from storage
+        // Delete file from storage
         Storage::delete($file->path);
 
-        //Permanently delete from database
+        // Permanently delete from database
         $file->forceDelete();
 
         return back()->with('success', __('File permanently deleted.'));
     }
-
-
 }
-

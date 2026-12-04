@@ -20,9 +20,7 @@ use Illuminate\Validation\Rule;
  */
 class LinkController extends Controller
 {
-    public function __construct(private readonly LinkRecipientService $recipients)
-    {
-    }
+    public function __construct(private readonly LinkRecipientService $recipients) {}
 
     /**
      * Regeln für Anlegen und Bearbeiten.
@@ -32,12 +30,12 @@ class LinkController extends Controller
      */
     private function rules(Pond $pond, ?Link $existing = null): array
     {
-        $forcePassword     = SystemSetting::forcePasswordForLinks();
+        $forcePassword = SystemSetting::forcePasswordForLinks();
         $minPasswordLength = SystemSetting::minLinkPasswordLength();
         $maxExpirationDays = SystemSetting::maxLinkExpirationDays();
-        $requireExpiry     = SystemSetting::requireExpiryForLinks();
+        $requireExpiry = SystemSetting::requireExpiryForLinks();
 
-        $nameUnique = Rule::unique('links')->where(fn($q) => $q->where('pond_id', $pond->id));
+        $nameUnique = Rule::unique('links')->where(fn ($q) => $q->where('pond_id', $pond->id));
         if ($existing) {
             $nameUnique = $nameUnique->ignore($existing->id);
         }
@@ -48,27 +46,27 @@ class LinkController extends Controller
             // Mindestens eine Fähigkeit muss gesetzt sein — ein Link, der
             // weder herunterladen noch hochladen darf, wäre sinnlos.
             'can_download' => ['required_without:can_upload', 'boolean'],
-            'can_upload'   => ['required_without:can_download', 'boolean'],
+            'can_upload' => ['required_without:can_download', 'boolean'],
 
             // Passwortpflicht gilt beim Anlegen — und beim Bearbeiten nur
             // dann, wenn noch keines gesetzt ist. Sonst müsste man bei jeder
             // Namenskorrektur das Passwort neu eintippen, und da es nur als
             // Hash vorliegt, könnte man es nicht einmal nachschlagen.
             'password' => ($forcePassword && ! ($existing?->isPasswordProtected() ?? false))
-                ? ['required', 'string', 'min:' . $minPasswordLength, 'max:255']
-                : ['nullable', 'string', 'min:' . $minPasswordLength, 'max:255'],
+                ? ['required', 'string', 'min:'.$minPasswordLength, 'max:255']
+                : ['nullable', 'string', 'min:'.$minPasswordLength, 'max:255'],
 
             // Empfänger. Trägt man welche ein, bekommt jeder eine eigene
             // Adresse — der allgemeine Link bleibt daneben gültig.
-            'recipients'         => ['sometimes', 'array', 'max:200'],
+            'recipients' => ['sometimes', 'array', 'max:200'],
             'recipients.*.email' => ['required', 'email', 'max:255'],
-            'recipients.*.name'  => ['nullable', 'string', 'max:255'],
-            'send_mails'         => ['sometimes', 'boolean'],
-            'note'               => ['nullable', 'string', 'max:2000'],
+            'recipients.*.name' => ['nullable', 'string', 'max:255'],
+            'send_mails' => ['sometimes', 'boolean'],
+            'note' => ['nullable', 'string', 'max:2000'],
 
             'expires_at' => $requireExpiry
-                ? ['required', 'date', 'after:now', 'before_or_equal:' . Carbon::now()->addDays($maxExpirationDays)->toDateString()]
-                : ['nullable', 'date', 'after:now', 'before_or_equal:' . Carbon::now()->addDays($maxExpirationDays)->toDateString()],
+                ? ['required', 'date', 'after:now', 'before_or_equal:'.Carbon::now()->addDays($maxExpirationDays)->toDateString()]
+                : ['nullable', 'date', 'after:now', 'before_or_equal:'.Carbon::now()->addDays($maxExpirationDays)->toDateString()],
         ];
     }
 
@@ -86,28 +84,28 @@ class LinkController extends Controller
     private function present(Link $link): array
     {
         return [
-            'id'           => $link->id,
-            'name'         => $link->name,
-            'token'        => $link->token,
-            'full_url'     => $link->allowsDownload()
-                ? url('/shares/' . $link->token)
-                : url('/uploads/' . $link->token),
-            'created_at'   => $link->created_at,
-            'expires_at'   => $link->expires_at,
+            'id' => $link->id,
+            'name' => $link->name,
+            'token' => $link->token,
+            'full_url' => $link->allowsDownload()
+                ? url('/shares/'.$link->token)
+                : url('/uploads/'.$link->token),
+            'created_at' => $link->created_at,
+            'expires_at' => $link->expires_at,
             'has_password' => $link->password_enabled,
             'can_download' => $link->allowsDownload(),
-            'can_upload'   => $link->allowsUpload(),
-            'downloads'    => $link->download_count,
-            'uploads'      => $link->upload_count,
-            'recipients'   => $link->recipients->map(fn($r) => [
-                'id'             => $r->id,
-                'email'          => $r->email,
-                'name'           => $r->name,
-                'url'            => $this->recipients->urlFor($r),
-                'sent_at'        => $r->sent_at,
+            'can_upload' => $link->allowsUpload(),
+            'downloads' => $link->download_count,
+            'uploads' => $link->upload_count,
+            'recipients' => $link->recipients->map(fn ($r) => [
+                'id' => $r->id,
+                'email' => $r->email,
+                'name' => $r->name,
+                'url' => $this->recipients->urlFor($r),
+                'sent_at' => $r->sent_at,
                 'last_opened_at' => $r->last_opened_at,
-                'open_count'     => $r->open_count,
-                'revoked'        => $r->isRevoked(),
+                'open_count' => $r->open_count,
+                'revoked' => $r->isRevoked(),
             ])->values(),
         ];
     }
@@ -120,21 +118,21 @@ class LinkController extends Controller
         $data = $request->validate($this->rules($pond));
 
         $link = Link::create([
-            'pond_id'          => $pond->id,
-            'name'             => $data['name'],
-            'token'            => Link::generateToken(),
-            'can_download'     => $request->boolean('can_download'),
-            'can_upload'       => $request->boolean('can_upload'),
+            'pond_id' => $pond->id,
+            'name' => $data['name'],
+            'token' => Link::generateToken(),
+            'can_download' => $request->boolean('can_download'),
+            'can_upload' => $request->boolean('can_upload'),
             'password_enabled' => ! empty($data['password']),
-            'password_hash'    => ! empty($data['password']) ? Hash::make($data['password']) : null,
-            'expires_at'       => $data['expires_at'] ?? null,
+            'password_hash' => ! empty($data['password']) ? Hash::make($data['password']) : null,
+            'expires_at' => $data['expires_at'] ?? null,
         ]);
 
         $this->handleRecipients($request, $link, $data['password'] ?? null);
 
         return response()->json([
             'success' => true,
-            'link'    => $this->present($link->fresh('recipients')),
+            'link' => $this->present($link->fresh('recipients')),
         ], 201);
     }
 
@@ -150,16 +148,16 @@ class LinkController extends Controller
 
         $data = $request->validate($this->rules($pond, $link));
 
-        $link->name         = $data['name'];
+        $link->name = $data['name'];
         $link->can_download = $request->boolean('can_download');
-        $link->can_upload   = $request->boolean('can_upload');
-        $link->expires_at   = $data['expires_at'] ?? null;
+        $link->can_upload = $request->boolean('can_upload');
+        $link->expires_at = $data['expires_at'] ?? null;
 
         // Leeres Passwortfeld heißt "unverändert lassen". Entfernen geschieht
         // über das eigene Flag remove_password.
         if (! empty($data['password'])) {
             $link->password_enabled = true;
-            $link->password_hash    = Hash::make($data['password']);
+            $link->password_hash = Hash::make($data['password']);
         } elseif ($request->boolean('remove_password')) {
             // Bei aktiver Passwortpflicht darf es nicht entfernt werden —
             // sonst liesse sich die Einstellung über den Bearbeiten-Dialog
@@ -169,7 +167,7 @@ class LinkController extends Controller
             }
 
             $link->password_enabled = false;
-            $link->password_hash    = null;
+            $link->password_hash = null;
         }
 
         $link->save();
@@ -178,7 +176,7 @@ class LinkController extends Controller
 
         return response()->json([
             'success' => true,
-            'link'    => $this->present($link->fresh('recipients')),
+            'link' => $this->present($link->fresh('recipients')),
         ]);
     }
 
@@ -225,7 +223,7 @@ class LinkController extends Controller
         abort_if($link->pond_id !== $pond->id, 403);
 
         $data = $request->validate([
-            'recipient_ids'   => ['required', 'array'],
+            'recipient_ids' => ['required', 'array'],
             'recipient_ids.*' => ['integer'],
         ]);
 
@@ -243,8 +241,8 @@ class LinkController extends Controller
 
         return response()->json([
             'success' => true,
-            'sent'    => $count,
-            'note'    => $link->isPasswordProtected()
+            'sent' => $count,
+            'note' => $link->isPasswordProtected()
                 ? __('The password was not resent — it is only stored as a hash. Set a new password to send it again.')
                 : null,
         ]);

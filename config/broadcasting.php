@@ -56,8 +56,8 @@ return [
              * Nur setzen, wenn Reverb unter einer eigenen Adresse erreichbar
              * sein soll.
              */
-            'client_host'   => env('REVERB_CLIENT_HOST'),
-            'client_port'   => env('REVERB_CLIENT_PORT'),
+            'client_host' => env('REVERB_CLIENT_HOST'),
+            'client_port' => env('REVERB_CLIENT_PORT'),
             'client_scheme' => env('REVERB_CLIENT_SCHEME'),
         ],
 

@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SystemSetting;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
-use App\Models\SystemSetting;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             // die Oberfläche — Fehlermeldungen verschwanden stillschweigend.
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
-                'error'   => fn () => $request->session()->get('error'),
+                'error' => fn () => $request->session()->get('error'),
             ],
             'app_name' => SystemSetting::appName(),
             'app_logo' => SystemSetting::appLogoUrl(),
@@ -62,7 +62,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => fn () => $request->user()
                     ? $request->user()->toArray()
                     : null,
-            ],            
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

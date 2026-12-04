@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
         if (config('pondshare.sso_bootstrap_admin')) {
             $this->command?->info(
                 'SSO_BOOTSTRAP_ADMIN ist gesetzt — kein Admin angelegt. '
-                . 'Die erste Anmeldung ueber Google oder Microsoft wird Administrator.'
+                .'Die erste Anmeldung ueber Google oder Microsoft wird Administrator.'
             );
 
             return;
@@ -53,15 +53,15 @@ class DatabaseSeeder extends Seeder
             $passwort = $gesetztesPasswort ?: Str::password(20);
 
             User::create([
-                'name'                  => 'Admin',
-                'email'                 => env('ADMIN_EMAIL', 'admin@admin'),
-                'password'              => $passwort,
-                'email_verified_at'     => now(),
-                'locale'                => 'en',
-                'active'                => true,
-                'must_change_password'  => true,
-                'role_id'               => $adminRoleId,
-                'quota_bytes'           => \App\Models\SystemSetting::defaultQuotaBytes(),
+                'name' => 'Admin',
+                'email' => env('ADMIN_EMAIL', 'admin@admin'),
+                'password' => $passwort,
+                'email_verified_at' => now(),
+                'locale' => 'en',
+                'active' => true,
+                'must_change_password' => true,
+                'role_id' => $adminRoleId,
+                'quota_bytes' => \App\Models\SystemSetting::defaultQuotaBytes(),
             ]);
 
             if (! $gesetztesPasswort) {
@@ -70,8 +70,8 @@ class DatabaseSeeder extends Seeder
                 // es ohnehin gewechselt werden.
                 $this->command?->warn(str_repeat('=', 64));
                 $this->command?->warn('Erster Zugang angelegt. Passwort nur jetzt sichtbar:');
-                $this->command?->warn('  E-Mail:   ' . env('ADMIN_EMAIL', 'admin@admin'));
-                $this->command?->warn('  Passwort: ' . $passwort);
+                $this->command?->warn('  E-Mail:   '.env('ADMIN_EMAIL', 'admin@admin'));
+                $this->command?->warn('  Passwort: '.$passwort);
                 $this->command?->warn('Mit ADMIN_PASSWORD laesst sich stattdessen ein eigenes setzen.');
                 $this->command?->warn(str_repeat('=', 64));
             }

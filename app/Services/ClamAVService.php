@@ -5,23 +5,24 @@ namespace App\Services;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
-use Xenolope\Quahog\Client as QuahogClient;
 use Socket\Raw\Factory as SocketFactory;
+use Xenolope\Quahog\Client as QuahogClient;
 
 final class ClamAVService
 {
     private string $socket;
+
     private int $timeout;
 
     public function __construct()
     {
-        $this->socket  = config('clamav.socket', 'tcp://127.0.0.1:3310');
+        $this->socket = config('clamav.socket', 'tcp://127.0.0.1:3310');
         $this->timeout = config('clamav.timeout', 30);
     }
 
     public function scan(string $filePath): array
     {
-        if (!is_readable($filePath)) {
+        if (! is_readable($filePath)) {
             throw new RuntimeException('File not readable');
         }
 
@@ -31,7 +32,7 @@ final class ClamAVService
         }
 
         try {
-            $factory = new SocketFactory();
+            $factory = new SocketFactory;
 
             // ✔ funktioniert für tcp:// UND unix://
             $socket = $factory->createClient($this->socket, 5);
@@ -60,8 +61,8 @@ final class ClamAVService
 
     public function getSignatureInfo(): array
     {
-        $factory = new SocketFactory();
-        $socket  = $factory->createClient($this->socket, 5);
+        $factory = new SocketFactory;
+        $socket = $factory->createClient($this->socket, 5);
 
         $client = new QuahogClient(
             $socket,
@@ -72,7 +73,7 @@ final class ClamAVService
         $version = $client->version();
         // z. B.: "ClamAV 1.3.1/27001/Fri Aug 23 07:42:14 2024"
 
-        if (!preg_match(
+        if (! preg_match(
             '/ClamAV\s+(?<engine>[^\/]+)\/(?<sigver>\d+)\/(?<date>.+)$/',
             $version,
             $m
@@ -81,14 +82,14 @@ final class ClamAVService
         }
 
         $signatureDate = new \DateTimeImmutable($m['date']);
-        $now           = new \DateTimeImmutable();
+        $now = new \DateTimeImmutable;
 
         return [
-            'engine_version'     => $m['engine'],
-            'signature_version'  => (int) $m['sigver'],
+            'engine_version' => $m['engine'],
+            'signature_version' => (int) $m['sigver'],
             'signature_date' => $signatureDate->format(DATE_ATOM),
             'signature_age_days' => $signatureDate->diff($now)->days,
-            'raw'                => $version,
+            'raw' => $version,
         ];
     }
 

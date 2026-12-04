@@ -2,19 +2,15 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Http\Requests\SearchRequest;
-use App\Models\Pond;
 use App\Models\File;
 use App\Models\Link;
+use App\Models\Pond;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class SearchController extends Controller
-
-
 {
     /**
      * Case-insensitiver LIKE-Operator für den aktiven Treiber.
@@ -36,7 +32,7 @@ class SearchController extends Controller
         $query = trim($data['query']);
         $limit = $data['limit'] ?? 10;
         $like = $this->likeOperator();
-        
+
         // If the query is empty, return an empty result set
         if ($query === '') {
             return response()->json([
@@ -107,14 +103,13 @@ class SearchController extends Controller
                 ->get(['id', 'name', 'email']);
         }
 
-
         return response()->json([
-            'ponds'        => $ponds,
-            'files'        => $files,
-            'links'        => $links,
+            'ponds' => $ponds,
+            'files' => $files,
+            'links' => $links,
             'upload_links' => $uploadLinks,
-            'users'        => $users,
-        ]);        
+            'users' => $users,
+        ]);
 
     }
 }

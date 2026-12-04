@@ -17,9 +17,7 @@ use Illuminate\Mail\Mailables\Envelope;
  */
 class MailConfigurationTest extends Mailable
 {
-    public function __construct(public readonly string $triggeredBy)
-    {
-    }
+    public function __construct(public readonly string $triggeredBy) {}
 
     public function envelope(): Envelope
     {
@@ -33,12 +31,12 @@ class MailConfigurationTest extends Mailable
         return new Content(
             markdown: 'emails.configuration-test',
             with: [
-                'appName'     => SystemSetting::appName(),
+                'appName' => SystemSetting::appName(),
                 'triggeredBy' => $this->triggeredBy,
-                'mailer'      => config('mail.default'),
-                'host'        => config('mail.mailers.smtp.host'),
-                'from'        => config('mail.from.address'),
-                'appUrl'      => config('app.url'),
+                'mailer' => config('mail.default'),
+                'host' => config('mail.mailers.smtp.host'),
+                'from' => config('mail.from.address'),
+                'appUrl' => config('app.url'),
             ],
         );
     }

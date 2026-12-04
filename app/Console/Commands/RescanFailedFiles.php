@@ -2,14 +2,15 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\ScanFileWithClamAV;
 use App\Models\File;
 use App\Models\FileScan;
-use App\Jobs\ScanFileWithClamAV;
 use Illuminate\Console\Command;
 
 class RescanFailedFiles extends Command
 {
     protected $signature = 'clamav:rescan-failed';
+
     protected $description = 'Retry failed ClamAV scans';
 
     public function handle(): int
@@ -27,8 +28,7 @@ class RescanFailedFiles extends Command
             // dauerhaft ungeprüft.
             ->whereIn('scan_status', ['failed', 'skipped'])
             ->withCount([
-                'scans as failed_scans' => fn ($q) =>
-                    $q->where('status', 'failed'),
+                'scans as failed_scans' => fn ($q) => $q->where('status', 'failed'),
             ])
             ->having('failed_scans', '<', 5)
             ->each(function (File $file) {
@@ -39,7 +39,7 @@ class RescanFailedFiles extends Command
 
                 $scan = FileScan::create([
                     'file_id' => $file->id,
-                    'status'  => 'pending',
+                    'status' => 'pending',
                 ]);
 
                 ScanFileWithClamAV::dispatch(

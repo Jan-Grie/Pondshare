@@ -25,8 +25,7 @@ class DeletePondFiles implements ShouldQueue
                 Storage::disk('local')->delete($path);
             }
         }
-        
+
         Storage::disk('local')->deleteDirectory("ponds/{$this->pondId}");
     }
 }
-

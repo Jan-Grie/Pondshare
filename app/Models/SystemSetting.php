@@ -7,8 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class SystemSetting extends Model
 {
     protected $table = 'settings';
+
     protected $primaryKey = 'key';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = ['key', 'value'];
@@ -18,6 +21,7 @@ class SystemSetting extends Model
     protected static function getValue(string $key, $default = null)
     {
         $row = static::find($key);
+
         return $row ? $row->value : $default;
     }
 
@@ -87,6 +91,7 @@ class SystemSetting extends Model
         }
 
         $domain = strtolower(substr(strrchr($email, '@'), 1));
+
         return AllowedEmailDomain::where('domain', $domain)->exists();
     }
 

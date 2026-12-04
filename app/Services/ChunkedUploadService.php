@@ -68,18 +68,18 @@ class ChunkedUploadService
         $this->assertQuotaAllows($pond, $userId, $size);
 
         $session = UploadSession::create([
-            'token'          => UploadSession::generateToken(),
-            'pond_id'        => $pond->id,
-            'user_id'        => $userId,
-            'link_id'        => $linkId,
-            'uploaded_by'    => $uploadedBy,
-            'filename'       => $meta['filename'],
-            'relative_path'  => File::sanitizeRelativePath($meta['relative_path'] ?? null),
-            'mime_type'      => $meta['mime_type'] ?? null,
-            'expected_size'  => $size,
+            'token' => UploadSession::generateToken(),
+            'pond_id' => $pond->id,
+            'user_id' => $userId,
+            'link_id' => $linkId,
+            'uploaded_by' => $uploadedBy,
+            'filename' => $meta['filename'],
+            'relative_path' => File::sanitizeRelativePath($meta['relative_path'] ?? null),
+            'mime_type' => $meta['mime_type'] ?? null,
+            'expected_size' => $size,
             'received_bytes' => 0,
-            'status'         => UploadSession::STATUS_PENDING,
-            'expires_at'     => now()->addHours(UploadSession::LIFETIME_HOURS),
+            'status' => UploadSession::STATUS_PENDING,
+            'expires_at' => now()->addHours(UploadSession::LIFETIME_HOURS),
         ]);
 
         // Leere Teildatei anlegen, damit append() immer anhängen kann.
@@ -180,22 +180,22 @@ class ChunkedUploadService
 
         // Endgültiger Ablageort — flach, wie bei den Einzel-Uploads. Die
         // Ordnerstruktur steckt in relative_path, nicht im Dateisystem.
-        $finalPath = 'ponds/' . $pond->id . '/' . Str::random(40)
-            . ($extension !== '' ? '.' . $extension : '');
+        $finalPath = 'ponds/'.$pond->id.'/'.Str::random(40)
+            .($extension !== '' ? '.'.$extension : '');
 
         Storage::disk('local')->move($session->partPath(), $finalPath);
 
         $file = File::create([
-            'pond_id'       => $pond->id,
-            'user_id'       => $session->user_id,
-            'uploaded_by'   => $session->uploaded_by ?? '',
-            'name'          => $basename,
+            'pond_id' => $pond->id,
+            'user_id' => $session->user_id,
+            'uploaded_by' => $session->uploaded_by ?? '',
+            'name' => $basename,
             'relative_path' => $session->relative_path,
-            'extension'     => $extension,
-            'path'          => $finalPath,
-            'mime_type'     => $session->mime_type ?: 'application/octet-stream',
-            'size'          => $actualSize,
-            'scan_status'   => 'pending',
+            'extension' => $extension,
+            'path' => $finalPath,
+            'mime_type' => $session->mime_type ?: 'application/octet-stream',
+            'size' => $actualSize,
+            'scan_status' => 'pending',
         ]);
 
         $session->status = UploadSession::STATUS_COMPLETED;
@@ -244,8 +244,8 @@ class ChunkedUploadService
         // Bereits reservierte, noch laufende Übertragungen mitzählen.
         $reserved = UploadSession::query()
             ->where('status', UploadSession::STATUS_PENDING)
-            ->whereHas('pond', fn($q) => $q->where('user_id', $owner->id))
-            ->when($ignoreSessionId, fn($q) => $q->where('id', '!=', $ignoreSessionId))
+            ->whereHas('pond', fn ($q) => $q->where('user_id', $owner->id))
+            ->when($ignoreSessionId, fn ($q) => $q->where('id', '!=', $ignoreSessionId))
             ->sum('expected_size');
 
         if ($used + $reserved + $additionalBytes > $owner->quota_bytes) {
@@ -261,15 +261,15 @@ class ChunkedUploadService
     private function formatBytes(int $bytes): string
     {
         if ($bytes >= 1024 ** 3) {
-            return round($bytes / 1024 ** 3, 1) . ' GB';
+            return round($bytes / 1024 ** 3, 1).' GB';
         }
         if ($bytes >= 1024 ** 2) {
-            return round($bytes / 1024 ** 2, 1) . ' MB';
+            return round($bytes / 1024 ** 2, 1).' MB';
         }
         if ($bytes >= 1024) {
-            return round($bytes / 1024, 1) . ' KB';
+            return round($bytes / 1024, 1).' KB';
         }
 
-        return $bytes . ' B';
+        return $bytes.' B';
     }
 }

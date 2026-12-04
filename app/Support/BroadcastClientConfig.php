@@ -23,9 +23,9 @@ class BroadcastClientConfig
     public static function toArray(): array
     {
         $appUrl = (string) config('app.url');
-        $parts  = parse_url($appUrl) ?: [];
+        $parts = parse_url($appUrl) ?: [];
 
-        $appHost   = $parts['host'] ?? 'localhost';
+        $appHost = $parts['host'] ?? 'localhost';
         $appScheme = $parts['scheme'] ?? 'http';
 
         // Ausdrückliche Angaben haben Vorrang — nötig, wenn Reverb hinter
@@ -44,14 +44,14 @@ class BroadcastClientConfig
             ?: ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
 
         return [
-            'key'      => (string) config('broadcasting.connections.reverb.key', ''),
-            'host'     => $host,
-            'port'     => (int) $port,
-            'scheme'   => $scheme,
+            'key' => (string) config('broadcasting.connections.reverb.key', ''),
+            'host' => $host,
+            'port' => (int) $port,
+            'scheme' => $scheme,
             // Ohne Schlüssel ist Reverb nicht eingerichtet. Das Frontend
             // verzichtet dann auf den Verbindungsversuch, statt im Hintergrund
             // endlos zu reconnecten.
-            'enabled'  => (string) config('broadcasting.connections.reverb.key', '') !== '',
+            'enabled' => (string) config('broadcasting.connections.reverb.key', '') !== '',
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\SystemSetting;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -12,8 +13,6 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
-use App\Models\SystemSetting;
-
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -77,7 +76,7 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(function () {
-            if (!SystemSetting::isRegistrationEnabled()) {
+            if (! SystemSetting::isRegistrationEnabled()) {
                 return Inertia::render('auth/registrationDisabled');
             }
 

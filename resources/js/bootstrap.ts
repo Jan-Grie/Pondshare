@@ -7,4 +7,4 @@
  * dasselbe Image unter jeder Domain.
  */
 
-export {}
+export {};

@@ -43,12 +43,12 @@ class BrandPalette
         $aufDunkel = self::lesbarAuf($dunkel);
 
         return [
-            'primary'            => $hell,
-            'primary_hover'      => self::fromHsl($h, $s, $hoverL),
-            'on_primary'         => $aufHell,
-            'dark_primary'       => $dunkel,
+            'primary' => $hell,
+            'primary_hover' => self::fromHsl($h, $s, $hoverL),
+            'on_primary' => $aufHell,
+            'dark_primary' => $dunkel,
             'dark_primary_hover' => self::fromHsl($h, $s, min(1.0, self::toHsl($dunkel)[2] + 0.07)),
-            'dark_on_primary'    => $aufDunkel,
+            'dark_on_primary' => $aufDunkel,
 
             // Mitgeliefert, damit die Oberfläche warnen kann. Manche Farben
             // tragen schlicht keine lesbare Schrift: Ein mittelheller Ton wie
@@ -56,8 +56,8 @@ class BrandPalette
             // ist die Farbe das Problem, nicht die Ableitung — und das soll
             // ein Administrator erfahren, statt dass wir seine Markenfarbe
             // stillschweigend verbiegen.
-            'contrast'           => round(self::kontrast($aufHell, $hell), 2),
-            'dark_contrast'      => round(self::kontrast($aufDunkel, $dunkel), 2),
+            'contrast' => round(self::kontrast($aufHell, $hell), 2),
+            'dark_contrast' => round(self::kontrast($aufDunkel, $dunkel), 2),
         ];
     }
 

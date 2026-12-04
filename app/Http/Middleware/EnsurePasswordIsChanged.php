@@ -21,12 +21,13 @@ class EnsurePasswordIsChanged
         if (
             $user &&
             $user->must_change_password &&
-            !$request->routeIs('password.force') &&
-            !$request->routeIs('password.force.update') &&
-            !$request->routeIs('logout')
+            ! $request->routeIs('password.force') &&
+            ! $request->routeIs('password.force.update') &&
+            ! $request->routeIs('logout')
         ) {
             return redirect()->route('password.force');
         }
+
         return $next($request);
     }
 }

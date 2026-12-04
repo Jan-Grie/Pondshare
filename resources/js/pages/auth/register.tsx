@@ -30,7 +30,9 @@ export default function Register() {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">{t('register.name_label')}</Label>
+                                <Label htmlFor="name">
+                                    {t('register.name_label')}
+                                </Label>
                                 <Input
                                     aria-invalid={!!errors.name}
                                     id="name"
@@ -49,7 +51,9 @@ export default function Register() {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">{t('register.email_label')}</Label>
+                                <Label htmlFor="email">
+                                    {t('register.email_label')}
+                                </Label>
                                 <Input
                                     aria-invalid={!!errors.email}
                                     id="email"
@@ -58,13 +62,17 @@ export default function Register() {
                                     tabIndex={2}
                                     autoComplete="email"
                                     name="email"
-                                    placeholder={t('register.email_placeholder')}
+                                    placeholder={t(
+                                        'register.email_placeholder',
+                                    )}
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">{t('register.password_label')}</Label>
+                                <Label htmlFor="password">
+                                    {t('register.password_label')}
+                                </Label>
                                 <Input
                                     aria-invalid={!!errors.password}
                                     id="password"
@@ -73,7 +81,9 @@ export default function Register() {
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder={t('register.password_placeholder')}
+                                    placeholder={t(
+                                        'register.password_placeholder',
+                                    )}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -83,14 +93,18 @@ export default function Register() {
                                     {t('register.confirm_password_label')}
                                 </Label>
                                 <Input
-                                    aria-invalid={!!errors.password_confirmation}
+                                    aria-invalid={
+                                        !!errors.password_confirmation
+                                    }
                                     id="password_confirmation"
                                     type="password"
                                     required
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder={t('register.confirm_password_placeholder')}
+                                    placeholder={t(
+                                        'register.confirm_password_placeholder',
+                                    )}
                                 />
                                 <InputError
                                     message={errors.password_confirmation}

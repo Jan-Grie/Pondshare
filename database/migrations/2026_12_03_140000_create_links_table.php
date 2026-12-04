@@ -86,23 +86,23 @@ return new class extends Migration
                 if (DB::table('links')->where('token', $row->token)->exists()) {
                     throw new RuntimeException(
                         "Token-Kollision beim Zusammenführen: '{$row->token}' aus {$from} existiert bereits. "
-                        . "Bitte den betroffenen Link manuell auflösen und die Migration erneut starten."
+                        .'Bitte den betroffenen Link manuell auflösen und die Migration erneut starten.'
                     );
                 }
 
                 $payload[] = [
-                    'pond_id'          => $row->pond_id,
-                    'name'             => $row->name,
-                    'token'            => $row->token,
+                    'pond_id' => $row->pond_id,
+                    'name' => $row->name,
+                    'token' => $row->token,
                     'password_enabled' => $row->password_enabled,
-                    'password_hash'    => $row->password_hash,
-                    'expires_at'       => $row->expires_at,
-                    'can_download'     => $canDownload,
-                    'can_upload'       => $canUpload,
-                    'download_count'   => $counter === 'download_count' ? ($row->download_count ?? 0) : 0,
-                    'upload_count'     => $counter === 'upload_count' ? ($row->upload_count ?? 0) : 0,
-                    'created_at'       => $row->created_at,
-                    'updated_at'       => $row->updated_at,
+                    'password_hash' => $row->password_hash,
+                    'expires_at' => $row->expires_at,
+                    'can_download' => $canDownload,
+                    'can_upload' => $canUpload,
+                    'download_count' => $counter === 'download_count' ? ($row->download_count ?? 0) : 0,
+                    'upload_count' => $counter === 'upload_count' ? ($row->upload_count ?? 0) : 0,
+                    'created_at' => $row->created_at,
+                    'updated_at' => $row->updated_at,
                 ];
             }
 
@@ -143,14 +143,14 @@ return new class extends Migration
         // Da der Token in beiden Tabellen unique ist, ist das zulässig.
         foreach (DB::table('links')->orderBy('id')->cursor() as $link) {
             $base = [
-                'pond_id'          => $link->pond_id,
-                'name'             => $link->name,
-                'token'            => $link->token,
+                'pond_id' => $link->pond_id,
+                'name' => $link->name,
+                'token' => $link->token,
                 'password_enabled' => $link->password_enabled,
-                'password_hash'    => $link->password_hash,
-                'expires_at'       => $link->expires_at,
-                'created_at'       => $link->created_at,
-                'updated_at'       => $link->updated_at,
+                'password_hash' => $link->password_hash,
+                'expires_at' => $link->expires_at,
+                'created_at' => $link->created_at,
+                'updated_at' => $link->updated_at,
             ];
 
             if ($link->can_download) {

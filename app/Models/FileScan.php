@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class FileScan extends Model
 {
-
     protected $table = 'file_scan_events';
+
     protected $fillable = [
         'file_id',
         'status',

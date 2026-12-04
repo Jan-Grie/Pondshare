@@ -10,11 +10,9 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Cache;
-
 
 class ProfileController extends Controller
 {
@@ -22,7 +20,7 @@ class ProfileController extends Controller
      * Show the user's profile settings page.
      */
     public function edit(Request $request): Response
-    {            
+    {
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
@@ -34,8 +32,8 @@ class ProfileController extends Controller
      * Update the user's profile settings.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
-    {        
-        $request->user()->fill($request->validated());       
+    {
+        $request->user()->fill($request->validated());
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
@@ -86,7 +84,6 @@ class ProfileController extends Controller
     {
         $user = auth()->user();
 
-
         // Existenz prüfen
         if (! Storage::exists($user->avatar_url)) {
             abort(404);
@@ -98,11 +95,11 @@ class ProfileController extends Controller
                 'Cache-Control' => 'private, max-age=86400',
             ]
         );
-    } 
+    }
 
     public function security(): Response
-    {            
-        if(!Auth::user()->isAdmin()){
+    {
+        if (! Auth::user()->isAdmin()) {
             abort(403);
         }
 

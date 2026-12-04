@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ScanFileWithClamAV;
+use App\Models\File;
+use App\Models\FileScan;
+use App\Services\ClamAVService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
-
-use App\Models\File;
-use App\Models\FileScan;
-use App\Jobs\ScanFileWithClamAV;
-use App\Services\ClamAVService;
 
 class FileSecurityController extends Controller
 {
@@ -40,25 +39,25 @@ class FileSecurityController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('uploaded_by', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn($q) => $q->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('pond', fn($q) => $q->where('name', 'like', "%{$search}%"));
+                    ->orWhereHas('user', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('pond', fn ($q) => $q->where('name', 'like', "%{$search}%"));
             });
         }
 
         $files = $query->latest()->paginate(25)->withQueryString()->through(function ($file) {
             return [
-                'id'          => $file->id,
-                'name'        => $file->name,
-                'extension'   => $file->extension,
-                'size'        => $file->size,
+                'id' => $file->id,
+                'name' => $file->name,
+                'extension' => $file->extension,
+                'size' => $file->size,
                 'scan_status' => $file->scan_status,
-                'scanned_at'  => $file->scanned_at,
-                'created_at'  => $file->created_at,
+                'scanned_at' => $file->scanned_at,
+                'created_at' => $file->created_at,
                 'uploaded_by' => $file->uploaded_by,
-                'pond'        => $file->pond ? ['id' => $file->pond->id, 'name' => $file->pond->name] : null,
-                'user'        => $file->user ? ['id' => $file->user->id, 'name' => $file->user->name] : null,
+                'pond' => $file->pond ? ['id' => $file->pond->id, 'name' => $file->pond->name] : null,
+                'user' => $file->user ? ['id' => $file->user->id, 'name' => $file->user->name] : null,
                 'latest_scan' => $file->latestScan ? [
-                    'status'  => $file->latestScan->status,
+                    'status' => $file->latestScan->status,
                     'message' => $file->latestScan->message,
                 ] : null,
             ];
@@ -66,28 +65,28 @@ class FileSecurityController extends Controller
 
         $counts = [
             'infected' => File::where('scan_status', 'infected')->count(),
-            'failed'   => File::where('scan_status', 'failed')->count(),
-            'pending'  => File::where('scan_status', 'pending')->count(),
+            'failed' => File::where('scan_status', 'failed')->count(),
+            'pending' => File::where('scan_status', 'pending')->count(),
         ];
 
         // Für das Banner: wie viele Dateien es insgesamt gibt, wie viele davon
         // durch sind, und wann zuletzt geprüft wurde.
         $overview = [
-            'total'        => File::count(),
-            'scanned'      => File::whereIn('scan_status', ['clean', 'infected'])->count(),
+            'total' => File::count(),
+            'scanned' => File::whereIn('scan_status', ['clean', 'infected'])->count(),
             'last_scan_at' => optional(File::whereNotNull('scanned_at')->max('scanned_at'))
                 ? Carbon::parse(File::whereNotNull('scanned_at')->max('scanned_at'))->toISOString()
                 : null,
         ];
 
         return Inertia::render('settings/file-security', [
-            'files'    => $files,
-            'counts'   => $counts,
+            'files' => $files,
+            'counts' => $counts,
             'overview' => $overview,
             // Alter und Stand der Virensignaturen. Ohne eingerichteten
             // Scanner bleibt es leer.
-            'clamav'   => ClamAVService::cachedSignatureInfo(),
-            'filters'  => [
+            'clamav' => ClamAVService::cachedSignatureInfo(),
+            'filters' => [
                 'status' => $status,
                 'search' => $search,
             ],
@@ -112,7 +111,7 @@ class FileSecurityController extends Controller
 
         $scan = FileScan::create([
             'file_id' => $file->id,
-            'status'  => 'pending',
+            'status' => 'pending',
         ]);
 
         ScanFileWithClamAV::dispatch($file->id, $scan->id)

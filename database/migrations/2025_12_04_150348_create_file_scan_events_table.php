@@ -14,17 +14,17 @@ return new class extends Migration
         Schema::create('file_scan_events', function (Blueprint $table) {
             $table->id();
 
-            //File reference
+            // File reference
             $table->foreignId('file_id')
                 ->constrained('files')
                 ->cascadeOnDelete();
-            
-            //The scran result for this event
+
+            // The scran result for this event
             $table->string('status', 20);
 
             $table->string('message')->nullable();
 
-            $table->timestamps();            
+            $table->timestamps();
         });
     }
 

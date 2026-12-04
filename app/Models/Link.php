@@ -36,23 +36,23 @@ class Link extends Model
     ];
 
     protected $casts = [
-        'pond_id'          => 'integer',
+        'pond_id' => 'integer',
         'password_enabled' => 'boolean',
-        'can_download'     => 'boolean',
-        'can_upload'       => 'boolean',
-        'expires_at'       => 'datetime',
-        'created_at'       => 'datetime',
-        'updated_at'       => 'datetime',
-        'download_count'   => 'integer',
-        'upload_count'     => 'integer',
+        'can_download' => 'boolean',
+        'can_upload' => 'boolean',
+        'expires_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'download_count' => 'integer',
+        'upload_count' => 'integer',
     ];
 
     protected $attributes = [
-        'can_download'     => true,
-        'can_upload'       => false,
+        'can_download' => true,
+        'can_upload' => false,
         'password_enabled' => false,
-        'download_count'   => 0,
-        'upload_count'     => 0,
+        'download_count' => 0,
+        'upload_count' => 0,
     ];
 
     public function pond()
@@ -137,7 +137,7 @@ class Link extends Model
     {
         return $query->where(function ($q) {
             $q->whereNull('expires_at')
-              ->orWhere('expires_at', '>', Carbon::now());
+                ->orWhere('expires_at', '>', Carbon::now());
         });
     }
 
@@ -209,7 +209,7 @@ class Link extends Model
      */
     public function sessionUnlockKey(): string
     {
-        return 'link_unlocked_' . $this->token;
+        return 'link_unlocked_'.$this->token;
     }
 
     /**
@@ -217,6 +217,6 @@ class Link extends Model
      */
     public function sessionUploaderKey(): string
     {
-        return 'link_uploader_' . $this->token;
+        return 'link_uploader_'.$this->token;
     }
 }

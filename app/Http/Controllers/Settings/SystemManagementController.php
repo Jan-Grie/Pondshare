@@ -62,6 +62,7 @@ class SystemManagementController extends Controller
                 ->get(['id', 'queue', 'payload', 'failed_at'])
                 ->map(function ($job) {
                     $payload = json_decode($job->payload, true);
+
                     return [
                         'id' => $job->id,
                         'queue' => $job->queue,

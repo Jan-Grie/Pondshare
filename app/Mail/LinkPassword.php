@@ -38,8 +38,7 @@ class LinkPassword extends Mailable implements ShouldQueue
          */
         public readonly string $password,
         public readonly ?string $senderName = null,
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
@@ -55,11 +54,11 @@ class LinkPassword extends Mailable implements ShouldQueue
         return new Content(
             markdown: 'emails.link-password',
             with: [
-                'recipient'  => $this->recipient,
-                'pond'       => $this->recipient->link->pond,
-                'password'   => $this->password,
+                'recipient' => $this->recipient,
+                'pond' => $this->recipient->link->pond,
+                'password' => $this->password,
                 'senderName' => $this->senderName,
-                'appName'    => SystemSetting::appName(),
+                'appName' => SystemSetting::appName(),
             ],
         );
     }

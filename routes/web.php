@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SearchController;
-use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Settings\ProfileController;
+use Illuminate\Support\Facades\Route;
 
 /**
  * Die Wurzel leitet weiter, statt eine eigene Seite zu zeigen.
@@ -19,19 +19,16 @@ Route::get('/', function () {
     return redirect()->route(auth()->check() ? 'dashboard' : 'login');
 })->name('home');
 
-
 Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(function () {
-    
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get("/usage", [DashboardController::class, 'usage'])->name('usage');
+    Route::get('/usage', [DashboardController::class, 'usage'])->name('usage');
 
-    Route::get("/search", [SearchController::class, "index"]) ->name("search.index");
-
-    
+    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 
     // Route::get('bin', function () {
     //     return Inertia::render('bin');
-    // })->name('bin');    
+    // })->name('bin');
 });
 
 // Route::get('/debug/errors/{code}', function (string $code) {
@@ -43,7 +40,6 @@ Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(f
 //         default => abort(404),
 //     };
 // })->whereIn('code', ['403', '404', '500', '503']);
-
 
 Route::get('/auth/azure/redirect', [SocialAuthController::class, 'redirectAzure'])
     ->name('auth.azure.redirect');
@@ -58,10 +54,9 @@ Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectGoogl
 Route::get('/auth/google/callback', [SocialAuthController::class, 'callbackGoogle'])
     ->name('auth.google.callback');
 
-
 Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(function () {
     Route::get('/avatars/{path}', [ProfileController::class, 'avatar'])
-        ->where('path', '.*')        
+        ->where('path', '.*')
         ->name('avatar.show');
 });
 

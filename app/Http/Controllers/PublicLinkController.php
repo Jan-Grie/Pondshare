@@ -133,8 +133,8 @@ class PublicLinkController extends Controller
             return Inertia::render(
                 $link->allowsDownload() ? 'public/share-password' : 'public/upload/upload-password',
                 [
-                    'token'      => $token,
-                    'pond_name'  => $link->pond?->name,
+                    'token' => $token,
+                    'pond_name' => $link->pond?->name,
                     'owner_name' => $link->pond?->user?->name,
                     'expires_at' => $link->expires_at,
                 ]
@@ -156,9 +156,9 @@ class PublicLinkController extends Controller
         // geringe Preis dafür.
         if ($link->allowsUpload() && $this->uploaderName($request, $link) === null) {
             return Inertia::render('public/upload/upload-uploader', [
-                'token'        => $token,
-                'suggested'    => $this->recipient?->name ?: $this->recipient?->email,
-                'recipient'    => $this->recipient?->email,
+                'token' => $token,
+                'suggested' => $this->recipient?->name ?: $this->recipient?->email,
+                'recipient' => $this->recipient?->email,
             ]);
         }
 
@@ -168,10 +168,10 @@ class PublicLinkController extends Controller
         if (! $link->allowsDownload()) {
             return Inertia::render('public/upload/upload-form', [
                 'token' => $token,
-                'pond'  => ['id' => $pond->id, 'name' => $pond->name],
+                'pond' => ['id' => $pond->id, 'name' => $pond->name],
                 'upload_link' => [
-                    'id'         => $link->id,
-                    'name'       => $link->name,
+                    'id' => $link->id,
+                    'name' => $link->name,
                     'expires_at' => $link->expires_at,
                 ],
             ]);
@@ -181,35 +181,35 @@ class PublicLinkController extends Controller
             $fullPath = Storage::disk('local')->path($file->path);
 
             return [
-                'id'          => $file->id,
-                'name'        => $file->name,
-                'folder'      => $file->folder(),
-                'extension'   => $file->extension,
-                'mime_type'   => $file->mime_type,
+                'id' => $file->id,
+                'name' => $file->name,
+                'folder' => $file->folder(),
+                'extension' => $file->extension,
+                'mime_type' => $file->mime_type,
                 'previewable' => $file->isPreviewable(),
                 'scan_status' => $file->scan_status,
-                'size'        => file_exists($fullPath) ? filesize($fullPath) : 0,
+                'size' => file_exists($fullPath) ? filesize($fullPath) : 0,
             ];
         });
 
         return Inertia::render('public/show', [
             'token' => $token,
-            'pond'  => [
-                'id'               => $pond->id,
-                'name'             => $pond->name,
-                'owner_name'       => $pond->user?->name,
-                'file_count'       => $files->count(),
+            'pond' => [
+                'id' => $pond->id,
+                'name' => $pond->name,
+                'owner_name' => $pond->user?->name,
+                'file_count' => $files->count(),
                 'total_size_bytes' => $files->sum('size'),
                 // Für die Zeile "Alle Dateien auf Viren geprüft".
-                'all_scanned'      => $files->every(fn ($file) => $file['scan_status'] === 'clean'),
+                'all_scanned' => $files->every(fn ($file) => $file['scan_status'] === 'clean'),
             ],
             'files' => $files,
             // Neu: Der Link kann zusätzlich Uploads erlauben. Die Ansicht
             // blendet dann einen Upload-Bereich unter der Dateiliste ein.
-            'can_upload'    => $link->allowsUpload(),
+            'can_upload' => $link->allowsUpload(),
             'uploader_name' => $this->uploaderName($request, $link),
             'link' => [
-                'name'       => $link->name,
+                'name' => $link->name,
                 'expires_at' => $link->expires_at,
             ],
         ]);
@@ -261,13 +261,18 @@ class PublicLinkController extends Controller
 
         abort_unless($file->pond_id === $link->pond_id, 403, 'Unauthorized');
 
+        // Ein Fund kommt nicht heraus. Die Oberflaeche graut den Knopf aus,
+        // aber die Adresse laesst sich auch ohne Knopf aufrufen — und genau
+        // dafuer gibt es die Pruefung ueberhaupt.
+        abort_if($file->scan_status === 'infected', 403, __('This file is infected.'));
+
         $link->incrementDownloadCount();
         $this->incrementDailyDownloadCount($link->pond_id);
 
         $fullPath = Storage::disk('local')->path($file->path);
         abort_unless(file_exists($fullPath), 404, __('File not found'));
 
-        return response()->download($fullPath, $file->name . '.' . $file->extension);
+        return response()->download($fullPath, $file->name.'.'.$file->extension);
     }
 
     public function downloadZip(Request $request, string $token)
@@ -282,11 +287,12 @@ class PublicLinkController extends Controller
 
         $pond = $link->pond;
 
-        $filesQuery = $pond->files();
+        // Funde bleiben draussen — so wie beim ZIP im angemeldeten Bereich.
+        $filesQuery = $pond->files()->where('scan_status', '!=', 'infected');
         $fileIds = $request->query('file_ids');
 
         if (! empty($fileIds) && is_array($fileIds)) {
-            $validatedIds = array_values(array_filter(array_map('intval', $fileIds), fn($id) => $id > 0));
+            $validatedIds = array_values(array_filter(array_map('intval', $fileIds), fn ($id) => $id > 0));
             $filesQuery->whereIn('id', $validatedIds);
         }
 
@@ -295,12 +301,12 @@ class PublicLinkController extends Controller
         $folder = File::sanitizeRelativePath($request->query('folder'));
 
         if ($folder !== null) {
-            $filesQuery->where('relative_path', 'like', $folder . '%');
+            $filesQuery->where('relative_path', 'like', $folder.'%');
         }
 
-        $tempZipPath = tempnam(sys_get_temp_dir(), 'link_' . $link->id . '_') . '.zip';
+        $tempZipPath = tempnam(sys_get_temp_dir(), 'link_'.$link->id.'_').'.zip';
 
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         if ($zip->open($tempZipPath, \ZipArchive::CREATE) !== true) {
             abort(500, __('Could not create zip file'));
         }
@@ -317,14 +323,27 @@ class PublicLinkController extends Controller
             }
         }
 
+        $leer = $zip->numFiles === 0;
+
         $zip->close();
+
+        // Ein Archiv ohne Eintraege schreibt ZipArchive gar nicht erst —
+        // der Download lief danach gegen eine Datei, die es nicht gibt, und
+        // endete mit 500. Das trifft jeden leeren Pond und jeden Ordner,
+        // dessen Dateien inzwischen geloescht wurden.
+        if ($leer) {
+            @unlink($tempZipPath);
+
+            return redirect($this->routeFor($link, $token))
+                ->with('error', __('There are no files to download.'));
+        }
 
         $link->incrementDownloadCount();
         $this->incrementDailyDownloadCount($link->pond_id);
 
         $downloadName = $folder !== null
-            ? basename(rtrim($folder, '/')) . '.zip'
-            : ($pond->name ?: 'pond_' . $pond->id) . '.zip';
+            ? basename(rtrim($folder, '/')).'.zip'
+            : ($pond->name ?: 'pond_'.$pond->id).'.zip';
 
         return response()
             ->download($tempZipPath, $downloadName)
@@ -349,7 +368,7 @@ class PublicLinkController extends Controller
 
         return response()->file($fullPath, [
             'Content-Type' => $file->mime_type,
-            'Content-Disposition' => 'inline; filename="' . $file->name . '.' . $file->extension . '"',
+            'Content-Disposition' => 'inline; filename="'.$file->name.'.'.$file->extension.'"',
         ]);
     }
 
@@ -375,10 +394,10 @@ class PublicLinkController extends Controller
         // max: rechnet bei Dateien in Kilobyte, nicht in Byte.
         $request->validate(
             [
-                'file'   => 'required',
-                'file.*' => 'file|max:' . (int) ($maxBytes / 1024),
+                'file' => 'required',
+                'file.*' => 'file|max:'.(int) ($maxBytes / 1024),
                 // Ordnerpfade parallel zu den Dateien, gleiche Reihenfolge.
-                'paths'   => 'sometimes|array',
+                'paths' => 'sometimes|array',
                 'paths.*' => 'nullable|string|max:1024',
             ],
             [
@@ -408,26 +427,26 @@ class PublicLinkController extends Controller
             // Speicherort bleibt flach, nur die Struktur wird mitgefuehrt.
             $relativePath = File::sanitizeRelativePath($rawPaths[$index] ?? null);
 
-            $storedPath = $file->store('ponds/' . $pond->id, 'local');
+            $storedPath = $file->store('ponds/'.$pond->id, 'local');
 
             $newFile = File::create([
-                'pond_id'     => $pond->id,
-                'name'        => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
+                'pond_id' => $pond->id,
+                'name' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
                 'relative_path' => $relativePath,
-                'extension'   => $file->getClientOriginalExtension(),
-                'mime_type'   => $file->getMimeType(),
-                'path'        => $storedPath,
-                'size'        => $file->getSize(),
-                'user_id'     => null,
+                'extension' => $file->getClientOriginalExtension(),
+                'mime_type' => $file->getMimeType(),
+                'path' => $storedPath,
+                'size' => $file->getSize(),
+                'user_id' => null,
                 'uploaded_by' => $uploaderName,
                 'scan_status' => 'pending',
             ]);
 
             $uploaded[] = [
-                'id'        => $newFile->id,
-                'name'      => $newFile->name,
+                'id' => $newFile->id,
+                'name' => $newFile->name,
                 'extension' => $newFile->extension,
-                'size'      => $newFile->size,
+                'size' => $newFile->size,
             ];
 
             $link->incrementUploadCount();
@@ -442,7 +461,7 @@ class PublicLinkController extends Controller
         return response()->json([
             'success' => true,
             'message' => __('Files uploaded successfully.'),
-            'files'   => $uploaded,
+            'files' => $uploaded,
         ]);
     }
 
@@ -485,8 +504,8 @@ class PublicLinkController extends Controller
         if ($updated === 0) {
             try {
                 PondDailyDownload::create([
-                    'pond_id'        => $pondId,
-                    'date'           => $today,
+                    'pond_id' => $pondId,
+                    'date' => $today,
                     'download_count' => 1,
                 ]);
             } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
@@ -500,16 +519,16 @@ class PublicLinkController extends Controller
     private function formatBytes(int $bytes): string
     {
         if ($bytes >= 1024 ** 3) {
-            return round($bytes / 1024 ** 3, 1) . ' GB';
+            return round($bytes / 1024 ** 3, 1).' GB';
         }
         if ($bytes >= 1024 ** 2) {
-            return round($bytes / 1024 ** 2, 1) . ' MB';
+            return round($bytes / 1024 ** 2, 1).' MB';
         }
         if ($bytes >= 1024) {
-            return round($bytes / 1024, 1) . ' KB';
+            return round($bytes / 1024, 1).' KB';
         }
 
-        return $bytes . ' B';
+        return $bytes.' B';
     }
 
     private function convertToBytes(string $value): int

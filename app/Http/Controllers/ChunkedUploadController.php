@@ -25,9 +25,7 @@ use RuntimeException;
  */
 class ChunkedUploadController extends Controller
 {
-    public function __construct(private readonly ChunkedUploadService $uploads)
-    {
-    }
+    public function __construct(private readonly ChunkedUploadService $uploads) {}
 
     // ------------------------------------------------------------------
     // Eröffnen
@@ -41,7 +39,7 @@ class ChunkedUploadController extends Controller
         $meta = $this->validateMeta($request);
 
         return $this->begin(
-            fn() => $this->uploads->begin($pond, $meta, userId: $request->user()->id)
+            fn () => $this->uploads->begin($pond, $meta, userId: $request->user()->id)
         );
     }
 
@@ -60,7 +58,7 @@ class ChunkedUploadController extends Controller
 
         $meta = $this->validateMeta($request);
 
-        return $this->begin(fn() => $this->uploads->begin(
+        return $this->begin(fn () => $this->uploads->begin(
             $link->pond,
             $meta,
             linkId: $link->id,
@@ -77,8 +75,8 @@ class ChunkedUploadController extends Controller
         }
 
         return response()->json([
-            'token'      => $session->token,
-            'offset'     => 0,
+            'token' => $session->token,
+            'offset' => 0,
             'chunk_size' => SystemSetting::uploadChunkBytes(),
         ], 201);
     }
@@ -86,9 +84,9 @@ class ChunkedUploadController extends Controller
     private function validateMeta(Request $request): array
     {
         return $request->validate([
-            'filename'      => ['required', 'string', 'max:255'],
-            'size'          => ['required', 'integer', 'min:1'],
-            'mime_type'     => ['nullable', 'string', 'max:255'],
+            'filename' => ['required', 'string', 'max:255'],
+            'size' => ['required', 'integer', 'min:1'],
+            'mime_type' => ['nullable', 'string', 'max:255'],
             'relative_path' => ['nullable', 'string', 'max:1024'],
         ]);
     }
@@ -103,7 +101,7 @@ class ChunkedUploadController extends Controller
 
         $data = $request->validate([
             'offset' => ['required', 'integer', 'min:0'],
-            'chunk'  => ['required', 'file'],
+            'chunk' => ['required', 'file'],
         ]);
 
         try {
@@ -112,14 +110,14 @@ class ChunkedUploadController extends Controller
             // 409: Der Client setzt neu auf. Kein Fehlerfall für den Nutzer.
             return response()->json([
                 'message' => 'Offset mismatch',
-                'offset'  => $e->expectedOffset,
+                'offset' => $e->expectedOffset,
             ], 409);
         } catch (RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
 
         return response()->json([
-            'offset'   => $offset,
+            'offset' => $offset,
             'complete' => $session->fresh()->isComplete(),
         ]);
     }
@@ -134,9 +132,9 @@ class ChunkedUploadController extends Controller
         $session = $this->findSession($request, $token);
 
         return response()->json([
-            'offset'   => $session->partSize(),
+            'offset' => $session->partSize(),
             'expected' => $session->expected_size,
-            'status'   => $session->status,
+            'status' => $session->status,
         ]);
     }
 
@@ -152,12 +150,12 @@ class ChunkedUploadController extends Controller
 
         return response()->json([
             'success' => true,
-            'file'    => [
-                'id'            => $file->id,
-                'name'          => $file->name . '.' . $file->extension,
+            'file' => [
+                'id' => $file->id,
+                'name' => $file->name.'.'.$file->extension,
                 'relative_path' => $file->relative_path,
-                'size'          => $file->size,
-                'scan_status'   => $file->scan_status,
+                'size' => $file->size,
+                'scan_status' => $file->scan_status,
             ],
         ]);
     }

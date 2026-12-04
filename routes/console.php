@@ -1,11 +1,10 @@
 <?php
 
+use App\Jobs\UpdateClamavSignatureCache;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
-use App\Jobs\UpdateClamavSignatureCache;
-
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

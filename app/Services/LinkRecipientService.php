@@ -44,7 +44,7 @@ class LinkRecipientService
             $wanted[$email] = $entry['name'] ?? null;
         }
 
-        $existing = $link->recipients()->get()->keyBy(fn($r) => strtolower($r->email));
+        $existing = $link->recipients()->get()->keyBy(fn ($r) => strtolower($r->email));
         $created = [];
 
         foreach ($wanted as $email => $name) {
@@ -53,9 +53,10 @@ class LinkRecipientService
             if ($current === null) {
                 $created[] = $link->recipients()->create([
                     'email' => $email,
-                    'name'  => $name,
+                    'name' => $name,
                     'token' => LinkRecipient::generateToken(),
                 ]);
+
                 continue;
             }
 

@@ -77,7 +77,10 @@ export default function TwoFactorRecoveryCodes({
                             className="size-4"
                             aria-hidden="true"
                         />
-                        {codesAreVisible ? t('two_factor_recovery.hide') : t('two_factor_recovery.view')} {t('two_factor_recovery.recovery_codes')}
+                        {codesAreVisible
+                            ? t('two_factor_recovery.hide')
+                            : t('two_factor_recovery.view')}{' '}
+                        {t('two_factor_recovery.recovery_codes')}
                     </Button>
 
                     {canRegenerateCodes && (
@@ -93,7 +96,8 @@ export default function TwoFactorRecoveryCodes({
                                     disabled={processing}
                                     aria-describedby="regenerate-warning"
                                 >
-                                    <RefreshCw /> {t('two_factor_recovery.regenerate')}
+                                    <RefreshCw />{' '}
+                                    {t('two_factor_recovery.regenerate')}
                                 </Button>
                             )}
                         </Form>
@@ -113,7 +117,9 @@ export default function TwoFactorRecoveryCodes({
                                     ref={codesSectionRef}
                                     className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
                                     role="list"
-                                    aria-label={t("security.recovery_codes_region")}
+                                    aria-label={t(
+                                        'security.recovery_codes_region',
+                                    )}
                                 >
                                     {recoveryCodesList.length ? (
                                         recoveryCodesList.map((code, index) => (
@@ -128,7 +134,9 @@ export default function TwoFactorRecoveryCodes({
                                     ) : (
                                         <div
                                             className="space-y-2"
-                                            aria-label={t("security.recovery_codes_loading")}
+                                            aria-label={t(
+                                                'security.recovery_codes_loading',
+                                            )}
                                         >
                                             {Array.from(
                                                 { length: 8 },
@@ -146,9 +154,14 @@ export default function TwoFactorRecoveryCodes({
 
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
-                                        {t('two_factor_recovery.usage_warning', {
-                                            button: t('two_factor_recovery.regenerate'),
-                                        })}
+                                        {t(
+                                            'two_factor_recovery.usage_warning',
+                                            {
+                                                button: t(
+                                                    'two_factor_recovery.regenerate',
+                                                ),
+                                            },
+                                        )}
                                     </p>
                                 </div>
                             </>

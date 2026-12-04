@@ -13,6 +13,16 @@
 
 pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    // Rollen und Rahmeneinstellungen gehoeren zum Grundzustand: Der
+    // Entrypoint laesst beide Seeder bei jedem Start laufen. Ohne sie
+    // testet man gegen eine Datenbank, die es im Betrieb nie gibt — und
+    // ein Konto ohne role_id waere bereits beim Anlegen gescheitert.
+    ->beforeEach(function () {
+        $this->seed([
+            Database\Seeders\RolesSeeder::class,
+            Database\Seeders\SystemSettingsSeeder::class,
+        ]);
+    })
     ->in('Feature');
 
 /*
@@ -44,4 +54,24 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/*
+|--------------------------------------------------------------------------
+| Helfer
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Eine Rahmeneinstellung setzen.
+ *
+ * SystemSetting::setValue ist geschuetzt und soll es bleiben — die Tests
+ * schreiben deshalb direkt in die Tabelle, so wie der Seeder es auch tut.
+ */
+function einstellung(string $schluessel, string $wert): void
+{
+    Illuminate\Support\Facades\DB::table('settings')->updateOrInsert(
+        ['key' => $schluessel],
+        ['value' => $wert, 'updated_at' => now(), 'created_at' => now()],
+    );
 }

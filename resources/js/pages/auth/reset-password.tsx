@@ -32,7 +32,9 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">{t('reset_password.email_label')}</Label>
+                            <Label htmlFor="email">
+                                {t('reset_password.email_label')}
+                            </Label>
                             <Input
                                 aria-invalid={!!errors.email}
                                 id="email"
@@ -50,7 +52,9 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('reset_password.password_label')}</Label>
+                            <Label htmlFor="password">
+                                {t('reset_password.password_label')}
+                            </Label>
                             <Input
                                 aria-invalid={!!errors.password}
                                 id="password"
@@ -59,7 +63,9 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 autoFocus
-                                placeholder={t('reset_password.password_placeholder')}
+                                placeholder={t(
+                                    'reset_password.password_placeholder',
+                                )}
                             />
                             <InputError message={errors.password} />
                         </div>
@@ -75,7 +81,9 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                                 name="password_confirmation"
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
-                                placeholder={t('reset_password.confirm_password_placeholder')}
+                                placeholder={t(
+                                    'reset_password.confirm_password_placeholder',
+                                )}
                             />
                             <InputError
                                 message={errors.password_confirmation}

@@ -1,12 +1,12 @@
 <?php
 
+use App\Http\Controllers\FileSecurityController;
+use App\Http\Controllers\PondCollaboratorController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SystemManagementController;
 use App\Http\Controllers\Settings\TwoFactorAuthenticationController;
 use App\Http\Controllers\Settings\UserManagementController;
-use App\Http\Controllers\FileSecurityController;
-use App\Http\Controllers\PondCollaboratorController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -16,7 +16,7 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-   
+
     Route::get('settings/security', [ProfileController::class, 'security'])->name('profile.security');
     Route::post('settings/security/refresh', [ProfileController::class, 'refreshClamav'])->name('profile.security.refresh');
 

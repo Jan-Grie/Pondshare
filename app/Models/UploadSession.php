@@ -17,7 +17,8 @@ use Illuminate\Support\Str;
  */
 class UploadSession extends Model
 {
-    public const STATUS_PENDING   = 'pending';
+    public const STATUS_PENDING = 'pending';
+
     public const STATUS_COMPLETED = 'completed';
 
     /** Teildateien, die so lange nicht angefasst wurden, gelten als verwaist. */
@@ -39,14 +40,14 @@ class UploadSession extends Model
     ];
 
     protected $casts = [
-        'pond_id'        => 'integer',
-        'user_id'        => 'integer',
-        'link_id'        => 'integer',
-        'expected_size'  => 'integer',
+        'pond_id' => 'integer',
+        'user_id' => 'integer',
+        'link_id' => 'integer',
+        'expected_size' => 'integer',
         'received_bytes' => 'integer',
-        'expires_at'     => 'datetime',
-        'created_at'     => 'datetime',
-        'updated_at'     => 'datetime',
+        'expires_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function pond(): BelongsTo
@@ -77,7 +78,7 @@ class UploadSession extends Model
      */
     public function partPath(): string
     {
-        return 'chunks/' . $this->token . '.part';
+        return 'chunks/'.$this->token.'.part';
     }
 
     public function partExists(): bool

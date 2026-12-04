@@ -27,6 +27,7 @@ class AllowedEmailDomain extends Model
         }
 
         $domain = strtolower(substr(strrchr($email, '@'), 1));
+
         return $query->where('domain', $domain);
     }
 
@@ -43,7 +44,8 @@ class AllowedEmailDomain extends Model
 
     public static function isAllowed(string $email): bool
     {
-        $domain = substr(strrchr($email, "@"), 1);
+        $domain = substr(strrchr($email, '@'), 1);
+
         return static::where('domain', $domain)->exists();
     }
 }

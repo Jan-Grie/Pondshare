@@ -5,10 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-
+use Inertia\Inertia;
 use Inertia\Response;
 
 class PasswordChangePromptController extends Controller
@@ -26,7 +24,6 @@ class PasswordChangePromptController extends Controller
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
-
     public function update(Request $request): RedirectResponse
     {
         $request->validate([
@@ -41,5 +38,5 @@ class PasswordChangePromptController extends Controller
         return redirect()
             ->route('dashboard')
             ->with('success');
-    }    
+    }
 }

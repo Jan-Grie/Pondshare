@@ -1,11 +1,12 @@
 <?php
+
 namespace App\Events;
 
+use App\Models\File;
+use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Broadcasting\InteractsWithSockets;
-use App\Models\File;
 
 class FileUploaded implements ShouldBroadcast
 {
@@ -19,7 +20,7 @@ class FileUploaded implements ShouldBroadcast
 
     public function broadcastOn(): array
     {
-        return [ new PrivateChannel("pond.{$this->pondId}") ];
+        return [new PrivateChannel("pond.{$this->pondId}")];
     }
 
     public function broadcastWith(): array
@@ -27,21 +28,21 @@ class FileUploaded implements ShouldBroadcast
         $file = File::findOrFail($this->uploadedFileId);
 
         return [
-            "file" => [
-                "id"         => $file->id,
-                "name"       => $file->name . "." . $file->extension,
-                "size"       => $file->size,
-                "uploaded_at"=> $file->created_at,
-                "extension"  => $file->extension,
-                "mime_type"  => $file->mime_type,
-                "scan_status"=> $file->scan_status,
+            'file' => [
+                'id' => $file->id,
+                'name' => $file->name.'.'.$file->extension,
+                'size' => $file->size,
+                'uploaded_at' => $file->created_at,
+                'extension' => $file->extension,
+                'mime_type' => $file->mime_type,
+                'scan_status' => $file->scan_status,
             ],
-            "uploader_type" => $this->uploaderType,
+            'uploader_type' => $this->uploaderType,
         ];
     }
 
     public function broadcastAs(): string
     {
-        return "file.uploaded";
+        return 'file.uploaded';
     }
 }

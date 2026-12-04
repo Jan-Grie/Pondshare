@@ -1,32 +1,25 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\PondController;
-use App\Http\Controllers\PondFileController;
 use App\Http\Controllers\ChunkedUploadController;
 use App\Http\Controllers\LinkController;
-
-
-
+use App\Http\Controllers\PondController;
+use App\Http\Controllers\PondFileController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(function () {
-    
-    
 
     Route::get('/ponds', [PondController::class, 'index'])->name('ponds.index');
     Route::get('/ponds/{id}', [PondController::class, 'show'])->name('ponds.show');
 
-    Route::delete('/ponds/{pond}', [PondController::class, 'destroy'])->name('ponds.destroy');    
+    Route::delete('/ponds/{pond}', [PondController::class, 'destroy'])->name('ponds.destroy');
 
     Route::post('/ponds', [PondController::class, 'store'])->name('ponds.store');
 
     Route::post('/ponds/{pond}/files', [App\Http\Controllers\PondFileController::class, 'store'])
-     ->name('ponds.files.store');
+        ->name('ponds.files.store');
 
-     Route::get('/files/{file}/preview-info', [PondFileController::class, 'previewInfo'])
-    ->name('files.previewInfo');
+    Route::get('/files/{file}/preview-info', [PondFileController::class, 'previewInfo'])
+        ->name('files.previewInfo');
 
     Route::delete('/ponds/files/{file}', [PondFileController::class, 'destroy'])->name('ponds.files.destroy');
     Route::post('/ponds/files/{id}/restore', [PondFileController::class, 'restore'])->name('ponds.files.restore');
@@ -76,5 +69,3 @@ Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(f
         ->name('ponds.links.resend');
 
 });
-
-

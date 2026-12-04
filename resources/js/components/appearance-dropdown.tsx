@@ -38,7 +38,9 @@ export default function AppearanceToggleDropdown({
                         className="h-9 w-9 rounded-md"
                     >
                         {getCurrentIcon()}
-                        <span className="sr-only">{t('appearance.toggle_theme')}</span>
+                        <span className="sr-only">
+                            {t('appearance.toggle_theme')}
+                        </span>
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

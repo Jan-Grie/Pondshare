@@ -8,5 +8,6 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 
 Broadcast::channel('pond.{pondId}', function ($user, $pondId) {
     $pond = \App\Models\Pond::find($pondId);
+
     return $pond && $pond->user_id === $user->id;
 });

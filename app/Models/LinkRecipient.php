@@ -27,11 +27,11 @@ class LinkRecipient extends Model
     ];
 
     protected $casts = [
-        'link_id'        => 'integer',
-        'open_count'     => 'integer',
-        'sent_at'        => 'datetime',
+        'link_id' => 'integer',
+        'open_count' => 'integer',
+        'sent_at' => 'datetime',
         'last_opened_at' => 'datetime',
-        'revoked_at'     => 'datetime',
+        'revoked_at' => 'datetime',
     ];
 
     public function link(): BelongsTo
@@ -71,7 +71,7 @@ class LinkRecipient extends Model
 
         $this->forceFill([
             'last_opened_at' => now(),
-            'open_count'     => $this->open_count + 1,
+            'open_count' => $this->open_count + 1,
         ])->save();
 
         $this->timestamps = true;
@@ -83,7 +83,7 @@ class LinkRecipient extends Model
     public function label(): string
     {
         return $this->name
-            ? $this->name . ' <' . $this->email . '>'
+            ? $this->name.' <'.$this->email.'>'
             : $this->email;
     }
 }

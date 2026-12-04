@@ -26,11 +26,11 @@ return new class extends Migration
      * @var array<string, string[]>
      */
     private array $targets = [
-        'ponds'                  => ['name'],
-        'files'                  => ['name'],
-        'share_links'            => ['name'],
-        'external_upload_links'  => ['name'],
-        'users'                  => ['name', 'email'],
+        'ponds' => ['name'],
+        'files' => ['name'],
+        'share_links' => ['name'],
+        'external_upload_links' => ['name'],
+        'users' => ['name', 'email'],
     ];
 
     private function isPostgres(): bool
@@ -78,7 +78,7 @@ return new class extends Migration
 
         foreach ($this->targets as $table => $columns) {
             foreach ($columns as $column) {
-                DB::statement('DROP INDEX IF EXISTS ' . $this->indexName($table, $column));
+                DB::statement('DROP INDEX IF EXISTS '.$this->indexName($table, $column));
             }
         }
 

@@ -10,8 +10,6 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
-
-
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -56,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'password.change' => \App\Http\Middleware\EnsurePasswordIsChanged::class,
             'activated' => \App\Http\Middleware\EnsureAccountIsActivated::class,
-        ]);   
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {

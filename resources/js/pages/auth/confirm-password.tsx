@@ -22,13 +22,17 @@ export default function ConfirmPassword() {
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">{t('confirm_password.password_label')}</Label>
+                            <Label htmlFor="password">
+                                {t('confirm_password.password_label')}
+                            </Label>
                             <Input
                                 aria-invalid={!!errors.password}
                                 id="password"
                                 type="password"
                                 name="password"
-                                placeholder={t('confirm_password.password_placeholder')}
+                                placeholder={t(
+                                    'confirm_password.password_placeholder',
+                                )}
                                 autoComplete="current-password"
                                 autoFocus
                             />

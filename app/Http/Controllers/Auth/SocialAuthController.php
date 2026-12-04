@@ -7,13 +7,13 @@ use App\Models\Role;
 use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Laravel\Socialite\Contracts\User as SocialiteUser;
-use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Contracts\User as SocialiteUser;
+use Laravel\Socialite\Facades\Socialite;
 
 class SocialAuthController extends Controller
 {
@@ -40,7 +40,6 @@ class SocialAuthController extends Controller
          * $azureUser->getName()
          * $azureUser->user['tid']  -> Tenant ID
          */
-
         $user = $this->findOrCreate($azureUser, 'azure', 'Azure User');
 
         if (! $user instanceof User) {
@@ -180,7 +179,7 @@ class SocialAuthController extends Controller
             // angelegt wurde.
             if (! $user->provider_id) {
                 $user->update([
-                    'provider'    => $provider,
+                    'provider' => $provider,
                     'provider_id' => $socialUser->getId(),
                 ]);
             }
@@ -208,18 +207,18 @@ class SocialAuthController extends Controller
             ->value('id');
 
         return User::create([
-            'name'              => $socialUser->getName() ?: $fallbackName,
-            'email'             => $email,
-            'password'          => bcrypt(Str::random(32)),
+            'name' => $socialUser->getName() ?: $fallbackName,
+            'email' => $email,
+            'password' => bcrypt(Str::random(32)),
             'email_verified_at' => now(),
-            'active'            => true,
-            'role_id'           => $rolle,
-            'provider'          => $provider,
-            'provider_id'       => $socialUser->getId(),
-            'provider_token'    => $socialUser->token
+            'active' => true,
+            'role_id' => $rolle,
+            'provider' => $provider,
+            'provider_id' => $socialUser->getId(),
+            'provider_token' => $socialUser->token
                 ? Crypt::encryptString($socialUser->token)
                 : null,
-            'quota_bytes'       => SystemSetting::defaultQuotaBytes(),
+            'quota_bytes' => SystemSetting::defaultQuotaBytes(),
         ]);
     }
 
@@ -285,7 +284,7 @@ class SocialAuthController extends Controller
             }
         }
 
-        $pfad = "avatars/{$provider}/" . Str::uuid() . '.jpg';
+        $pfad = "avatars/{$provider}/".Str::uuid().'.jpg';
 
         Storage::put($pfad, $inhalt);
 

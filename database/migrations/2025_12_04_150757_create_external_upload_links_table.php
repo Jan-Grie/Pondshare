@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('pond_id')
                 ->constrained('ponds')
                 ->cascadeOnDelete();
-            
+
             $table->string('name');
             $table->string('token')->unique();
 

@@ -15,35 +15,38 @@
  */
 
 interface FsEntry {
-    isFile: boolean
-    isDirectory: boolean
-    name: string
-    fullPath: string
-    file?: (cb: (f: File) => void, err: (e: unknown) => void) => void
+    isFile: boolean;
+    isDirectory: boolean;
+    name: string;
+    fullPath: string;
+    file?: (cb: (f: File) => void, err: (e: unknown) => void) => void;
     createReader?: () => {
-        readEntries: (cb: (entries: FsEntry[]) => void, err: (e: unknown) => void) => void
-    }
+        readEntries: (
+            cb: (entries: FsEntry[]) => void,
+            err: (e: unknown) => void,
+        ) => void;
+    };
 }
 
 /** Setzt `path` auf der Datei, damit die aufrufende Seite den Ordner kennt. */
 function withPath(file: File, path: string): File {
     try {
-        Object.defineProperty(file, 'path', { value: path, writable: false })
+        Object.defineProperty(file, 'path', { value: path, writable: false });
     } catch {
         // Manche Browser erlauben das nicht — dann bleibt der Pfad leer und
         // die Datei landet in der Wurzel des Ponds.
     }
-    return file
+    return file;
 }
 
 function readFile(entry: FsEntry): Promise<File | null> {
     return new Promise((resolve) => {
-        if (!entry.file) return resolve(null)
+        if (!entry.file) return resolve(null);
         entry.file(
             (f) => resolve(withPath(f, entry.fullPath)),
             () => resolve(null),
-        )
-    })
+        );
+    });
 }
 
 /**
@@ -56,69 +59,69 @@ function readFile(entry: FsEntry): Promise<File | null> {
  */
 function readDirectory(entry: FsEntry): Promise<FsEntry[]> {
     return new Promise((resolve) => {
-        if (!entry.createReader) return resolve([])
+        if (!entry.createReader) return resolve([]);
 
-        const reader = entry.createReader()
-        const all: FsEntry[] = []
+        const reader = entry.createReader();
+        const all: FsEntry[] = [];
 
         const readBatch = () => {
             reader.readEntries(
                 (batch) => {
-                    if (batch.length === 0) return resolve(all)
-                    all.push(...batch)
-                    readBatch()
+                    if (batch.length === 0) return resolve(all);
+                    all.push(...batch);
+                    readBatch();
                 },
                 () => resolve(all),
-            )
-        }
+            );
+        };
 
-        readBatch()
-    })
+        readBatch();
+    });
 }
 
 async function walk(entry: FsEntry, out: File[]): Promise<void> {
     if (entry.isFile) {
-        const file = await readFile(entry)
-        if (file) out.push(file)
-        return
+        const file = await readFile(entry);
+        if (file) out.push(file);
+        return;
     }
 
     if (entry.isDirectory) {
         for (const child of await readDirectory(entry)) {
-            await walk(child, out)
+            await walk(child, out);
         }
     }
 }
 
 export async function filesFromDropEvent(event: any): Promise<File[]> {
-    const dt = event?.dataTransfer
+    const dt = event?.dataTransfer;
 
     // Kein Drop, sondern eine Auswahl über ein <input type="file">
     if (!dt) {
-        return Array.from(event?.target?.files ?? [])
+        return Array.from(event?.target?.files ?? []);
     }
 
     // SYNCHRON einsammeln — danach darf awaited werden.
-    const entries: FsEntry[] = []
+    const entries: FsEntry[] = [];
 
     if (dt.items) {
         for (const item of Array.from(dt.items) as any[]) {
             if (typeof item.webkitGetAsEntry === 'function') {
-                const entry = item.webkitGetAsEntry()
-                if (entry) entries.push(entry)
+                const entry = item.webkitGetAsEntry();
+                if (entry) entries.push(entry);
             }
         }
     }
 
     // Browser ohne Entry-API: wenigstens die flachen Dateien übernehmen.
     if (entries.length === 0) {
-        return Array.from(dt.files ?? [])
+        return Array.from(dt.files ?? []);
     }
 
-    const files: File[] = []
+    const files: File[] = [];
     for (const entry of entries) {
-        await walk(entry, files)
+        await walk(entry, files);
     }
 
-    return files
+    return files;
 }

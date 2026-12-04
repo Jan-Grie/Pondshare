@@ -29,7 +29,7 @@ class PruneUploadSessions extends Command
         $dryRun = (bool) $this->option('dry-run');
 
         $removedSessions = $this->pruneExpiredSessions($dryRun);
-        $removedOrphans  = $this->pruneOrphanedParts($dryRun);
+        $removedOrphans = $this->pruneOrphanedParts($dryRun);
 
         $this->info(sprintf(
             '%s%d abgelaufene Sitzung(en), %d verwaiste Teildatei(en).',

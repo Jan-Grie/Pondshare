@@ -4,11 +4,11 @@ namespace App\Events;
 
 use App\Models\File;
 use App\Models\FileScan;
+use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Broadcasting\InteractsWithSockets;
 
 class FileScanFinished implements ShouldBroadcast
 {
@@ -21,7 +21,7 @@ class FileScanFinished implements ShouldBroadcast
 
     public function broadcastOn(): PrivateChannel
     {
-        return new PrivateChannel('pond.' . $this->file->pond_id);
+        return new PrivateChannel('pond.'.$this->file->pond_id);
     }
 
     public function broadcastAs(): string
@@ -32,10 +32,10 @@ class FileScanFinished implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'file_id'     => $this->file->id,
+            'file_id' => $this->file->id,
             'scan_status' => $this->file->scan_status,
-            'scanned_at'  => $this->file->scanned_at,
-            'message'     => $this->scan->message,
+            'scanned_at' => $this->file->scanned_at,
+            'message' => $this->scan->message,
         ];
     }
 }

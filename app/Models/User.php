@@ -5,14 +5,12 @@ namespace App\Models;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Support\Str;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 
-
-class User extends Authenticatable implements MustVerifyEmail, HasLocalePreference
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
@@ -75,7 +73,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
             'email_verified_at' => 'datetime',
             'must_change_password' => 'boolean',
             'active' => 'boolean',
-            'quota_bytes' => 'integer',            
+            'quota_bytes' => 'integer',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
@@ -86,12 +84,14 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         return $this->belongsTo(Role::class);
     }
 
-    public function ponds(){
+    public function ponds()
+    {
         return $this->hasMany(Pond::class);
     }
 
-    public function files(){
-        return $this->hasMany(File::class);        
+    public function files()
+    {
+        return $this->hasMany(File::class);
     }
 
     public function usedQuota(): int
@@ -186,7 +186,6 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         return round(($this->usedQuota() / $max) * 100, 2);
     }
 
-    
     protected $appends = ['avatar'];
 
     public function getAvatarAttribute(): string

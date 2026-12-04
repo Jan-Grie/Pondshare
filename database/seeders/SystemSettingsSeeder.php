@@ -11,27 +11,27 @@ class SystemSettingsSeeder extends Seeder
     {
         $settings = [
             [
-                'key'   => 'app_name',
-                'value' => 'Pondshare', //Default Value
+                'key' => 'app_name',
+                'value' => 'Pondshare', // Default Value
             ],
             [
-                'key'   => 'app_logo',
-                'value' => 'default', //Default Value
+                'key' => 'app_logo',
+                'value' => 'default', // Default Value
             ],
             [
-                'key'   => 'force_password_for_all_links',
+                'key' => 'force_password_for_all_links',
                 'value' => '1',
             ],
             [
-                'key'   => 'link_password_min_length',
+                'key' => 'link_password_min_length',
                 'value' => '8',
             ],
             [
-                'key'   => 'default_link_expiration_days',
+                'key' => 'default_link_expiration_days',
                 'value' => '30',
             ],
             [
-                'key'   => 'max_links_expiration_days',
+                'key' => 'max_links_expiration_days',
                 'value' => '360',
             ],
             // default_quota_bytes wird bewusst NICHT vorbelegt.
@@ -43,37 +43,37 @@ class SystemSettingsSeeder extends Seeder
             // Umgebung bestimmt, bis ein Admin es ausdrücklich ändert.
 
             [
-                'key'   => 'quota_email_warning_threshold',
+                'key' => 'quota_email_warning_threshold',
                 'value' => '80',
             ],
             [
-                'key'   => 'registration_enabled',
+                'key' => 'registration_enabled',
                 'value' => '0',
             ],
             [
-                'key'   => 'restrict_registration_to_domains',
+                'key' => 'restrict_registration_to_domains',
                 'value' => '1',
             ],
             [
-                'key'   => 'require_expiry_for_links',
+                'key' => 'require_expiry_for_links',
                 'value' => '0',
             ],
 
             // Virus Scan settings
             [
-                'key'   => 'virus_scan.enabled',
+                'key' => 'virus_scan.enabled',
                 'value' => '1',
             ],
             [
-                'key'   => 'virus_scan.action',
+                'key' => 'virus_scan.action',
                 'value' => 'quarantine', // options: quarantine, delete
             ],
         ];
 
         foreach ($settings as $setting) {
             DB::table('settings')->insertOrIgnore([
-                'key'        => $setting['key'],
-                'value'      => $setting['value'],
+                'key' => $setting['key'],
+                'value' => $setting['value'],
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

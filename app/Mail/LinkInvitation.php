@@ -29,8 +29,7 @@ class LinkInvitation extends Mailable implements ShouldQueue
         public readonly bool $passwordFollows = false,
         public readonly ?string $senderName = null,
         public readonly ?string $note = null,
-    ) {
-    }
+    ) {}
 
     public function envelope(): Envelope
     {
@@ -40,7 +39,7 @@ class LinkInvitation extends Mailable implements ShouldQueue
             subject: $this->senderName
                 ? __(':sender has shared files with you: :pond', [
                     'sender' => $this->senderName,
-                    'pond'   => $pond,
+                    'pond' => $pond,
                 ])
                 : __('Files have been shared with you: :pond', ['pond' => $pond]),
         );
@@ -51,14 +50,14 @@ class LinkInvitation extends Mailable implements ShouldQueue
         return new Content(
             markdown: 'emails.link-invitation',
             with: [
-                'recipient'       => $this->recipient,
-                'link'            => $this->recipient->link,
-                'pond'            => $this->recipient->link->pond,
-                'url'             => $this->url,
+                'recipient' => $this->recipient,
+                'link' => $this->recipient->link,
+                'pond' => $this->recipient->link->pond,
+                'url' => $this->url,
                 'passwordFollows' => $this->passwordFollows,
-                'senderName'      => $this->senderName,
-                'note'            => $this->note,
-                'appName'         => SystemSetting::appName(),
+                'senderName' => $this->senderName,
+                'note' => $this->note,
+                'appName' => SystemSetting::appName(),
             ],
         );
     }

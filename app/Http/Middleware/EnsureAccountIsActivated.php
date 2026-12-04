@@ -4,9 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAccountIsActivated
 {
@@ -19,8 +19,8 @@ class EnsureAccountIsActivated
     {
         $user = Auth::user();
 
-        //If User is not active, log them out and redirect to login with message
-        if ($user && !$user->active) {
+        // If User is not active, log them out and redirect to login with message
+        if ($user && ! $user->active) {
             Auth::logout();
 
             return Inertia::render('auth/inactive')

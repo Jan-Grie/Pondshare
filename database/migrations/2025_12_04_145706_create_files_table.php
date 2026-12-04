@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -18,7 +17,7 @@ return new class extends Migration
             $table->foreignId('pond_id')
                 ->constrained('ponds')
                 ->cascadeOnDelete();
-            
+
             $table->foreignId('user_id')
                 ->nullable()
                 ->constrained('users')
@@ -32,17 +31,16 @@ return new class extends Migration
             $table->string('mime_type');
             $table->unsignedBigInteger('size');
 
-            //Malware scanning
-            $table->string('scan_status', 20)->default('pending')->check("scan_status IN ('pending','clean','infected','failed')");;
+            // Malware scanning
+            $table->string('scan_status', 20)->default('pending')->check("scan_status IN ('pending','clean','infected','failed')");
             $table->timestamp('scanned_at')->nullable();
             $table->boolean('quarantine_enabled')->default(false);
             $table->string('quarantine_path')->nullable();
 
             $table->softDeletes();
 
-
             $table->timestamps();
-        });                
+        });
     }
 
     /**

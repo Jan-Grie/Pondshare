@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -32,7 +33,34 @@ class UserFactory extends Factory
             'two_factor_secret' => Str::random(10),
             'two_factor_recovery_codes' => Str::random(10),
             'two_factor_confirmed_at' => now(),
+
+            // Diese fuenf standen hier nicht, obwohl die Spalten
+            // Vorgabewerte in der Datenbank haben. Das genuegt nicht:
+            // create() liest die Vorgaben nicht zurueck, das Modell im
+            // Speicher trug also ueberall null — und actingAs() nimmt genau
+            // dieses Modell. EnsureAccountIsActivated sah damit einen
+            // inaktiven Nutzer und antwortete mit 403.
+            'role_id' => Role::firstOrCreate(['name' => 'default_user'])->id,
+            'active' => true,
+            'must_change_password' => false,
+            'locale' => 'en',
+            'app_layout' => 'topnav',
+            'quota_bytes' => null,
         ];
+    }
+
+    /** Ein Konto mit Verwaltungsrechten. */
+    public function admin(): static
+    {
+        return $this->state(fn () => [
+            'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
+        ]);
+    }
+
+    /** Ein gesperrtes Konto. */
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['active' => false]);
     }
 
     /**

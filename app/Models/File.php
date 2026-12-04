@@ -29,14 +29,14 @@ class File extends Model
     ];
 
     protected $casts = [
-        'pond_id'             => 'integer',
-        'user_id'             => 'integer',
-        'size'                => 'integer',
-        'scanned_at'          => 'datetime',
-        'quarantine_enabled'  => 'boolean',
-        'created_at'          => 'datetime',
-        'updated_at'          => 'datetime',
-        'deleted_at'          => 'datetime',
+        'pond_id' => 'integer',
+        'user_id' => 'integer',
+        'size' => 'integer',
+        'scanned_at' => 'datetime',
+        'quarantine_enabled' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     public function pond()
@@ -112,7 +112,7 @@ class File extends Model
             return null;
         }
 
-        return $clean . '/';
+        return $clean.'/';
     }
 
     /**
@@ -120,7 +120,7 @@ class File extends Model
      */
     public function archivePath(): string
     {
-        return ($this->relative_path ?? '') . $this->name . '.' . $this->extension;
+        return ($this->relative_path ?? '').$this->name.'.'.$this->extension;
     }
 
     /**
@@ -161,16 +161,16 @@ class File extends Model
         $bytes = $this->size;
 
         if ($bytes >= 1024 * 1024 * 1024) {
-            return number_format($bytes / (1024 * 1024 * 1024), 2, ',', '.') . ' GB';
+            return number_format($bytes / (1024 * 1024 * 1024), 2, ',', '.').' GB';
         }
         if ($bytes >= 1024 * 1024) {
-            return number_format($bytes / (1024 * 1024), 1, ',', '.') . ' MB';
+            return number_format($bytes / (1024 * 1024), 1, ',', '.').' MB';
         }
         if ($bytes >= 1024) {
-            return number_format($bytes / 1024, 1, ',', '.') . ' KB';
+            return number_format($bytes / 1024, 1, ',', '.').' KB';
         }
 
-        return $bytes . ' B';
+        return $bytes.' B';
     }
 
     protected static array $previewableMimeTypes = [
@@ -204,5 +204,4 @@ class File extends Model
     {
         return $this->hasOne(FileScan::class)->latestOfMany();
     }
-
 }

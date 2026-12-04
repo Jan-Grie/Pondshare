@@ -1,9 +1,8 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { SearchCommand } from '@/components/SearchCommand';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType } from '@/types';
 import AppearanceToggleDropdown from './appearance-dropdown';
-import { SearchCommand } from '@/components/SearchCommand';
-
 
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -19,7 +18,6 @@ export function AppSidebarHeader({
                     <SearchCommand />
                     <AppearanceToggleDropdown />
                 </div>
-
             </div>
         </header>
     );
