@@ -132,7 +132,9 @@
         "status_warning": "Veraltet",
         "status_critical": "Kritisch",
         "status_unknown": "Unbekannt",
-        "unknown": "Unbekannt"
+        "unknown": "Unbekannt",
+        "recovery_codes_region": "Wiederherstellungs-Codes",
+        "recovery_codes_loading": "Wiederherstellungs-Codes werden geladen"
     },
     "file_security": {
         "title": "Datei-Sicherheit",

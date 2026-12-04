@@ -97,7 +97,7 @@ class BinController extends Controller
         $pond->forceDelete();
 
         return Redirect::route('bin.index')
-            ->with('success',  __('messages.pond_deleted'));
+            ->with('success',  __('Pond permanently deleted.'));
 
     }
 
@@ -115,7 +115,7 @@ class BinController extends Controller
         $pond->restore();
 
         return Redirect::route('bin.index')
-            ->with('success', __('messages.pond_restored'));
+            ->with('success', __('Pond restored.'));
     }
 
 
@@ -126,7 +126,7 @@ class BinController extends Controller
 
         $file->restore();
 
-        return back()->with('success', __('messages.file_restored'));
+        return back()->with('success', __('File restored successfully.'));
     }
 
     /**
@@ -144,7 +144,7 @@ class BinController extends Controller
         //Permanently delete from database
         $file->forceDelete();
 
-        return back()->with('success', __('messages.file_deleted'));
+        return back()->with('success', __('File permanently deleted.'));
     }
 
 

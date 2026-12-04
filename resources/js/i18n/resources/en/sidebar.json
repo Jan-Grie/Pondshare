@@ -3,5 +3,6 @@
     "ponds_title": "My Ponds",
     "usage_title": "Usage",
     "bin_title": "Bin",
-    "security_title": "File Security"
+    "security_title": "File Security",
+    "group_label": "Platform"
 }

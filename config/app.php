@@ -85,6 +85,14 @@ return [
 
     'locale' => env('APP_LOCALE', 'en'),
 
+    /*
+    | Sprachen, die die Anwendung ausliefert. Massgeblich fuer die
+    | Middleware SetLocale und fuer die Auswahl im Profil. Eine Sprache
+    | gehoert erst hier hinein, wenn lang/<code>/ und die JSON-Dateien
+    | unter resources/js/i18n/resources/<code>/ vollstaendig sind.
+    */
+    'supported_locales' => ['en', 'de', 'nl'],
+
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),

@@ -132,7 +132,9 @@
         "status_warning": "Outdated",
         "status_critical": "Critical",
         "status_unknown": "Unknown",
-        "unknown": "Unknown"
+        "unknown": "Unknown",
+        "recovery_codes_region": "Recovery codes",
+        "recovery_codes_loading": "Loading recovery codes"
     },
     "file_security": {
         "title": "File Security",

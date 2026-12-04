@@ -132,7 +132,9 @@
         "status_warning": "Verouderd",
         "status_critical": "Kritiek",
         "status_unknown": "Onbekend",
-        "unknown": "Onbekend"
+        "unknown": "Onbekend",
+        "recovery_codes_region": "Herstelcodes",
+        "recovery_codes_loading": "Herstelcodes worden geladen"
     },
     "file_security": {
         "title": "Bestandsbeveiliging",

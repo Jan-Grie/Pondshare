@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,10 +12,24 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Support\Str;
 
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, HasLocalePreference
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * Sprache, in der dieser Nutzer angeschrieben wird.
+     *
+     * Laravel fragt das bei `Mail::to($user)` von selbst ab. Ohne diese
+     * Methode ginge eine Einladung in der Sprache dessen hinaus, der sie
+     * ausloest — nicht in der des Empfaengers.
+     */
+    public function preferredLocale(): ?string
+    {
+        return in_array($this->locale, config('app.supported_locales', []), true)
+            ? $this->locale
+            : null;
+    }
 
     /**
      * The attributes that are mass assignable.

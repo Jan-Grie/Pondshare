@@ -1,116 +1,97 @@
 {
-  "app_name": "Pondshare",
-
-  "storage_full": "Storage Full",
-  "storage_almost_full": "Storage Almost Full",
-  "almost": "almost",
-  "storage_warning": "Your storage is {{percent}}% full{{almost}}. Please consider deleting files to free up space.",
-
-  "actions": {
-    "save": "Save",
-    "saving": "Saving...",
-    "cancel": "Cancel",
-    "close": "Close",
-    "create": "Create",
-    "update": "Update",
-    "edit": "Edit",
-    "delete": "Delete",
-    "confirm": "Confirm",
-    "copy": "Copy",
-    "share": "Share",
-    "retry": "Retry",
-    "back": "Back",
-    "next": "Next",
-    "continue": "Continue",
-    "previous": "Previous",
-    "home": "Go to Homepage" 
-  },
-
-  "states": {
-    "loading": "Loading...",
-    "processing": "Processing...",
-    "empty": "No entries available",
-    "none": "None",
-    "active": "Active",
-    "inactive": "Inactive"
-  },
-
-  "dialogs": {
-    "are_you_sure": "Are you sure?",
-    "this_action_cannot_be_undone": "This action cannot be undone."
-  },
-
-  "feedback": {
-    "copied": "Copied to clipboard!",
-    "error": "An error occurred.",
-    "success": "Operation completed successfully.",
-    "unexpected_error": "An unexpected error occurred.",
-    "saving_failed": "Saving failed."
-  },
-
-  "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} entries",
-    "empty": "No entries found"
-
-  },
-
-  "form": {
-    "required": "Required",
-    "optional": "Optional",
-    "search": "Search...",
-    "name": "Name"
-  }, 
-
-  "previewDialog": {
-      "description": "Preview – close the dialog to return.",
-      "unsupported_file_type": "Preview not available for this file type."
-  },
-
-  "search": {
-    "placeholder": "Search...",
-    "loading": "Searching...",
-    "no_results": "No results found.",
-    "items": {
-      "link": "Link",
-      "upload_link": "Upload link"
+    "app_name": "Pondshare",
+    "storage_full": "Storage Full",
+    "storage_almost_full": "Storage Almost Full",
+    "almost": "almost",
+    "storage_warning": "Your storage is {{percent}}% full{{almost}}. Please consider deleting files to free up space.",
+    "actions": {
+        "save": "Save",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "close": "Close",
+        "create": "Create",
+        "update": "Update",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirm": "Confirm",
+        "copy": "Copy",
+        "share": "Share",
+        "retry": "Retry",
+        "back": "Back",
+        "next": "Next",
+        "continue": "Continue",
+        "previous": "Previous",
+        "home": "Go to Homepage"
     },
-    "sections": {
-      "navigation": "Navigation",
-      "ponds": "Ponds",
-      "files": "Files",
-      "links": "Links",
-      "upload_links": "Upload Links",
-      "users": "Users"
+    "states": {
+        "loading": "Loading...",
+        "processing": "Processing...",
+        "empty": "No entries available",
+        "none": "None",
+        "active": "Active",
+        "inactive": "Inactive"
+    },
+    "dialogs": {
+        "are_you_sure": "Are you sure?",
+        "this_action_cannot_be_undone": "This action cannot be undone."
+    },
+    "feedback": {
+        "copied": "Copied to clipboard!",
+        "error": "An error occurred.",
+        "success": "Operation completed successfully.",
+        "unexpected_error": "An unexpected error occurred.",
+        "saving_failed": "Saving failed."
+    },
+    "pagination": {
+        "showing": "Showing {{start}}–{{end}} of {{total}} entries",
+        "empty": "No entries found"
+    },
+    "form": {
+        "required": "Required",
+        "optional": "Optional",
+        "search": "Search...",
+        "name": "Name"
+    },
+    "previewDialog": {
+        "description": "Preview – close the dialog to return.",
+        "unsupported_file_type": "Preview not available for this file type."
+    },
+    "search": {
+        "placeholder": "Search...",
+        "loading": "Searching...",
+        "no_results": "No results found.",
+        "items": {
+            "link": "Link",
+            "upload_link": "Upload link"
+        },
+        "sections": {
+            "navigation": "Navigation",
+            "ponds": "Ponds",
+            "files": "Files",
+            "links": "Links",
+            "upload_links": "Upload Links",
+            "users": "Users"
+        },
+        "file_icon_alt": "File icon"
+    },
+    "user_menu": {
+        "settings": "Settings",
+        "log_out": "Log out",
+        "navigation_menu": "Navigation Menu"
+    },
+    "download": {
+        "title": "Download",
+        "preparing": "Preparing download…",
+        "loading": "Your file is being loaded.",
+        "started": "Download started",
+        "in_progress": "The file is being downloaded."
+    },
+    "zip_download": {
+        "preparing": "Preparing ZIP download…",
+        "loading": "Your ZIP archive is being generated.",
+        "error": "ZIP download failed",
+        "error_description": "The ZIP file could not be created. Please try again later.",
+        "success": "ZIP download started",
+        "success_description": "Your ZIP file is being downloaded."
     }
-  },
-
-  "user_menu": {
-    "settings": "Settings",
-    "log_out": "Log out",
-    "navigation_menu": "Navigation Menu"
-  },
-
-  "download": {
-    "title": "Download",
-    "preparing": "Preparing download…",
-    "loading": "Your file is being loaded.",
-    "started": "Download started",
-    "in_progress": "The file is being downloaded."
-  },
-
-  "zip_download": {
-    "preparing": "Preparing ZIP download…",
-    "loading": "Your ZIP archive is being generated.",
-    "error": "ZIP download failed",
-    "error_description": "The ZIP file could not be created. Please try again later.",
-    "success": "ZIP download started",
-    "success_description": "Your ZIP file is being downloaded."
-  }
-
-
-
-
-
-
 }
-

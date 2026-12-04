@@ -136,7 +136,7 @@ export function SearchCommand({ className }: SearchCommandProps) {
                                 {results.files.map((f) => (
                                     <CommandItem key={`file-${f.id}`} asChild onSelect={() => setOpen(false)}>
                                     <Link href={`/ponds/${f.pond_id}?file=${encodeURIComponent(`${f.name}.${f.extension}`)}`} className="cursor-pointer">
-                                        <img src={getFileIconPath(f.extension)} alt="File Icon" className="mr-2 h-6 w-6" />
+                                        <img src={getFileIconPath(f.extension)} alt={t("common:search.file_icon_alt")} className="mr-2 h-6 w-6" />
                                         {f.name}{f.extension ? `.${f.extension}` : ""}
                                         {f.pond_name ? ` · ${f.pond_name}` : ""}
                                     </Link>

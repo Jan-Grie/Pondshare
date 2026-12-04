@@ -238,7 +238,7 @@ class PondController extends Controller
         ));
 
         return Redirect::route("ponds.show", $pond->id)
-            ->with('success', __('messages.pond_updated'));
+            ->with('success', __('Pond updated.'));
     }
 
 }
