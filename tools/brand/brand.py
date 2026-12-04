@@ -8,7 +8,10 @@ import os
 
 from PIL import Image, ImageDraw
 
-OUT = "./public"
+# Relativ zum Projekt, nicht zum Rechner, auf dem es zufaellig einmal lief.
+WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+OUT = os.path.join(WURZEL, "public")
 BRAND = os.path.join(OUT, "brand")
 os.makedirs(BRAND, exist_ok=True)
 

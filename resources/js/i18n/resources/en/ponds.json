@@ -213,7 +213,7 @@
             "label": "Recipients",
             "column": "Recipients",
             "hint": "Add addresses and each one gets its own link — so you can see who opened it and revoke individual access.",
-            "email_placeholder": "address@client.com",
+            "email_placeholder": "address@example.com",
             "name_placeholder": "Name (optional)",
             "invalid_email": "That does not look like a valid address.",
             "duplicate": "That address is already in the list.",

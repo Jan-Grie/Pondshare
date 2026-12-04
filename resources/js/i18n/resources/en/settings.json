@@ -250,7 +250,7 @@
         "link_saved": "Saved",
         "mail_test_title": "Check mail delivery",
         "mail_test_description": "Sends a test message. If delivery fails, the error appears right here — invitations otherwise go through the queue and fail unnoticed.",
-        "mail_test_placeholder": "your@address.com",
+        "mail_test_placeholder": "your@example.com",
         "mail_test_button": "Send test email",
         "mail_test_queued": "Test email sent. Check your inbox — and the spam folder.",
         "branding_title": "Appearance",

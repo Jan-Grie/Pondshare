@@ -54,11 +54,15 @@ x-app: &app
     # Wird nur angelegt, solange es ueberhaupt keinen Nutzer gibt. Beim ersten
     # Anmelden verlangt die Anwendung ein neues Passwort.
     #
-    # Bei einer oeffentlich erreichbaren Installation ADMIN_PASSWORD setzen:
-    # Zwischen erstem Start und erster Anmeldung steht der Zugang sonst jedem
-    # offen, der die Adresse kennt.
+    # Ohne gesetztes ADMIN_PASSWORD erzeugt die Einrichtung ein zufaelliges
+    # und gibt es einmalig im Protokoll aus:
+    #
+    #   docker compose logs init
+    #
+    # Hier stand bis Dezember 2026 "admin" als Vorgabe. Ein bekanntes
+    # Vorgabepasswort braucht keinen Angriff, nur den richtigen Zeitpunkt.
     ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@admin}
-    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
 
     # --- Mailversand (optional) ---------------------------------------------
     # Ohne MAIL_HOST schreibt Laravel Mails in die Logdatei, statt sie zu
@@ -175,6 +179,11 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-pondshare}
       POSTGRES_USER: ${POSTGRES_USER:-pondshare}
+      # Die Datenbank haengt nur am internen Netz, es gibt keinen
+      # ports-Eintrag. Von aussen ist sie damit nicht erreichbar. Setze
+      # POSTGRES_PASSWORD trotzdem, bevor der Stack das erste Mal startet —
+      # spaeter aendert Postgres das Passwort eines bestehenden Volumes
+      # nicht mehr von selbst.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pondshare}
     volumes:
       - postgres:/var/lib/postgresql/data

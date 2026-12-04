@@ -213,7 +213,7 @@
             "label": "Ontvangers",
             "column": "Ontvangers",
             "hint": "Voeg adressen toe en iedereen krijgt een eigen link — zo zie je wie geopend heeft en kun je toegang per persoon intrekken.",
-            "email_placeholder": "adres@klant.nl",
+            "email_placeholder": "adres@example.com",
             "name_placeholder": "Naam (optioneel)",
             "invalid_email": "Dat lijkt geen geldig adres.",
             "duplicate": "Dat adres staat al in de lijst.",

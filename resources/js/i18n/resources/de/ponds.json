@@ -213,7 +213,7 @@
             "label": "Empfänger",
             "column": "Empfänger",
             "hint": "Trage Adressen ein, dann bekommt jede ihre eigene Adresse — so siehst du, wer geöffnet hat, und kannst einzelne Zugänge sperren.",
-            "email_placeholder": "adresse@kunde.de",
+            "email_placeholder": "adresse@example.com",
             "name_placeholder": "Name (optional)",
             "invalid_email": "Das sieht nicht nach einer gültigen Adresse aus.",
             "duplicate": "Diese Adresse steht schon in der Liste.",

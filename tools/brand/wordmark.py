@@ -5,8 +5,12 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.misc.transform import Transform
+import os
 
-SRC = "./public/fonts/instrument-sans-latin.woff2"
+# Relativ zum Projekt, nicht zum Rechner, auf dem es zufaellig einmal lief.
+WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+SRC = os.path.join(WURZEL, "public/fonts/instrument-sans-latin.woff2")
 TEXT = "Pondshare"
 TRACKING = -0.025  # -2,5 % laut Styleguide
 
