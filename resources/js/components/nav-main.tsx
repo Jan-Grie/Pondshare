@@ -15,24 +15,35 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     const { t } = useTranslation();
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>{t('sidebar:group_label')}</SidebarGroupLabel>
+            <SidebarGroupLabel className="text-small">
+                {t('sidebar:group_label')}
+            </SidebarGroupLabel>
             <SidebarMenu>
-                {items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={page.url.startsWith(
-                                resolveUrl(item.href),
-                            )}
-                            tooltip={{ children: item.title }}
-                        >
-                            <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+                {items.map((item) => {
+                    // "/" trifft sonst auf jede Adresse zu, und das
+                    // Dashboard bliebe ueberall hervorgehoben.
+                    const ziel = resolveUrl(item.href);
+                    const aktiv =
+                        ziel === '/'
+                            ? page.url === '/'
+                            : page.url.startsWith(ziel);
+
+                    return (
+                        <SidebarMenuItem key={item.title}>
+                            <SidebarMenuButton
+                                asChild
+                                isActive={aktiv}
+                                tooltip={{ children: item.title }}
+                                className="data-[active=true]:ps-kachel text-body data-[active=true]:font-medium"
+                            >
+                                <Link href={item.href} prefetch>
+                                    {item.icon && <item.icon />}
+                                    <span>{item.title}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    );
+                })}
             </SidebarMenu>
         </SidebarGroup>
     );

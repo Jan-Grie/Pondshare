@@ -1,4 +1,3 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -10,21 +9,29 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
-import { index as PondIdex } from '@/routes/ponds';
-import { usage } from "@/routes"
+import { dashboard, usage } from '@/routes';
 import { index as BinIndex } from '@/routes/bin';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, FolderOpen, FileChartPie, Trash2 } from 'lucide-react';
-import AppLogo from './app-logo';
+import { index as PondIdex } from '@/routes/ponds';
+import { type NavItem, type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    FileChartPie,
+    FileLock,
+    FolderOpen,
+    LayoutGrid,
+    Trash2,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-
-
+import AppLogo from './app-logo';
 
 export function AppSidebar() {
     const { t } = useTranslation();
+    const { auth } = usePage<SharedData>().props;
+    const isAdmin = auth?.user?.role_id === 1;
 
+    // Dieselben Punkte in derselben Reihenfolge wie in der Kopfleiste.
+    // Vorher fehlte hier die Datei-Sicherheit ganz: Wer die Seitenleiste
+    // gewaehlt hatte, kam als Administrator nicht mehr hin.
     const mainNavItems: NavItem[] = [
         {
             title: t('sidebar:dashboard_title'),
@@ -41,24 +48,19 @@ export function AppSidebar() {
             href: usage(),
             icon: FileChartPie,
         },
+        ...(isAdmin
+            ? [
+                  {
+                      title: t('sidebar:security_title'),
+                      href: '/admin/file-security',
+                      icon: FileLock,
+                  },
+              ]
+            : []),
         {
             title: t('sidebar:bin_title'),
             href: BinIndex(),
             icon: Trash2,
-        }
-
-    ];
-
-    const footerNavItems: NavItem[] = [
-        {
-            title: 'Repository',
-            href: 'https://github.com/laravel/react-starter-kit',
-            icon: Folder,
-        },
-        {
-            title: 'Documentation',
-            href: 'https://laravel.com/docs/starter-kits#react',
-            icon: BookOpen,
         },
     ];
 
@@ -67,9 +69,13 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="hover:bg-transparent active:bg-transparent"
+                        >
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                <AppLogo className="text-base" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -80,8 +86,11 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
+            {/* Hier standen bis Dezember 2026 "Repository" und
+                "Documentation" — Verweise aus dem Laravel-Geruest, die auf
+                laravel/react-starter-kit zeigten und mit Pondshare nichts zu
+                tun hatten. */}
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

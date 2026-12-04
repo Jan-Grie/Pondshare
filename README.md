@@ -1,117 +1,173 @@
-# Pondshare — Portainer / Docker Deployment
+# Pondshare
 
-Diese README fasst das Portainer-One-Click-Deploy und das Erstellen eines Docker-Images für Harbor zusammen.
+Self-hosted file sharing for agencies and teams. Put files in a pond, hand
+out a link, get files back — the recipient never needs an account.
 
-Zusammenfassung:
-- Open-Source
-- eigenes Docker Image
-- Portainer One-Click-Deploy
-- Laravel + Queue + Reverb
-- PostgreSQL (pgvector)
-- ClamAV
-- kein SSH nötig
-
-## Voraussetzungen
-- Docker Engine ≥ 24
-- Portainer CE oder BE
-- Freie Ports: 80 (HTTP), 8080 (Reverb)
-- Mindestens 2 GB RAM
-
-## Architektur
-Container:
-- app – Laravel Application (PHP-FPM)
-- nginx – Webserver
-- queue – Laravel Queue Worker
-- reverb – Laravel Reverb Server
-- postgres – Datenbank (pgvector/pgvector:pg17)
-- clamav – Virenscanner
-
-## Portainer: Stack (kurz)
-1. Portainer öffnen → Stacks → Add Stack → Web editor
-2. Stack-Name z. B. `laravel-app`
-3. Compose in den Web-Editor einfügen (siehe unten)
-
-(Die vollständige Compose-Konfiguration siehe im ursprünglichen Text; Portainer-kompatible Compose-Version: `3.9`)
-
-### Wichtige Variablen
-Pflicht:
-- `APP_URL`
-- `DB_PASSWORD`
-- `POSTGRES_PASSWORD`
-
-Mailversand (fuer Empfaenger-Links noetig):
-- `MAIL_HOST`
-- `MAIL_PORT`
-- `MAIL_USERNAME`
-- `MAIL_PASSWORD`
-- `MAIL_FROM_ADDRESS`
-
-Ohne diese Angaben landen Einladungen nur im Log. Die Werte muessen sowohl
-beim `app`- als auch beim `queue`-Container stehen — versendet wird vom
-Queue-Worker.
-
-Optional:
-- `DEFAULT_USER_QUOTA_GB` — Standard-Kontingent je Nutzer in GB, `0` = unbegrenzt
-
-Reverb (einmalig):
-- `REVERB_APP_KEY`
-- `REVERB_APP_SECRET`
-
-APP_KEY: leer lassen → wird beim ersten Start automatisch generiert
-
-## Nginx (Container) — wichtig für Reverb / WebSockets
-Die Weiterleitung `/app` auf den Reverb-Server MUSS im Container-Nginx passieren. Beispielkonfiguration liegt in `docker/nginx/default.conf`.
-
-## ClamAV
-ClamAV ist erreichbar unter `clamav:3310`.
-Beispiel: `new \\Xenolope\\Quahog\\Client('clamav', 3310);`
-
-## Dateien im Repo
-- [docker/Dockerfile](docker/Dockerfile)
-- [docker/entrypoint.sh](docker/entrypoint.sh)
-- [docker/nginx/default.conf](docker/nginx/default.conf)
-
-## Image bauen & zu Harbor pushen (Terminal)
-Ersetze `HARBOR_HOST`, `PROJECT`, `REPO` und `TAG` durch deine Werte.
-
-1) Auf dem Build-Rechner: Harbor Login
-
-```sh
-docker login HARBOR_HOST
-# Beispiel: docker login harbor.example.com
-```
-
-2) Image bauen (einfach)
-
-```sh
-docker build -t HARBOR_HOST/PROJECT/REPO:TAG -f docker/Dockerfile .
-# Beispiel: docker build -t harbor.example.com/library/pondshare:latest -f docker/Dockerfile .
-```
-
-3) Image pushen
-
-```sh
-docker push HARBOR_HOST/PROJECT/REPO:TAG
-# Beispiel: docker push harbor.example.com/library/pondshare:latest
-```
-
-Optional: Multi-arch / Buildx + Push (empfohlen für Produktions-Images)
-
-```sh
-docker buildx create --use --name buildx_builder
-docker buildx build --platform linux/amd64,linux/arm64 -t HARBOR_HOST/PROJECT/REPO:TAG --push -f docker/Dockerfile .
-```
-
-Hinweis: Wenn du `--push` mit buildx nutzt, wird das Image direkt in das Registry gepusht.
-
-## Hinweise
-- Setze `APP_KEY` in Portainer nur, wenn du denselben Key in allen Containern verwenden willst. Besser: leer lassen und das `entrypoint.sh` erzeugt einen Key beim ersten Start.
-- Niemals Secrets im Git-Repo committen.
-- Postgres-Volume regelmäßig sichern (`pg_dump` oder Volume-Backup).
-
-## Nächste Schritte (optional)
-- Ich kann dir eine `entrypoint.sh`-Erklärung, ein Nginx-Config-Diagramm oder eine GitHub Action zum Image-Build liefern.
+Pondshare is a Laravel 12 and React 19 application that ships as a single
+Docker image. It runs on your own server, stores files on your own disk, and
+scans every upload for viruses if you want it to.
 
 ---
 
-Wenn du willst, führe ich jetzt noch eine Beispiel-GitHub-Action für den automatischen Build+Push zu Harbor nach jedem Tag/Push ein.
+## What it does
+
+**Ponds.** A pond is a space for one project's files, shared with exactly the
+people who belong to it. Private by default, or open to everyone on the
+installation.
+
+**Links instead of accounts.** One link type covers both directions: it can
+allow downloads, uploads, or both. Protect it with a password, give it an
+expiry date, or address it to named recipients — each of whom gets their own
+link, so you can see who opened it and revoke access individually.
+
+**Virus scanning.** Every upload is checked by ClamAV in the background.
+Infected files are blocked from download and listed for an administrator.
+Optional — Pondshare runs fine without it.
+
+**Large files.** Uploads are split into chunks, so a 5 GB video survives a
+flaky connection. Progress, speed and remaining time are shown live over a
+WebSocket.
+
+**Recovery.** Deleted ponds and files go to a bin and stay restorable for
+30 days.
+
+**Single sign-on.** Microsoft Entra and Google Workspace, alongside ordinary
+password login. The first person to sign in can become the administrator, so
+an SSO-only installation never needs a password account at all.
+
+**Your branding.** Name, logo, background image and primary colour are set in
+the interface. Pondshare derives the rest of the palette and warns you when a
+colour does not carry readable text.
+
+Interface and emails are available in German, English and Dutch, following
+each user's own language setting.
+
+---
+
+## Requirements
+
+- Docker Engine 24 or newer
+- 2 GB RAM, plus about 1 GB more if you enable ClamAV
+- A reverse proxy terminating TLS (Pondshare serves plain HTTP on its port)
+
+---
+
+## Getting started
+
+```sh
+curl -O https://raw.githubusercontent.com/Jan-Grie/Pondshare/main/docker-compose.yml
+```
+
+Set at least `APP_URL`, then:
+
+```sh
+APP_URL=https://pondshare.example.com docker compose up -d
+```
+
+The first start creates the application key, runs the migrations and seeds an
+administrator. **The password is printed once** — read it from the log:
+
+```sh
+docker compose logs app
+```
+
+Then open `APP_URL` and change it.
+
+To enable virus scanning, start the stack with the `clamav` profile:
+
+```sh
+COMPOSE_PROFILES=clamav docker compose up -d
+```
+
+---
+
+## Configuration
+
+Everything is set through environment variables. `.env.example` documents all
+of them; these are the ones that matter most.
+
+| Variable | Meaning |
+| --- | --- |
+| `APP_URL` | Required. The address the application is reached at. |
+| `HTTP_PORT` | Host port for the web server. Default `8080`. |
+| `POSTGRES_PASSWORD` | Set it before the first start — Postgres will not change it later. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First account. Leave the password empty and one is generated. |
+| `DEFAULT_USER_QUOTA_GB` | Storage per user. `0` means unlimited. |
+| `MAIL_*` | Needed for recipient invitations. Without it, invitations only reach the log. |
+| `CLAMAV_ENABLED` | Turn virus scanning on. Needs the `clamav` profile. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Sign-in with Google. The button appears once all three are set. |
+| `AZURE_*` | Sign-in with Microsoft Entra. |
+| `SSO_BOOTSTRAP_ADMIN` | Skip the password administrator; the first SSO sign-in becomes one instead. |
+| `ALLOW_ACCOUNT_DELETION` | Whether users may delete their own account. |
+
+`APP_KEY` is generated on first start and kept in the storage volume. Set it
+yourself only if you are restoring an existing installation — a different key
+makes stored secrets unreadable.
+
+See [docs/GOOGLE-WORKSPACE-SETUP.md](docs/GOOGLE-WORKSPACE-SETUP.md) for the
+Google Cloud side of single sign-on.
+
+---
+
+## How it is put together
+
+One image, several roles. The command decides which one a container takes:
+
+| Role | Does |
+| --- | --- |
+| `web` (default) | nginx and PHP-FPM under supervisord |
+| `queue` | Virus scans, ZIP archives, mail |
+| `reverb` | WebSockets for upload progress and notifications |
+| `scheduler` | Bin cleanup, signature refresh, abandoned uploads |
+
+Alongside them run `postgres:17-alpine` and, optionally,
+`clamav/clamav:stable`.
+
+Keeping the code inside the image rather than in a shared volume means an
+update replaces it wholesale. Only `storage` is a volume, so deleted files
+actually disappear instead of lingering from the previous version.
+
+The scheduler is easy to forget and silent when missing. *Settings → System
+management → Installation* shows whether it is running.
+
+---
+
+## Development
+
+```sh
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+composer run dev
+```
+
+`composer run dev` starts the server, the queue worker and Vite together.
+Add `composer run dev:ssr` if you need Reverb as well.
+
+```sh
+npm run types        # TypeScript
+npm run lint         # ESLint
+npm run format       # Prettier
+vendor/bin/pint      # PHP
+```
+
+Frontend and backend are joined by Inertia — there is no separate API.
+Controllers return Inertia responses that render React pages. The design
+follows the Pondshare style guide; the tokens live in
+`resources/css/app.css`.
+
+---
+
+## Images
+
+Published to `ghcr.io/jan-grie/pondshare` for `linux/amd64` and
+`linux/arm64`. `latest` follows the default branch; releases are tagged by
+version. Pin a version in production and update deliberately.
+
+---
+
+## Licence
+
+MIT.

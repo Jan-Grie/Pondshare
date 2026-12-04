@@ -61,7 +61,7 @@ x-app: &app
     # Ohne gesetztes ADMIN_PASSWORD erzeugt die Einrichtung ein zufaelliges
     # und gibt es einmalig im Protokoll aus:
     #
-    #   docker compose logs init
+    #   docker compose logs app
     #
     # Hier stand bis Dezember 2026 "admin" als Vorgabe. Ein bekanntes
     # Vorgabepasswort braucht keinen Angriff, nur den richtigen Zeitpunkt.
