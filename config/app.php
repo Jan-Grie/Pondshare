@@ -22,6 +22,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Fassung dieser Installation
+    |--------------------------------------------------------------------------
+    |
+    | Der Veröffentlichungslauf legt beides beim Bauen als Umgebungsvariable
+    | ins Image; die Systemverwaltung zeigt es an.
+    |
+    | Bewusst hier und nicht per env() im Controller: Der Entrypoint ruft
+    | `config:cache` auf, und danach gibt env() ausserhalb der
+    | Konfigurationsdateien nur noch null zurück. Die Fassung stünde dort
+    | also für immer auf "unbekannt".
+    |
+    */
+
+    'version' => env('APP_VERSION'),
+
+    'commit' => env('APP_COMMIT'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

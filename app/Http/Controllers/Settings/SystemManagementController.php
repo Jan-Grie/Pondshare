@@ -90,8 +90,12 @@ class SystemManagementController extends Controller
         return Inertia::render('settings/system-management', [
             'installation' => [
                 // Von der Veröffentlichung ins Image gelegt; lokal leer.
-                'version' => env('APP_VERSION') ?: null,
-                'commit' => env('APP_COMMIT') ? substr(env('APP_COMMIT'), 0, 7) : null,
+                // Über config(), nicht env(): Der Entrypoint ruft
+                // `config:cache` auf, danach liefert env() hier nur noch null.
+                'version' => config('app.version') ?: null,
+                'commit' => config('app.commit')
+                    ? substr((string) config('app.commit'), 0, 7)
+                    : null,
                 'php' => PHP_VERSION,
                 'laravel' => app()->version(),
                 'database' => config('database.default'),
