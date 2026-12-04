@@ -1,12 +1,7 @@
-import AppLogo from '@/components/app-logo';
+import AppLogoIcon from '@/components/app-logo-icon';
 import BrandBackground from '@/components/brand-background';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import PoweredBy from '@/components/powered-by';
+import { Card, CardContent } from '@/components/ui/card';
 import { home } from '@/routes';
 import { Link } from '@inertiajs/react';
 import { type PropsWithChildren } from 'react';
@@ -22,29 +17,37 @@ export default function AuthCardLayout({
 }>) {
     // Hell: Nebel als Flaeche, weisse Karte darauf.
     // Dunkel: Nacht als Grund, die Karte uebernimmt Moorgrund.
+    //
+    // Aufbau wie auf den Freigabeseiten des App-Designs: Zeichen, Titel und
+    // Satz mittig in der Karte, darunter das Formular. Die Absende-Schaltfläche
+    // steht dort auf 40 px — einmal hier gesetzt, statt in jedem der zehn
+    // Anmeldeformulare dieselbe Klasse zu wiederholen.
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
             <BrandBackground />
-            <div className="flex w-full max-w-md flex-col gap-6">
-                <Link
-                    href={home()}
-                    className="flex items-center gap-2 self-center font-medium"
-                >
-                    <AppLogo className="text-2xl" />
-                </Link>
 
-                <div className="flex flex-col gap-6">
-                    <Card className="rounded-xl">
-                        <CardHeader className="px-10 pt-8 pb-0 text-center">
-                            <CardTitle className="text-xl">{title}</CardTitle>
-                            <CardDescription>{description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="px-10 py-8">
-                            {children}
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
+            <Card className="w-full max-w-md">
+                <CardContent className="px-8 py-8 [&_button[type=submit]]:h-10">
+                    <div className="flex flex-col items-center gap-4 text-center">
+                        <Link href={home()} aria-label={title}>
+                            <AppLogoIcon className="size-14" />
+                        </Link>
+
+                        <div className="space-y-2">
+                            <h1 className="text-h2 text-foreground">{title}</h1>
+                            {description && (
+                                <p className="text-body text-muted-foreground">
+                                    {description}
+                                </p>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="mt-6">{children}</div>
+                </CardContent>
+            </Card>
+
+            <PoweredBy />
         </div>
     );
 }

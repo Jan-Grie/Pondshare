@@ -1,5 +1,6 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import BrandBackground from '@/components/brand-background';
+import { PondTile } from '@/components/icon-tile';
 import InputError from '@/components/input-error';
 import PoweredBy from '@/components/powered-by';
 import { Button } from '@/components/ui/button';
@@ -9,74 +10,106 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { verifyPassword } from '@/routes/shares';
 import { Form, Head } from '@inertiajs/react';
-import { Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface SharePasswordProps {
     token: string;
+    pond_name?: string | null;
+    owner_name?: string | null;
+    expires_at?: string | null;
 }
 
-export default function SharePassword({ token }: SharePasswordProps) {
-    const { t } = useTranslation('public');
+export default function SharePassword({
+    token,
+    pond_name,
+    owner_name,
+    expires_at,
+}: SharePasswordProps) {
+    const { t, i18n } = useTranslation('public');
+
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
             <BrandBackground />
             <Head title={t('share.password.title')} />
-            <div className="flex w-full max-w-md flex-col gap-6">
-                <div className="flex items-center gap-2 self-center font-medium">
-                    <div className="flex h-9 w-9 items-center justify-center">
-                        <AppLogoIcon className="size-9" />
-                    </div>
-                </div>
 
-                <Card className="rounded-xl">
-                    <CardContent className="px-10 py-8">
-                        <div className="mb-6 flex flex-col items-center gap-3 text-center">
-                            <Lock className="h-12 w-12 text-muted-foreground" />
-                            <div>
-                                <h1 className="text-xl font-semibold">
-                                    {t('share.password.title')}
-                                </h1>
-                                <p className="mt-1 text-sm text-muted-foreground">
-                                    {t('share.password.description')}
+            <Card className="w-full max-w-md">
+                <CardContent className="px-8 py-8">
+                    <div className="flex flex-col items-center gap-4 text-center">
+                        <AppLogoIcon className="size-14" />
+
+                        <div className="space-y-2">
+                            <h1 className="text-h2 text-foreground">
+                                {owner_name
+                                    ? t('share.password.shared_by', {
+                                          name: owner_name,
+                                      })
+                                    : t('share.password.title')}
+                            </h1>
+                            <p className="text-body text-muted-foreground">
+                                {t('share.password.description_short')}
+                            </p>
+                        </div>
+                    </div>
+
+                    {pond_name && (
+                        <div className="mt-6 flex items-center gap-3 rounded-md bg-muted p-3">
+                            <PondTile />
+                            <div className="min-w-0">
+                                <p className="truncate text-body font-semibold text-foreground">
+                                    {pond_name}
                                 </p>
+                                {expires_at && (
+                                    <p className="text-small text-muted-foreground">
+                                        {t('share.valid_until', {
+                                            date: new Date(
+                                                expires_at,
+                                            ).toLocaleDateString(i18n.language),
+                                        })}
+                                    </p>
+                                )}
                             </div>
                         </div>
+                    )}
 
-                        <Form
-                            {...verifyPassword.form(token)}
-                            className="flex flex-col gap-4"
-                        >
-                            {({ processing, errors }) => (
-                                <>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="password">
-                                            {t('share.password.label')}
-                                        </Label>
-                                        <Input
-                                            id="password"
-                                            type="password"
-                                            name="password"
-                                            autoFocus
-                                            required
-                                        />
-                                        <InputError message={errors.password} />
-                                    </div>
-                                    <Button
-                                        type="submit"
-                                        className="w-full"
-                                        disabled={processing}
-                                    >
-                                        {processing && <Spinner />}
-                                        {t('share.password.submit')}
-                                    </Button>
-                                </>
-                            )}
-                        </Form>
-                    </CardContent>
-                </Card>
-            </div>
-            <PoweredBy className="mt-6" />
+                    <Form
+                        {...verifyPassword.form(token)}
+                        className="mt-6 flex flex-col gap-4"
+                    >
+                        {({ processing, errors }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="password">
+                                        {t('share.password.label')}
+                                    </Label>
+                                    <Input
+                                        id="password"
+                                        type="password"
+                                        name="password"
+                                        placeholder={t(
+                                            'share.password.placeholder',
+                                        )}
+                                        autoFocus
+                                        required
+                                    />
+                                    <InputError message={errors.password} />
+                                </div>
+
+                                <Button
+                                    type="submit"
+                                    size="lg"
+                                    className="w-full"
+                                    disabled={processing}
+                                >
+                                    {processing && <Spinner />}
+                                    {t('share.password.open_files')}
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                </CardContent>
+            </Card>
+
+            <PoweredBy />
         </div>
     );
 }

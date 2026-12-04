@@ -37,23 +37,41 @@
         "storage_full_warning_title": "Speicher fast voll!",
         "storage_full_warning_desc": "Du hast nur noch {{free}} übrig. Bitte lösche ältere Dateien oder kontaktiere deinen Administrator.",
         "progress": {
-            "used_percent": "{{percent}} % genutzt"
+            "used_percent": "{{percent}} % belegt"
         },
         "cards": {
             "total_files": "Dateien gesamt",
-            "total_downloads": "Downloads gesamt",
+            "total_downloads": "Downloads",
             "average_file_size": "Ø Dateigröße",
             "largest_file": "Größte Datei",
             "last_upload": "Letzter Upload",
-            "top_file_type": "Beliebtester Dateityp",
+            "top_file_type": "Häufigster Dateityp",
             "active_links": "Aktive Freigabe-Links"
         },
         "stats": {
             "downloads_description": "alle bisherigen Datei-Downloads"
         },
         "charts": {
-            "downloads_per_day": "Tägliche Downloads pro Pond"
-        }
+            "downloads_per_day": "Downloads pro Tag"
+        },
+        "explainer": "Wie viel Speicher belegt ist und wie deine Dateien genutzt werden.",
+        "used_storage": "Belegter Speicher",
+        "legend": {
+            "ponds": "Ponds",
+            "bin": "Papierkorb",
+            "free": "Frei"
+        },
+        "ranges": {
+            "days14": "14 Tage",
+            "days30": "30 Tage",
+            "months12": "12 Monate"
+        },
+        "in_ponds_one": "in {{count}} Pond",
+        "in_ponds_other": "in {{count}} Ponds",
+        "in_last_days": "in den letzten {{count}} Tagen",
+        "file_count_one": "{{count}} Datei",
+        "file_count_other": "{{count}} Dateien",
+        "storage_by_pond": "Speicher nach Pond"
     },
     "expiring_links_heading": "Ablaufende Links",
     "name": "Name",
@@ -66,7 +84,6 @@
     "extend_link": "Link verlängern",
     "day": "Tag",
     "days": "Tage",
-
     "recent_activities_title": "Letzte Aktivitäten",
     "recent_activities_empty": "Keine aktuellen Aktivitäten.",
     "activity": {
@@ -74,5 +91,28 @@
         "pond_deleted": "Pond gelöscht",
         "file_uploaded": "Datei hochgeladen",
         "file_deleted": "Datei gelöscht"
-    }
+    },
+    "greeting": {
+        "morning": "Guten Morgen, {{name}}",
+        "day": "Hallo, {{name}}",
+        "evening": "Guten Abend, {{name}}"
+    },
+    "greeting_subtitle": "Hier ist der Überblick über deine Ponds.",
+    "cards": {
+        "storage": "Speicher",
+        "storage_of": "von {{max}}",
+        "storage_fine": "{{percent}} % belegt – viel Platz frei",
+        "storage_tight": "{{percent}} % belegt – es wird eng",
+        "ponds": "Ponds",
+        "ponds_split": "{{team}} im Team · {{private}} privat",
+        "share_links": "Freigabe-Links",
+        "links_expiring_one": "{{count}} läuft bald ab",
+        "links_expiring_other": "{{count}} laufen bald ab",
+        "upload_links": "Upload-Links",
+        "upload_links_hint": "Kunden können Dateien schicken"
+    },
+    "recent_ponds_title": "Zuletzt genutzte Ponds",
+    "all_ponds": "Alle Ponds",
+    "pond_meta_one": "{{count}} Datei · {{size}}",
+    "pond_meta_other": "{{count}} Dateien · {{size}}"
 }

@@ -25,7 +25,6 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -64,10 +63,17 @@ import {
 
 // Icons
 import {
+    ActivityIcon,
     Check,
     ChevronsUpDown,
+    EllipsisVertical,
     FileIcon,
+    FileMinusIcon,
+    FileUpIcon,
+    FolderMinusIcon,
     FolderOpen,
+    FolderPlusIcon,
+    LinkIcon,
     List,
     Pencil,
     Trash2Icon,
@@ -78,10 +84,24 @@ import {
 } from 'lucide-react';
 
 // Child Components
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { IconTile, PondTile } from '@/components/icon-tile';
 import PreviewDialog from '@/components/PreviewDialog';
+import { Card } from '@/components/ui/card';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getDateFnsLocale } from '@/lib/getDateFnsLocale';
+import { VisibilityBadge } from '@/pages/dashboard/card-list';
+import LinkDialog from '@/pages/ponds/LinkDialog';
 import PondFilesBrowser from '@/pages/ponds/PondFilesBrowser';
 import PondFilesTable from '@/pages/ponds/PondFilesTable';
 import PondLinksTable from '@/pages/ponds/PondLinksTable';
+import { formatDistanceToNow } from 'date-fns';
 
 // Routes
 import { DownloadZipButton } from '@/components/download-zip-button';
@@ -146,10 +166,19 @@ interface AvailableUser {
     email: string;
 }
 
+export interface PondActivityItem {
+    id: number;
+    type: string;
+    description: string;
+    actor: string | null;
+    when: string;
+}
+
 interface PondDetailProps {
     pond: Pond;
     files?: FileItem[];
     links: { items: any[] };
+    activities?: PondActivityItem[];
     collaborators: Collaborator[];
     available_users: AvailableUser[];
     force_password_for_links: boolean;
@@ -451,11 +480,21 @@ export default function PondDetailedPage(props: PondDetailProps) {
         [pond.id, t],
     );
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const {
+        getRootProps,
+        getInputProps,
+        isDragActive,
+        open: openFileDialog,
+    } = useDropzone({
         onDrop,
         multiple: true,
         disabled: uploading || !canWrite,
         maxSize: 5 * 1024 * 1024 * 1024, // 5 GB
+        // Das App-Design setzt zwei eigene Schaltflaechen in die Ablageflaeche.
+        // Ohne noClick wuerde jeder Klick darauf zusaetzlich die Dateiauswahl
+        // oeffnen — einmal vom Knopf, einmal von der Flaeche.
+        noClick: true,
+        noKeyboard: true,
     });
 
     // Ordner lassen sich in die Dropzone ziehen; fuer die Auswahl per Klick
@@ -471,7 +510,36 @@ export default function PondDetailedPage(props: PondDetailProps) {
 
     const [updating, setUpdating] = useState(false);
     const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [deletePondOpen, setDeletePondOpen] = useState(false);
     const [errors, setErrors] = useState<Record<string, string[]>>({});
+
+    // Welcher Reiter offen ist. Die Suche und die Pond-Liste steuern mit
+    // ?tab= oder ?share_link= gezielt einen an — sonst stehen die Dateien
+    // vorn, so wie im App-Design.
+    const [tab, setTab] = useState('files');
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const gewuenscht = params.get('tab');
+
+        if (
+            gewuenscht &&
+            ['files', 'links', 'people', 'activity'].includes(gewuenscht)
+        ) {
+            setTab(gewuenscht);
+            return;
+        }
+
+        if (
+            params.get('share_link') ||
+            params.get('upload_link') ||
+            params.get('link')
+        ) {
+            setTab('links');
+        }
+    }, []);
+
+    const linkCount = props.links?.items?.length ?? 0;
 
     const handleDialogOpenChange = (open: boolean) => {
         setEditDialogOpen(open);
@@ -550,6 +618,51 @@ export default function PondDetailedPage(props: PondDetailProps) {
     // Render
     // -------------------------------------------------------------------------
 
+    // Ansichtswechsel und "Als ZIP" sitzen im App-Design in derselben Zeile
+    // wie Filter beziehungsweise Pfad - deshalb gehen sie als Werkzeugleiste
+    // in die jeweilige Ansicht hinein.
+    const filesToolbar = (
+        <>
+            <div className="inline-flex items-center rounded-md bg-muted p-1">
+                {(
+                    [
+                        ['list', List, 'ponds:details.browser.view_list'],
+                        [
+                            'folders',
+                            FolderOpen,
+                            'ponds:details.browser.view_folders',
+                        ],
+                    ] as const
+                ).map(([wert, Zeichen, schluessel]) => (
+                    <button
+                        key={wert}
+                        type="button"
+                        onClick={() => setFileView(wert)}
+                        aria-pressed={fileView === wert}
+                        title={t(schluessel)}
+                        className={cn(
+                            'flex cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 text-small font-medium transition-colors',
+                            fileView === wert
+                                ? 'bg-background text-foreground shadow-sm'
+                                : 'text-muted-foreground hover:text-foreground',
+                        )}
+                    >
+                        <Zeichen className="size-4" />
+                        <span className="hidden sm:inline">
+                            {t(schluessel)}
+                        </span>
+                    </button>
+                ))}
+            </div>
+
+            <DownloadZipButton
+                pondId={pond.id}
+                pondName={pond.name}
+                disabled={disableDownload}
+            />
+        </>
+    );
+
     const filesView =
         fileView === 'folders' ? (
             <PondFilesBrowser
@@ -559,6 +672,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
                 onPreview={openPreview}
                 onDeleteFile={deleteFileHandler}
                 onPathChange={setUploadTarget}
+                toolbar={filesToolbar}
             />
         ) : (
             <PondFilesTable
@@ -568,24 +682,47 @@ export default function PondDetailedPage(props: PondDetailProps) {
                 onPreview={openPreview}
                 onReloadFiles={onReloadFiles}
                 onDeleteFile={deleteFileHandler}
+                toolbar={filesToolbar}
             />
         );
+
+    const zusammenfassung = (
+        <>
+            {t('ponds:details.summary_files', {
+                count: totalFiles,
+                size: formatBytes(totalSizeBytes),
+            })}
+            {' · '}
+            {t('ponds:details.summary_created', {
+                date: format(new Date(pond.created_at), 'dd.MM.yyyy'),
+                name: pond.owner_name ?? '',
+            })}
+        </>
+    );
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={pond.name} />
 
-            <div className="space-y-10 p-4">
-                {/* -------------------------------------------------------------- */}
-                {/* HEADER */}
-                {/* -------------------------------------------------------------- */}
-                <div className="rounded-2xl border bg-background p-6">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="min-w-0 space-y-1">
-                            <h1 className="flex items-center gap-2 truncate text-3xl font-bold">
-                                <FolderOpen className="h-8 w-8 shrink-0" />
-                                <span className="truncate">{pond.name}</span>
-                            </h1>
+            {/* Der Pfad steht im App-Design direkt ueber der Ueberschrift. */}
+            <Breadcrumbs breadcrumbs={breadcrumbs} />
+
+            {/* -------------------------------------------------------------- */}
+            {/* HEADER */}
+            {/* -------------------------------------------------------------- */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 items-start gap-4">
+                    <IconTile className="size-14 rounded-lg [&>svg]:size-7">
+                        <PondTile bare />
+                    </IconTile>
+
+                    <div className="min-w-0 space-y-2">
+                        <h1 className="truncate text-h1 text-foreground">
+                            {pond.name}
+                        </h1>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-small text-muted-foreground">
+                            <VisibilityBadge visibility={pond.visibility} />
 
                             {!filesLoadedOnce ? (
                                 <Deferred
@@ -594,454 +731,437 @@ export default function PondDetailedPage(props: PondDetailProps) {
                                         <Skeleton className="h-4 w-[250px]" />
                                     }
                                 >
-                                    <p className="text-sm text-muted-foreground">
-                                        {t('ponds:details.summary', {
-                                            count: totalFiles,
-                                            date: format(
-                                                new Date(pond.created_at),
-                                                'dd.MM.yyyy',
-                                            ),
-                                            size: formatBytes(totalSizeBytes),
-                                        })}
-                                    </p>
+                                    <span>{zusammenfassung}</span>
                                 </Deferred>
                             ) : (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('ponds:details.summary', {
-                                        count: totalFiles,
-                                        date: format(
-                                            new Date(pond.created_at),
-                                            'dd.MM.yyyy',
-                                        ),
-                                        size: formatBytes(totalSizeBytes),
-                                    })}
-                                </p>
-                            )}
-                            {!pond.is_owner && pond.owner_name && (
-                                <p className="text-sm text-muted-foreground">
-                                    {t('ponds:details.owned_by', {
-                                        name: pond.owner_name,
-                                    })}
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            {canWrite && (
-                                <Dialog
-                                    open={editDialogOpen}
-                                    onOpenChange={handleDialogOpenChange}
-                                >
-                                    <DialogTrigger asChild>
-                                        <Button variant="outline">
-                                            <Pencil />
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent className="sm:max-w-[425px]">
-                                        <form onSubmit={handleUpdatePond}>
-                                            <DialogHeader>
-                                                <DialogTitle>
-                                                    {t(
-                                                        'ponds:details.edit_pond_title',
-                                                    )}
-                                                </DialogTitle>
-                                                {/* <DialogDescription>
-                                            {t("ponds:details.edit_pond_description")}
-                                        </DialogDescription> */}
-                                            </DialogHeader>
-                                            <div className="mt-3 grid gap-4">
-                                                <div className="grid gap-3">
-                                                    <Label className="text-sm leading-none font-medium">
-                                                        {t(
-                                                            'ponds:details.edit_pond_name_label',
-                                                        )}
-                                                    </Label>
-                                                    <Input
-                                                        id="pond_name"
-                                                        name="pond_name"
-                                                        defaultValue={pond.name}
-                                                        disabled={updating}
-                                                        aria-invalid={
-                                                            !!errors.name
-                                                        }
-                                                    />
-                                                    {errors.name && (
-                                                        <p className="text-sm text-fehler">
-                                                            {errors.name[0]}
-                                                        </p>
-                                                    )}
-                                                </div>
-
-                                                {pond.is_owner && (
-                                                    <div className="grid gap-2">
-                                                        <Label className="text-sm leading-none font-medium">
-                                                            {t(
-                                                                'ponds:visibility.label',
-                                                            )}
-                                                        </Label>
-
-                                                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/20">
-                                                            <input
-                                                                type="radio"
-                                                                name="visibility"
-                                                                value="private"
-                                                                className="mt-1"
-                                                                defaultChecked={
-                                                                    pond.visibility !==
-                                                                    'team'
-                                                                }
-                                                                disabled={
-                                                                    updating
-                                                                }
-                                                            />
-                                                            <span className="grid gap-0.5">
-                                                                <span className="text-sm font-medium">
-                                                                    {t(
-                                                                        'ponds:visibility.private_title',
-                                                                    )}
-                                                                </span>
-                                                                <span className="text-xs text-muted-foreground">
-                                                                    {t(
-                                                                        'ponds:visibility.private_hint',
-                                                                    )}
-                                                                </span>
-                                                            </span>
-                                                        </label>
-
-                                                        <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/20">
-                                                            <input
-                                                                type="radio"
-                                                                name="visibility"
-                                                                value="team"
-                                                                className="mt-1"
-                                                                defaultChecked={
-                                                                    pond.visibility ===
-                                                                    'team'
-                                                                }
-                                                                disabled={
-                                                                    updating
-                                                                }
-                                                            />
-                                                            <span className="grid gap-0.5">
-                                                                <span className="text-sm font-medium">
-                                                                    {t(
-                                                                        'ponds:visibility.team_title',
-                                                                    )}
-                                                                </span>
-                                                                <span className="text-xs text-muted-foreground">
-                                                                    {t(
-                                                                        'ponds:visibility.team_hint',
-                                                                    )}
-                                                                </span>
-                                                            </span>
-                                                        </label>
-
-                                                        <div className="flex items-center gap-2 pl-3">
-                                                            <input
-                                                                id="team_readonly_edit"
-                                                                name="team_readonly"
-                                                                type="checkbox"
-                                                                defaultChecked={
-                                                                    pond.team_permission ===
-                                                                    'read'
-                                                                }
-                                                                disabled={
-                                                                    updating
-                                                                }
-                                                            />
-                                                            <Label
-                                                                htmlFor="team_readonly_edit"
-                                                                className="text-xs font-normal text-muted-foreground"
-                                                            >
-                                                                {t(
-                                                                    'ponds:visibility.team_readonly',
-                                                                )}
-                                                            </Label>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <DialogFooter className="mt-2">
-                                                <DialogClose asChild>
-                                                    <Button variant="outline">
-                                                        {t(
-                                                            'common:actions.cancel',
-                                                        )}
-                                                    </Button>
-                                                </DialogClose>
-                                                <Button
-                                                    type="submit"
-                                                    disabled={updating}
-                                                >
-                                                    {updating
-                                                        ? t(
-                                                              'common:actions.saving',
-                                                          )
-                                                        : t(
-                                                              'common:actions.save',
-                                                          )}
-                                                </Button>
-                                            </DialogFooter>
-                                        </form>
-                                    </DialogContent>
-                                </Dialog>
-                            )}
-
-                            {/* DELETE POND BUTTON */}
-                            {pond.is_owner && (
-                                <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button variant="destructive">
-                                            {t('ponds:details.delete_button')}
-                                        </Button>
-                                    </AlertDialogTrigger>
-
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader className="items-center text-center">
-                                            <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
-                                                <TriangleAlertIcon className="size-6 text-destructive" />
-                                            </div>
-                                            <AlertDialogTitle>
-                                                {t(
-                                                    'ponds:details.delete_title',
-                                                )}
-                                            </AlertDialogTitle>
-
-                                            <AlertDialogDescription>
-                                                <Trans
-                                                    i18nKey="ponds:details.delete_text"
-                                                    values={{ name: pond.name }}
-                                                    components={{
-                                                        strong: <strong />,
-                                                    }}
-                                                />
-                                            </AlertDialogDescription>
-                                        </AlertDialogHeader>
-
-                                        <AlertDialogFooter>
-                                            <AlertDialogCancel>
-                                                {t('common:actions.cancel')}
-                                            </AlertDialogCancel>
-
-                                            <AlertDialogAction
-                                                className="bg-destructive text-white hover:bg-destructive dark:bg-destructive/60"
-                                                onClick={() =>
-                                                    router.delete(
-                                                        destroyPond.url(
-                                                            pond.id,
-                                                        ),
-                                                    )
-                                                }
-                                            >
-                                                {t(
-                                                    'ponds:details.delete_confirm',
-                                                )}
-                                            </AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                </AlertDialog>
+                                <span>{zusammenfassung}</span>
                             )}
                         </div>
                     </div>
                 </div>
 
-                {/* -------------------------------------------------------------- */}
-                {/* UPLOAD ZONE */}
-                {/* -------------------------------------------------------------- */}
-                {canWrite && (
-                    <>
-                        <input
-                            ref={folderInputRef}
-                            type="file"
-                            // @ts-expect-error - nicht im React-Typ, aber von allen
-                            // gaengigen Browsern unterstuetzt
-                            webkitdirectory=""
-                            directory=""
-                            multiple
-                            className="hidden"
-                            onChange={handleFolderPick}
-                        />
-                        <div
-                            {...getRootProps()}
-                            className={cn(
-                                'cursor-pointer rounded-2xl border border-dashed p-10 text-center transition',
-                                isDragActive
-                                    ? 'bg-muted/40'
-                                    : uploading
-                                      ? 'cursor-not-allowed bg-muted/10'
-                                      : 'bg-muted/30 hover:bg-muted/40',
-                            )}
+                <div className="flex items-center gap-2 sm:shrink-0">
+                    {canWrite && (
+                        <Dialog
+                            open={editDialogOpen}
+                            onOpenChange={handleDialogOpenChange}
                         >
-                            <input {...getInputProps()} />
-
-                            <UploadCloud className="mx-auto mb-3 h-10 w-10" />
-
-                            {uploading ? (
-                                <p className="text-base font-medium text-info">
-                                    {t('ponds:details.upload_running')}
-                                </p>
-                            ) : isDragActive ? (
-                                <p className="text-base font-medium">
-                                    {t('ponds:details.upload_drag_active')}
-                                </p>
-                            ) : (
-                                <>
-                                    <p className="text-base font-medium">
-                                        {t('ponds:details.upload_zone_idle')}
-                                    </p>
-                                    {effectiveUploadTarget && (
-                                        <p className="mt-1 flex items-center justify-center gap-1 text-sm text-muted-foreground">
-                                            <FolderOpen className="h-3.5 w-3.5" />
-                                            {t(
-                                                'ponds:details.browser.upload_into',
-                                                {
-                                                    folder: effectiveUploadTarget,
-                                                },
-                                            )}
-                                        </p>
+                            <DialogTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="icon-lg"
+                                    aria-label={t(
+                                        'ponds:details.edit_pond_title',
                                     )}
-                                </>
+                                >
+                                    <Pencil className="size-4" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[425px]">
+                                <form onSubmit={handleUpdatePond}>
+                                    <DialogHeader>
+                                        <DialogTitle>
+                                            {t('ponds:details.edit_pond_title')}
+                                        </DialogTitle>
+                                        {/* <DialogDescription>
+                                            {t("ponds:details.edit_pond_description")}
+                                        </DialogDescription> */}
+                                    </DialogHeader>
+                                    <div className="mt-3 grid gap-4">
+                                        <div className="grid gap-3">
+                                            <Label className="text-sm leading-none font-medium">
+                                                {t(
+                                                    'ponds:details.edit_pond_name_label',
+                                                )}
+                                            </Label>
+                                            <Input
+                                                id="pond_name"
+                                                name="pond_name"
+                                                defaultValue={pond.name}
+                                                disabled={updating}
+                                                aria-invalid={!!errors.name}
+                                            />
+                                            {errors.name && (
+                                                <p className="text-sm text-fehler">
+                                                    {errors.name[0]}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {pond.is_owner && (
+                                            <div className="grid gap-2">
+                                                <Label className="text-sm leading-none font-medium">
+                                                    {t(
+                                                        'ponds:visibility.label',
+                                                    )}
+                                                </Label>
+
+                                                <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/20">
+                                                    <input
+                                                        type="radio"
+                                                        name="visibility"
+                                                        value="private"
+                                                        className="mt-1"
+                                                        defaultChecked={
+                                                            pond.visibility !==
+                                                            'team'
+                                                        }
+                                                        disabled={updating}
+                                                    />
+                                                    <span className="grid gap-0.5">
+                                                        <span className="text-sm font-medium">
+                                                            {t(
+                                                                'ponds:visibility.private_title',
+                                                            )}
+                                                        </span>
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {t(
+                                                                'ponds:visibility.private_hint',
+                                                            )}
+                                                        </span>
+                                                    </span>
+                                                </label>
+
+                                                <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/20">
+                                                    <input
+                                                        type="radio"
+                                                        name="visibility"
+                                                        value="team"
+                                                        className="mt-1"
+                                                        defaultChecked={
+                                                            pond.visibility ===
+                                                            'team'
+                                                        }
+                                                        disabled={updating}
+                                                    />
+                                                    <span className="grid gap-0.5">
+                                                        <span className="text-sm font-medium">
+                                                            {t(
+                                                                'ponds:visibility.team_title',
+                                                            )}
+                                                        </span>
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {t(
+                                                                'ponds:visibility.team_hint',
+                                                            )}
+                                                        </span>
+                                                    </span>
+                                                </label>
+
+                                                <div className="flex items-center gap-2 pl-3">
+                                                    <input
+                                                        id="team_readonly_edit"
+                                                        name="team_readonly"
+                                                        type="checkbox"
+                                                        defaultChecked={
+                                                            pond.team_permission ===
+                                                            'read'
+                                                        }
+                                                        disabled={updating}
+                                                    />
+                                                    <Label
+                                                        htmlFor="team_readonly_edit"
+                                                        className="text-xs font-normal text-muted-foreground"
+                                                    >
+                                                        {t(
+                                                            'ponds:visibility.team_readonly',
+                                                        )}
+                                                    </Label>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <DialogFooter className="mt-2">
+                                        <DialogClose asChild>
+                                            <Button variant="outline">
+                                                {t('common:actions.cancel')}
+                                            </Button>
+                                        </DialogClose>
+                                        <Button
+                                            type="submit"
+                                            disabled={updating}
+                                        >
+                                            {updating
+                                                ? t('common:actions.saving')
+                                                : t('common:actions.save')}
+                                        </Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
+                    )}
+
+                    {canWrite && (
+                        <LinkDialog
+                            pondId={pond.id}
+                            forcePasswordForLinks={
+                                props.force_password_for_links
+                            }
+                            forceExpirationDate={props.force_expiration_date}
+                            minLengthPassword={props.min_length_password}
+                            maxLinkDuration={props.max_link_duration}
+                            trigger={
+                                <Button size="lg">
+                                    <LinkIcon className="size-4" />
+                                    {t('ponds:details.links.create_button')}
+                                </Button>
+                            }
+                        />
+                    )}
+
+                    {pond.is_owner && (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="icon-lg"
+                                    aria-label={t('ponds:actions')}
+                                >
+                                    <EllipsisVertical className="size-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                    variant="destructive"
+                                    onSelect={() => setDeletePondOpen(true)}
+                                >
+                                    <Trash2Icon className="size-4" />
+                                    {t('ponds:details.delete_button')}
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
+            </div>
+
+            {/* Loeschen liegt ausserhalb des Menues — Radix nimmt den Dialog
+                sonst beim Schliessen des Menues gleich mit. */}
+            <AlertDialog open={deletePondOpen} onOpenChange={setDeletePondOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader className="items-center text-center">
+                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-fehler-flaeche">
+                            <TriangleAlertIcon className="size-6 text-fehler" />
+                        </div>
+                        <AlertDialogTitle>
+                            {t('ponds:details.delete_title')}
+                        </AlertDialogTitle>
+
+                        <AlertDialogDescription>
+                            <Trans
+                                i18nKey="ponds:details.delete_text"
+                                values={{ name: pond.name }}
+                                components={{
+                                    strong: <strong />,
+                                }}
+                            />
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>
+                            {t('common:actions.cancel')}
+                        </AlertDialogCancel>
+
+                        <AlertDialogAction
+                            className="bg-destructive text-white hover:bg-destructive dark:bg-destructive/60"
+                            onClick={() =>
+                                router.delete(destroyPond.url(pond.id))
+                            }
+                        >
+                            {t('ponds:details.delete_confirm')}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            {/* -------------------------------------------------------------- */}
+            {/* REITER */}
+            {/* -------------------------------------------------------------- */}
+            <Tabs value={tab} onValueChange={setTab} className="gap-6">
+                {/* Die Reiter sind im App-Design keine Segmente, sondern
+                    Beschriftungen auf einer durchgehenden Linie, die aktive
+                    mit einem Strich darunter. */}
+                <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
+                    {(
+                        [
+                            ['files', FileIcon, 'files', totalFiles],
+                            ['links', LinkIcon, 'links', linkCount],
+                            ['people', Users, 'people', null],
+                            ['activity', ActivityIcon, 'activity', null],
+                        ] as const
+                    ).map(([wert, Zeichen, schluessel, anzahl]) => (
+                        <TabsTrigger
+                            key={wert}
+                            value={wert}
+                            className="h-auto flex-none cursor-pointer rounded-none border-0 border-b-2 border-transparent bg-transparent px-3 py-3 text-[15px] font-medium text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                        >
+                            <Zeichen className="size-4" />
+                            {t(`ponds:details.tabs.${schluessel}`)}
+                            {anzahl !== null && (
+                                <span className="text-small ps-zahlen text-muted-foreground">
+                                    {anzahl}
+                                </span>
                             )}
-                        </div>
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
 
-                        <div className="mt-2 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                            <span>{t('ponds:details.folders.or')}</span>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={uploading}
-                                onClick={() => folderInputRef.current?.click()}
+                {/* ---------------------------------------------------------- */}
+                {/* DATEIEN */}
+                {/* ---------------------------------------------------------- */}
+                <TabsContent value="files" className="space-y-4">
+                    {canWrite && (
+                        <>
+                            <input
+                                ref={folderInputRef}
+                                type="file"
+                                // @ts-expect-error - nicht im React-Typ, aber von allen
+                                // gaengigen Browsern unterstuetzt
+                                webkitdirectory=""
+                                directory=""
+                                multiple
+                                className="hidden"
+                                onChange={handleFolderPick}
+                            />
+
+                            <div
+                                {...getRootProps()}
+                                className={cn(
+                                    'flex flex-col gap-4 rounded-lg border border-dashed border-border p-5 transition-colors sm:flex-row sm:items-center',
+                                    isDragActive &&
+                                        'border-primary bg-muted/60',
+                                    uploading && 'opacity-70',
+                                )}
                             >
-                                <FolderOpen className="mr-2 h-4 w-4" />
-                                {t('ponds:details.folders.pick_folder')}
-                            </Button>
-                        </div>
+                                <input {...getInputProps()} />
 
-                        {/* Upload Progress */}
-                        {uploading && (
-                            <div className="mt-2 space-y-2">
-                                {/* Bewusst die Progress-Komponente statt eines nativen
-                            <progress>: Das native Element nimmt die
-                            Akzentfarbe des Browsers — unter macOS ein
-                            Leuchtgruen, das in der Palette nicht vorkommt. */}
-                                <div className="flex items-center gap-4">
-                                    <Progress
-                                        value={uploadPercent}
-                                        className="h-2 flex-1"
-                                    />
-                                    <p className="text-sm ps-zahlen text-muted-foreground">
-                                        {uploadPercent}%
+                                <IconTile
+                                    variant="ruhig"
+                                    className="size-11 [&>svg]:size-5"
+                                >
+                                    <UploadCloud />
+                                </IconTile>
+
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-body font-semibold text-foreground">
+                                        {uploading
+                                            ? t('ponds:details.upload_running')
+                                            : isDragActive
+                                              ? t(
+                                                    'ponds:details.upload_drag_active',
+                                                )
+                                              : t(
+                                                    'ponds:details.upload_zone_title',
+                                                )}
+                                    </p>
+
+                                    <p className="text-small text-muted-foreground">
+                                        {effectiveUploadTarget
+                                            ? t(
+                                                  'ponds:details.browser.upload_into',
+                                                  {
+                                                      folder: effectiveUploadTarget,
+                                                  },
+                                              )
+                                            : t(
+                                                  'ponds:details.upload_zone_hint',
+                                              )}
                                     </p>
                                 </div>
 
-                                {/* Nach dem letzten Stueck setzt der Server die Datei
+                                <div className="flex shrink-0 flex-wrap gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="lg"
+                                        disabled={uploading}
+                                        onClick={() =>
+                                            folderInputRef.current?.click()
+                                        }
+                                    >
+                                        <FolderOpen className="size-4" />
+                                        {t('ponds:details.folders.pick_folder')}
+                                    </Button>
+
+                                    <Button
+                                        type="button"
+                                        size="lg"
+                                        disabled={uploading}
+                                        onClick={openFileDialog}
+                                    >
+                                        <UploadCloud className="size-4" />
+                                        {t('ponds:details.folders.pick_files')}
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* Upload Progress */}
+                            {uploading && (
+                                <div className="space-y-2">
+                                    {/* Bewusst die Progress-Komponente statt eines nativen
+                            <progress>: Das native Element nimmt die
+                            Akzentfarbe des Browsers — unter macOS ein
+                            Leuchtgruen, das in der Palette nicht vorkommt. */}
+                                    <div className="flex items-center gap-4">
+                                        <Progress
+                                            value={uploadPercent}
+                                            className="h-2 flex-1"
+                                        />
+                                        <p className="text-sm ps-zahlen text-muted-foreground">
+                                            {uploadPercent}%
+                                        </p>
+                                    </div>
+
+                                    {/* Nach dem letzten Stueck setzt der Server die Datei
                             zusammen. Das kann dauern — ohne eigenen Hinweis
                             stuenden hier 100 % und „00:00", und es saehe
                             fertig aus, obwohl es das nicht ist. */}
-                                <p className="text-sm text-muted-foreground">
-                                    {finalizing ? (
-                                        t('ponds:details.upload_finalizing')
-                                    ) : (
-                                        <>
-                                            {t('ponds:details.upload_speed', {
-                                                speed: uploadSpeed,
-                                            })}{' '}
-                                            ·{' '}
-                                            {t('ponds:details.upload_eta', {
-                                                eta: uploadEta,
-                                            })}
-                                        </>
-                                    )}
-                                </p>
-
-                                {/* Beim Zusammensetzen gibt es nichts mehr abzubrechen,
-                            was der Abbruch noch retten wuerde. */}
-                                {!finalizing && (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="mt-1"
-                                        onClick={() =>
-                                            abortRef.current?.abort()
-                                        }
-                                    >
-                                        {t('ponds:details.upload_cancel')}
-                                    </Button>
-                                )}
-                            </div>
-                        )}
-
-                        {uploadErrors.length > 0 && (
-                            <ul className="list-disc pl-5 text-fehler">
-                                {uploadErrors.map((e, i) => (
-                                    <li key={i}>{e}</li>
-                                ))}
-                            </ul>
-                        )}
-                    </>
-                )}
-
-                {/* -------------------------------------------------------------- */}
-                {/* FILES TABLE */}
-                {/* -------------------------------------------------------------- */}
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="flex items-center text-xl font-semibold">
-                            <FileIcon className="mr-2 h-5 w-5" />{' '}
-                            {t('ponds:details.files_title')}
-                        </h2>
-
-                        <div className="flex items-center gap-2">
-                            {/* Ansichtswechsel: flache Liste oder Ordner */}
-                            <div className="flex rounded-lg border p-0.5">
-                                <button
-                                    type="button"
-                                    onClick={() => setFileView('list')}
-                                    aria-pressed={fileView === 'list'}
-                                    title={t('ponds:details.browser.view_list')}
-                                    className={cn(
-                                        'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition',
-                                        fileView === 'list'
-                                            ? 'bg-accent font-medium'
-                                            : 'text-muted-foreground hover:bg-accent/50',
-                                    )}
-                                >
-                                    <List className="h-4 w-4" />
-                                    <span className="hidden sm:inline">
-                                        {t('ponds:details.browser.view_list')}
-                                    </span>
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setFileView('folders')}
-                                    aria-pressed={fileView === 'folders'}
-                                    title={t(
-                                        'ponds:details.browser.view_folders',
-                                    )}
-                                    className={cn(
-                                        'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition',
-                                        fileView === 'folders'
-                                            ? 'bg-accent font-medium'
-                                            : 'text-muted-foreground hover:bg-accent/50',
-                                    )}
-                                >
-                                    <FolderOpen className="h-4 w-4" />
-                                    <span className="hidden sm:inline">
-                                        {t(
-                                            'ponds:details.browser.view_folders',
+                                    <p className="text-sm text-muted-foreground">
+                                        {finalizing ? (
+                                            t('ponds:details.upload_finalizing')
+                                        ) : (
+                                            <>
+                                                {t(
+                                                    'ponds:details.upload_speed',
+                                                    {
+                                                        speed: uploadSpeed,
+                                                    },
+                                                )}{' '}
+                                                ·{' '}
+                                                {t('ponds:details.upload_eta', {
+                                                    eta: uploadEta,
+                                                })}
+                                            </>
                                         )}
-                                    </span>
-                                </button>
-                            </div>
+                                    </p>
 
-                            <DownloadZipButton
-                                pondId={pond.id}
-                                pondName={pond.name}
-                                disabled={disableDownload}
-                            />
-                        </div>
-                    </div>
+                                    {/* Beim Zusammensetzen gibt es nichts mehr abzubrechen,
+                            was der Abbruch noch retten wuerde. */}
+                                    {!finalizing && (
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            className="mt-1"
+                                            onClick={() =>
+                                                abortRef.current?.abort()
+                                            }
+                                        >
+                                            {t('ponds:details.upload_cancel')}
+                                        </Button>
+                                    )}
+                                </div>
+                            )}
+
+                            {uploadErrors.length > 0 && (
+                                <ul className="list-disc pl-5 text-fehler">
+                                    {uploadErrors.map((e, i) => (
+                                        <li key={i}>{e}</li>
+                                    ))}
+                                </ul>
+                            )}
+                        </>
+                    )}
 
                     {!filesLoadedOnce ? (
                         <Deferred
@@ -1053,46 +1173,145 @@ export default function PondDetailedPage(props: PondDetailProps) {
                     ) : (
                         filesView
                     )}
-                </div>
+                </TabsContent>
 
-                {/* -------------------------------------------------------------- */}
-                {/* LINKS — Download, Upload oder beides                            */}
-                {/* -------------------------------------------------------------- */}
-                <PondLinksTable
-                    pondId={pond.id}
-                    canWrite={canWrite}
-                    forcePasswordForLinks={props.force_password_for_links}
-                    minLengthPassword={props.min_length_password}
-                    forceExpirationDate={props.force_expiration_date}
-                    maxLinkDuration={props.max_link_duration}
-                />
+                {/* ---------------------------------------------------------- */}
+                {/* LINKS — Download, Upload oder beides                        */}
+                {/* ---------------------------------------------------------- */}
+                <TabsContent value="links">
+                    <PondLinksTable
+                        pondId={pond.id}
+                        canWrite={canWrite}
+                        forcePasswordForLinks={props.force_password_for_links}
+                        minLengthPassword={props.min_length_password}
+                        forceExpirationDate={props.force_expiration_date}
+                        maxLinkDuration={props.max_link_duration}
+                    />
+                </TabsContent>
 
-                {/* -------------------------------------------------------------- */}
-                {/* COLLABORATORS */}
-                {/* -------------------------------------------------------------- */}
-                <CollaboratorsSection
-                    pond={pond}
-                    collaborators={collaborators}
-                    availableUsers={available_users}
-                    isOwner={pond.is_owner}
-                />
+                {/* ---------------------------------------------------------- */}
+                {/* BETEILIGTE */}
+                {/* ---------------------------------------------------------- */}
+                <TabsContent value="people">
+                    <CollaboratorsSection
+                        pond={pond}
+                        collaborators={collaborators}
+                        availableUsers={available_users}
+                        isOwner={pond.is_owner}
+                    />
+                </TabsContent>
 
-                {/* -------------------------------------------------------------- */}
-                {/* PREVIEW */}
-                {/* -------------------------------------------------------------- */}
-                <PreviewDialog
-                    open={previewOpen}
-                    onOpenChange={setPreviewOpen}
-                    title={previewName}
-                    mimeType={previewMime}
-                    url={previewUrl}
-                    hasPrevious={previewIndex > 0}
-                    hasNext={previewIndex < previewableFiles.length - 1}
-                    onPrevious={navigatePrev}
-                    onNext={navigateNext}
-                />
-            </div>
+                {/* ---------------------------------------------------------- */}
+                {/* AKTIVITAET */}
+                {/* ---------------------------------------------------------- */}
+                <TabsContent value="activity">
+                    <Deferred
+                        data="activities"
+                        fallback={
+                            <Card className="p-5">
+                                <Skeleton className="h-4 w-[260px]" />
+                            </Card>
+                        }
+                    >
+                        <PondActivity activities={props.activities ?? []} />
+                    </Deferred>
+                </TabsContent>
+            </Tabs>
+
+            {/* -------------------------------------------------------------- */}
+            {/* PREVIEW */}
+            {/* -------------------------------------------------------------- */}
+            <PreviewDialog
+                open={previewOpen}
+                onOpenChange={setPreviewOpen}
+                title={previewName}
+                mimeType={previewMime}
+                url={previewUrl}
+                hasPrevious={previewIndex > 0}
+                hasNext={previewIndex < previewableFiles.length - 1}
+                onPrevious={navigatePrev}
+                onNext={navigateNext}
+            />
         </AppLayout>
+    );
+}
+
+// -----------------------------------------------------------------------------
+// Aktivitaet
+// -----------------------------------------------------------------------------
+
+/**
+ * Was in diesem Pond passiert ist. Dieselbe Darstellung wie die letzten
+ * Aktivitaeten auf dem Dashboard, nur auf einen Pond eingegrenzt.
+ */
+function PondActivity({ activities }: { activities: PondActivityItem[] }) {
+    const { t, i18n } = useTranslation();
+    const locale = getDateFnsLocale(i18n.language);
+
+    if (activities.length === 0) {
+        return (
+            <Card className="p-5">
+                <p className="text-body text-muted-foreground">
+                    {t('ponds:details.activity.empty')}
+                </p>
+            </Card>
+        );
+    }
+
+    const zeichen: Record<string, { icon: React.ReactNode; klasse: string }> = {
+        pond_created: {
+            icon: <FolderPlusIcon />,
+            klasse: 'bg-erfolg-flaeche text-erfolg',
+        },
+        pond_deleted: {
+            icon: <FolderMinusIcon />,
+            klasse: 'bg-fehler-flaeche text-fehler',
+        },
+        file_uploaded: {
+            icon: <FileUpIcon />,
+            klasse: 'bg-info-flaeche text-info',
+        },
+        file_deleted: {
+            icon: <FileMinusIcon />,
+            klasse: 'bg-warnung-flaeche text-warnung',
+        },
+    };
+
+    return (
+        <Card className="gap-0 overflow-hidden py-0">
+            <ul>
+                {activities.map((eintrag) => {
+                    const art = zeichen[eintrag.type];
+
+                    return (
+                        <li
+                            key={eintrag.id}
+                            className="flex items-start gap-3 border-b border-border px-5 py-3.5 last:border-0"
+                        >
+                            <IconTile
+                                variant="ruhig"
+                                className={cn('rounded-full', art?.klasse)}
+                            >
+                                {art?.icon ?? <ActivityIcon />}
+                            </IconTile>
+
+                            <div className="min-w-0 flex-1">
+                                <p className="text-body leading-snug text-foreground">
+                                    {eintrag.description}
+                                </p>
+                                <p className="text-small text-muted-foreground">
+                                    {eintrag.actor ? `${eintrag.actor} · ` : ''}
+                                    {formatDistanceToNow(
+                                        new Date(eintrag.when),
+                                        { addSuffix: true, locale },
+                                    )}
+                                </p>
+                            </div>
+                        </li>
+                    );
+                })}
+            </ul>
+        </Card>
     );
 }
 
@@ -1183,24 +1402,25 @@ function CollaboratorsSection({
     // den das ganze Team bearbeiten darf).
     if (teamMayWrite) {
         return (
-            <div className="space-y-2">
-                <h2 className="flex items-center gap-2 text-xl font-semibold">
-                    <Users className="h-5 w-5" />
-                    {t('ponds:details.collaborators.title')}
-                </h2>
-                <div className="rounded-lg border p-4 text-sm text-muted-foreground">
-                    {t('ponds:visibility.team_full_access_hint')}
+            <Card className="flex-row items-start gap-3 p-5">
+                <Users className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />
+                <div className="space-y-1">
+                    <p className="text-body font-semibold text-foreground">
+                        {t('ponds:details.collaborators.title')}
+                    </p>
+                    <p className="text-body text-muted-foreground">
+                        {t('ponds:visibility.team_full_access_hint')}
+                    </p>
                 </div>
-            </div>
+            </Card>
         );
     }
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-xl font-semibold">
-                    <Users className="h-5 w-5" />
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="text-h2 text-foreground">
                     {isTeamPond
                         ? t('ponds:visibility.team_exceptions_title')
                         : t('ponds:details.collaborators.title')}
@@ -1218,8 +1438,11 @@ function CollaboratorsSection({
                         }}
                     >
                         <DialogTrigger asChild>
-                            <Button disabled={availableUsers.length === 0}>
-                                <UserPlus className="mr-2 h-4 w-4" />
+                            <Button
+                                size="lg"
+                                disabled={availableUsers.length === 0}
+                            >
+                                <UserPlus className="size-4" />
                                 {t('ponds:details.collaborators.add_button')}
                             </Button>
                         </DialogTrigger>
@@ -1374,81 +1597,58 @@ function CollaboratorsSection({
             </div>
 
             {/* Table */}
-            <div className="rounded-2xl border bg-background p-4">
+            <Card className="gap-0 overflow-hidden py-0">
                 {collaborators.length === 0 ? (
-                    <p className="py-2 text-sm text-muted-foreground">
+                    <p className="p-5 text-body text-muted-foreground">
                         {isTeamPond
                             ? t('ponds:visibility.team_no_exceptions')
                             : t('ponds:details.collaborators.no_collaborators')}
                     </p>
                 ) : (
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b">
-                                <th className="pb-2 text-left font-medium text-muted-foreground">
-                                    {t('ponds:details.collaborators.col_user')}
-                                </th>
-                                <th className="pb-2 text-left font-medium text-muted-foreground">
-                                    {t(
-                                        'ponds:details.collaborators.col_permission',
-                                    )}
-                                </th>
+                    <ul>
+                        {collaborators.map((c) => (
+                            <li
+                                key={c.id}
+                                className="flex items-center gap-3 border-b border-border px-5 py-3.5 last:border-0"
+                            >
+                                <IconTile className="rounded-full">
+                                    <Users />
+                                </IconTile>
+
+                                <div className="min-w-0 flex-1">
+                                    <div className="truncate text-body font-semibold text-foreground">
+                                        {c.name}
+                                    </div>
+                                    <div className="truncate text-small text-muted-foreground">
+                                        {c.email}
+                                    </div>
+                                </div>
+
+                                <Badge className="ps-status-marke px-2.5 py-1">
+                                    {c.permission === 'write'
+                                        ? t(
+                                              'ponds:details.collaborators.permission_write',
+                                          )
+                                        : t(
+                                              'ponds:details.collaborators.permission_read',
+                                          )}
+                                </Badge>
+
                                 {isOwner && (
-                                    <th className="pb-2 text-right font-medium text-muted-foreground">
-                                        {t(
-                                            'ponds:details.collaborators.col_actions',
-                                        )}
-                                    </th>
+                                    <Button
+                                        size="icon-sm"
+                                        variant="ghost"
+                                        aria-label={t('common:actions.delete')}
+                                        onClick={() => setRemoveTarget(c)}
+                                    >
+                                        <Trash2Icon className="size-4" />
+                                    </Button>
                                 )}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {collaborators.map((c) => (
-                                <tr
-                                    key={c.id}
-                                    className="border-b last:border-0"
-                                >
-                                    <td className="py-3">
-                                        <div className="font-medium">
-                                            {c.name}
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            {c.email}
-                                        </div>
-                                    </td>
-                                    <td className="py-3">
-                                        <Badge
-                                            variant="outline"
-                                            className="font-normal"
-                                        >
-                                            {c.permission === 'write'
-                                                ? t(
-                                                      'ponds:details.collaborators.permission_write',
-                                                  )
-                                                : t(
-                                                      'ponds:details.collaborators.permission_read',
-                                                  )}
-                                        </Badge>
-                                    </td>
-                                    {isOwner && (
-                                        <td className="py-3 text-right">
-                                            <Button
-                                                size="icon"
-                                                variant="ghost"
-                                                onClick={() =>
-                                                    setRemoveTarget(c)
-                                                }
-                                            >
-                                                <Trash2Icon className="h-4 w-4" />
-                                            </Button>
-                                        </td>
-                                    )}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </li>
+                        ))}
+                    </ul>
                 )}
-            </div>
+            </Card>
 
             {/* Remove confirm dialog */}
             <AlertDialog
@@ -1457,8 +1657,8 @@ function CollaboratorsSection({
             >
                 <AlertDialogContent>
                     <AlertDialogHeader className="items-center text-center">
-                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
-                            <TriangleAlertIcon className="size-6 text-destructive" />
+                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-fehler-flaeche">
+                            <TriangleAlertIcon className="size-6 text-fehler" />
                         </div>
                         <AlertDialogTitle>
                             {t('ponds:details.collaborators.remove_title')}

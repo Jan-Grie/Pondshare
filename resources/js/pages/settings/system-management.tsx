@@ -749,7 +749,7 @@ function QueueSection({ queue }: { queue: Props['queue'] }) {
                         <p className="text-sm font-medium">
                             {t('system_management.queue_recent_failed')}
                         </p>
-                        <div className="max-w-2xl overflow-hidden rounded-md border">
+                        <div className="max-w-2xl overflow-hidden rounded-lg border border-border bg-card">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted/50">
                                     <tr>

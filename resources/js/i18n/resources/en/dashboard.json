@@ -10,8 +10,7 @@
     "delte_files_no_disk_space_available": "Delete files. No disk space available.",
     "current_usage": "Currently using {{used}}",
     "limit_reached": "Storage limit reached",
-
-    "your_ponds": "Your Ponds",    
+    "your_ponds": "Your Ponds",
     "count_your_ponds_one": "{{count}} Pond",
     "count_your_ponds_other": "{{count}} Ponds",
     "no_ponds": "No ponds created",
@@ -20,66 +19,71 @@
     "total_ponds_one": "{{count}} pond in total",
     "total_ponds_other": "{{count}} ponds in total",
     "you_have_not_created_any_ponds_yet": "You have not created any ponds yet",
-
     "expiring_shared_links": "Expiring shared links",
     "count_links_one": "{{count}} Link",
-    "count_links_other": "{{count}} Links",    
+    "count_links_other": "{{count}} Links",
     "everything_valid": "All valid",
     "expiring_soon": "Expiring soon",
     "expires_today": "Expire today",
     "all_links_valid": "All links are valid",
     "links_expiring_soon": "{{count}} link(s) expire soon",
-
     "external_upload_links": "External upload links",
     "there_are_currently_no_active_external_upload_links": "There are currently no active external upload links",
-
     "next_expirations": "Next expirations",
     "no_links_expiring": "No shares expire soon",
-
-  "usage": {
-    "title": "Storage Usage",
-    "subtitle": "You have used {{used}} of {{max}}",
-
-    "storage_full_warning_title": "Storage Almost Full!",
-    "storage_full_warning_desc": "You only have {{free}} left. Please delete older files or contact your administrator.",
-
-    "progress": {
-      "used_percent": "{{percent}}% used"
+    "usage": {
+        "title": "Storage Usage",
+        "subtitle": "You have used {{used}} of {{max}}",
+        "storage_full_warning_title": "Storage Almost Full!",
+        "storage_full_warning_desc": "You only have {{free}} left. Please delete older files or contact your administrator.",
+        "progress": {
+            "used_percent": "{{percent}}% used"
+        },
+        "cards": {
+            "total_files": "Total Files",
+            "total_downloads": "Downloads",
+            "average_file_size": "Avg. File Size",
+            "largest_file": "Largest File",
+            "last_upload": "Last Upload",
+            "top_file_type": "Most common file type",
+            "active_links": "Active Share Links"
+        },
+        "stats": {
+            "downloads_description": "all historical file downloads"
+        },
+        "charts": {
+            "downloads_per_day": "Downloads per day"
+        },
+        "explainer": "How much storage is in use and how your files are being used.",
+        "used_storage": "Storage used",
+        "legend": {
+            "ponds": "Ponds",
+            "bin": "Bin",
+            "free": "Free"
+        },
+        "ranges": {
+            "days14": "14 days",
+            "days30": "30 days",
+            "months12": "12 months"
+        },
+        "in_ponds_one": "in {{count}} pond",
+        "in_ponds_other": "in {{count}} ponds",
+        "in_last_days": "in the last {{count}} days",
+        "file_count_one": "{{count}} file",
+        "file_count_other": "{{count}} files",
+        "storage_by_pond": "Storage by pond"
     },
-
-    "cards": {
-      "total_files": "Total Files",
-      "total_downloads": "Total Downloads",
-      "average_file_size": "Avg. File Size",
-      "largest_file": "Largest File",
-      "last_upload": "Last Upload",
-      "top_file_type": "Most Popular File Type",
-      "active_links": "Active Share Links"
-    },
-
-    "stats": {
-      "downloads_description": "all historical file downloads"
-    },
-
-    "charts": {
-      "downloads_per_day": "Daily Downloads per Pond"
-    }
-  },
-
     "expiring_links_heading": "Expiring Links",
     "name": "Name",
     "type": "Type",
     "pond": "Pond",
     "expires_at": "Expires at",
     "actions": "Actions",
-
     "type_share": "Share Link",
     "type_upload": "Upload Link",
-
     "extend_link": "Extend Link",
     "day": "day",
     "days": "days",
-
     "recent_activities_title": "Recent Activities",
     "recent_activities_empty": "No recent activities.",
     "activity": {
@@ -87,5 +91,28 @@
         "pond_deleted": "Pond deleted",
         "file_uploaded": "File uploaded",
         "file_deleted": "File deleted"
-    }
+    },
+    "greeting": {
+        "morning": "Good morning, {{name}}",
+        "day": "Hello, {{name}}",
+        "evening": "Good evening, {{name}}"
+    },
+    "greeting_subtitle": "Here's the overview of your ponds.",
+    "cards": {
+        "storage": "Storage",
+        "storage_of": "of {{max}}",
+        "storage_fine": "{{percent}}% used – plenty of room left",
+        "storage_tight": "{{percent}}% used – running low",
+        "ponds": "Ponds",
+        "ponds_split": "{{team}} in the team · {{private}} private",
+        "share_links": "Share links",
+        "links_expiring_one": "{{count}} expiring soon",
+        "links_expiring_other": "{{count}} expiring soon",
+        "upload_links": "Upload links",
+        "upload_links_hint": "Clients can send you files"
+    },
+    "recent_ponds_title": "Recently used ponds",
+    "all_ponds": "All ponds",
+    "pond_meta_one": "{{count}} file · {{size}}",
+    "pond_meta_other": "{{count}} files · {{size}}"
 }

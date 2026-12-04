@@ -4,7 +4,11 @@
             "title": "Wachtwoord vereist",
             "description": "Deze share is beveiligd met een wachtwoord. Voer het wachtwoord in.",
             "label": "Wachtwoord",
-            "submit": "Bevestigen"
+            "submit": "Bevestigen",
+            "shared_by": "{{name}} heeft bestanden met u gedeeld",
+            "description_short": "Deze deling is beveiligd met een wachtwoord. Een account heeft u niet nodig.",
+            "placeholder": "Wachtwoord invoeren",
+            "open_files": "Bestanden openen"
         },
         "expired": {
             "title": "Link verlopen",
@@ -17,7 +21,13 @@
             "select_all": "Alles selecteren",
             "no_files": "Deze share bevat geen bestanden.",
             "download_selected": "Geselecteerde bestanden ({{count}}) als ZIP downloaden",
-            "download_all": "Alle bestanden als ZIP downloaden"
+            "download_all": "Alle bestanden als ZIP downloaden",
+            "from": "Van {{name}}",
+            "all_scanned": "Alle bestanden op virussen gecontroleerd",
+            "selected_count": "{{count}} van {{total}} geselecteerd",
+            "download_selection": "Selectie downloaden",
+            "show_all": "Alle {{count}} bestanden tonen",
+            "send_files_to": "Bestanden naar {{name}} sturen"
         },
         "browser": {
             "root": "Alle bestanden",
@@ -30,14 +40,17 @@
             "file_count_one": "{{count}} bestand",
             "file_count_other": "{{count}} bestanden",
             "preview": "Voorbeeld"
-        }
+        },
+        "valid_until": "Geldig tot {{date}}"
     },
     "upload": {
         "password": {
             "title": "Wachtwoord vereist",
             "description": "Deze uploadlink is beveiligd met een wachtwoord. Voer het wachtwoord in.",
             "label": "Wachtwoord",
-            "submit": "Bevestigen"
+            "submit": "Bevestigen",
+            "asked_by": "{{name}} vraagt u om bestanden",
+            "description_short": "Deze uploadlink is beveiligd met een wachtwoord. Een account heeft u niet nodig."
         },
         "expired": {
             "title": "Link verlopen",
@@ -70,7 +83,8 @@
         "as_name": "als {{name}}",
         "remove": "Verwijderen",
         "network_error": "Netwerkfout",
-        "finalizing": "wordt afgerond …"
+        "finalizing": "wordt afgerond …",
+        "scan_hint": "Elk bestand wordt bij het uploaden op virussen gecontroleerd."
     },
-    "powered_by": "Mogelijk gemaakt door Pondshare"
+    "powered_by": "Veilig gedeeld met Pondshare"
 }

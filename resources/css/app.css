@@ -190,6 +190,16 @@
     --ps-focus-ring: 0 0 0 3px var(--ps-accent);
     --ps-font: 'Instrument Sans', system-ui, sans-serif;
 
+    /* Dateisymbole, siehe .ps-dateisymbol weiter unten. Die mitgelieferten
+       SVGs bringen je Dateiart eine eigene Buntfarbe mit; hier werden alle
+       auf die Primaerfarbe gezogen, damit sie der Marke folgen - auch dann,
+       wenn ein Administrator eine eigene Primaerfarbe hinterlegt. */
+    --ps-icon-paper: color-mix(in oklab, var(--ps-primary) 10%, #ffffff);
+    --ps-icon-fold: color-mix(in oklab, var(--ps-primary) 32%, #ffffff);
+    --ps-icon-fold-shadow: color-mix(in oklab, var(--ps-primary) 20%, #ffffff);
+    --ps-icon-band: var(--ps-primary);
+    --ps-icon-letter: var(--ps-on-primary);
+
     /* Anbindung der Oberflaechen-Tokens an die Marke */
     --background: var(--ps-bg);
     --foreground: var(--ps-text);
@@ -266,6 +276,24 @@
 
     --destructive-foreground: var(--ps-danger-text);
 
+    /* Dateisymbole mischen im Dunkeln gegen den Kartengrund statt gegen
+       Weiss - sonst leuchtet das Blatt heller als die Karte darunter. */
+    --ps-icon-paper: color-mix(
+        in oklab,
+        var(--ps-primary) 16%,
+        var(--ps-surface)
+    );
+    --ps-icon-fold: color-mix(
+        in oklab,
+        var(--ps-primary) 42%,
+        var(--ps-surface)
+    );
+    --ps-icon-fold-shadow: color-mix(
+        in oklab,
+        var(--ps-primary) 28%,
+        var(--ps-surface)
+    );
+
     --sidebar-accent: var(--ps-line);
     --sidebar-accent-foreground: var(--ps-text);
 }
@@ -319,6 +347,63 @@ html[data-brand-bg] body {
 }
 
 /* ---------------------------------------------------------------------------
+   Flaeche der angemeldeten Seiten
+
+   Das App-Design legt den Inhalt auf Nebel und setzt weisse Karten darauf.
+   Im Dunkeln kehrt sich das um: der Grund ist Nacht, die Karten sind
+   Moorgrund. Die Kopfleiste nimmt in beiden Faellen --background, liegt
+   hell also weiss auf Nebel und dunkel buendig auf Nacht.
+
+   Bewusst getrennt von ps-outer-surface: das Hintergrundbild einer
+   Installation gehoert auf die aeusseren Seiten, nicht unter die App.
+   --------------------------------------------------------------------------- */
+.ps-app-surface {
+    background-color: var(--ps-surface);
+}
+
+.dark .ps-app-surface,
+.dark.ps-app-surface {
+    background-color: var(--ps-bg);
+}
+
+/* ---------------------------------------------------------------------------
+   Symbolkachel
+
+   Das abgerundete Quadrat, das im App-Design vor jedem Pond, jeder
+   Kennzahl und jeder Aktivitaetszeile steht: helle Markenflaeche, Zeichen
+   in der Primaerfarbe.
+
+   Nur die beiden Farben, nicht die Form: Groesse und Eckradius setzt die
+   Aufrufstelle mit Tailwind-Klassen, damit dieselbe Kachel mal eckig und
+   mal rund sein kann. Als gewoehnliche Klasse statt @utility, weil
+   erzeugte Utilities im Stapel vor den Kernklassen landen und bg-* sie
+   sonst ueberschreiben wuerde.
+   --------------------------------------------------------------------------- */
+.ps-kachel {
+    background-color: color-mix(in oklab, var(--ps-primary) 12%, var(--ps-bg));
+    color: var(--ps-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Dateisymbole
+
+   Die SVGs unter /icons bringen je Dateiart eine eigene Buntfarbe mit.
+   <FileIcon> ersetzt die festen Hexwerte beim Einbetten durch diese
+   Variablen, damit jedes Symbol der Primaerfarbe folgt.
+   --------------------------------------------------------------------------- */
+@utility ps-dateisymbol {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.ps-dateisymbol svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ---------------------------------------------------------------------------
    Linien statt Schatten
 
    Der Styleguide zeichnet mit feinen Linien: eine Karte ist 1 px Linie und
@@ -337,6 +422,38 @@ html[data-brand-bg] body {
 }
 
 /* ---------------------------------------------------------------------------
+   Tabellen
+
+   Das App-Design zeigt luftige Zeilen: der Name steht neben einer
+   Symbolkachel, die Zeile ist rund 64 px hoch, getrennt nur durch eine
+   Linie. Die Vorlage unter components/ui kommt mit p-2 und einer
+   Kopfzeile in Textfarbe - hier einmal zentral nachgezogen, statt an
+   jeder Tabelle dieselben Klassen zu wiederholen.
+   --------------------------------------------------------------------------- */
+[data-slot='table-head'] {
+    height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--ps-text-muted);
+}
+
+[data-slot='table-cell'] {
+    padding: 0.875rem 0.75rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Eingabefelder
+
+   Das App-Design zeigt Felder auf 40 px, die Vorlage bringt 36 mit. Einmal
+   hier gesetzt, damit jedes Feld der App dieselbe Hoehe hat - und nicht
+   jede Aufrufstelle ihre eigene Klasse dafuer traegt.
+   --------------------------------------------------------------------------- */
+input[data-slot='input'] {
+    height: 2.5rem;
+}
+
+/* ---------------------------------------------------------------------------
    Status-Labels
 
    Pillen mit Statusfarbe auf heller Flaeche, so wie im Styleguide unter
@@ -346,37 +463,50 @@ html[data-brand-bg] body {
 
    Bewusst hier und nicht in badge.tsx: Die Dateien unter components/ui sind
    erzeugt und sollen nicht von Hand angefasst werden.
+
+   Gewoehnliche Klassen statt @utility: erzeugte Utilities landen im Stapel
+   vor den Kernklassen, und das rounded-md aus badge.tsx wuerde die Pille
+   sonst wieder eckig machen.
    --------------------------------------------------------------------------- */
-@utility ps-status-erfolg {
+.ps-status-erfolg {
     border-radius: 9999px;
     border-color: transparent;
     background-color: var(--ps-success-bg);
     color: var(--ps-success);
 }
 
-@utility ps-status-warnung {
+.ps-status-warnung {
     border-radius: 9999px;
     border-color: transparent;
     background-color: var(--ps-warning-bg);
     color: var(--ps-warning);
 }
 
-@utility ps-status-fehler {
+.ps-status-fehler {
     border-radius: 9999px;
     border-color: transparent;
     background-color: var(--ps-danger-bg);
     color: var(--ps-danger);
 }
 
-@utility ps-status-info {
+.ps-status-info {
     border-radius: 9999px;
     border-color: transparent;
     background-color: var(--ps-info-bg);
     color: var(--ps-info);
 }
 
+/* Marken-Pille fuer Einordnungen ohne Wertung: "Team", "Privat",
+   "Passwort". Helle Markenflaeche, Schrift in der Primaerfarbe. */
+.ps-status-marke {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: color-mix(in oklab, var(--ps-primary) 12%, var(--ps-bg));
+    color: var(--ps-primary);
+}
+
 /* Fuer Zustaende ohne Wertung: "Passwortgeschuetzt", "Abgelaufen". */
-@utility ps-status-neutral {
+.ps-status-neutral {
     border-radius: 9999px;
     border-color: transparent;
     background-color: var(--ps-surface);

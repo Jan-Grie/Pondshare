@@ -134,7 +134,7 @@ export default function LinkRecipientsField({
 
             {/* Liste */}
             {value.length > 0 && (
-                <div className="mt-1 divide-y rounded-lg border">
+                <div className="mt-1 divide-y divide-border rounded-lg border border-border">
                     {value.map((r) => {
                         const status = statusOf(r.email);
 

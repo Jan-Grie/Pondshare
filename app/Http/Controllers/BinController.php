@@ -29,9 +29,10 @@ class BinController extends Controller
         //Get all soft-deleted ponds of the user
         $trashedPonds = Pond::onlyTrashed()
             ->where('user_id', $user->id)
+            ->with('user')
             ->withCount('files')
             ->get()
-            ->map(function($pond){
+            ->map(function($pond) {
                 //Calculate total size of files in the pond
                 $sizeBytes = $pond->files()->sum('size');
                 $sizeMB = $sizeBytes / (1024 * 1024);
@@ -43,6 +44,7 @@ class BinController extends Controller
                     'deleted_at' => $pond->deleted_at,
                     'files_count' => $pond->files_count,
                     'size_mb' => round($sizeMB, 2),
+                    'owner' => $pond->user?->name,
                 ];
             });
 
@@ -51,15 +53,18 @@ class BinController extends Controller
             ->whereHas('pond', function($query) use ($user) {
                 $query->where('user_id', $user->id);
             })
+            ->with('user')
             ->get()
             ->map(function ($file) {
                 return [
                     'id' => $file->id,
                     'name' => $file->name . "." . $file->extension,
+                    'extension' => $file->extension,
                     'size' => $file->size,
                     'deleted_at' => $file->deleted_at,
                     'pond_id' => $file->pond_id,
                     'pond_name' => $file->pond->name,
+                    'owner' => $file->user?->name ?? $file->uploaded_by,
                 ];
             });
 
@@ -70,6 +75,51 @@ class BinController extends Controller
             'totalFileSize' => $trashedFiles->sum('size'),
             'totalSize' => $trashedPonds->sum('size') + $trashedFiles->sum('size'),
         ]);            
+    }
+
+    /**
+     * Leert den Papierkorb: alle gelöschten Ponds und Dateien des
+     * angemeldeten Nutzers werden endgültig entfernt.
+     *
+     * Die Oberfläche bietet das als eigene Schaltfläche an; einzeln wäre es
+     * bei vielen Einträgen mühsam. Die Policy entscheidet weiterhin je
+     * Eintrag — was sie verwehrt, bleibt liegen.
+     */
+    public function empty(): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $ponds = Pond::onlyTrashed()
+            ->where('user_id', $user->id)
+            ->with(['files' => fn ($query) => $query->withTrashed()])
+            ->get();
+
+        foreach ($ponds as $pond) {
+            if (! Auth::user()->can('forceDelete', $pond)) {
+                continue;
+            }
+
+            DeletePondFiles::dispatch($pond->files->pluck('path')->toArray(), $pond->id);
+
+            $pond->files()->withTrashed()->forceDelete();
+            $pond->forceDelete();
+        }
+
+        $files = File::onlyTrashed()
+            ->whereHas('pond', fn ($query) => $query->where('user_id', $user->id))
+            ->get();
+
+        foreach ($files as $file) {
+            if (! Auth::user()->can('forceDelete', $file)) {
+                continue;
+            }
+
+            Storage::delete($file->path);
+            $file->forceDelete();
+        }
+
+        return Redirect::route('bin.index')
+            ->with('success', __('Bin emptied.'));
     }
 
     /**

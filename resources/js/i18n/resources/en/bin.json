@@ -1,61 +1,75 @@
 {
     "title": "Trash ({{trashSize}})",
     "description": "Items you delete will appear here until permanently removed.",
-
     "ponds_tab_title": "Deleted Ponds ({{count}}) ",
     "files_tab_title": "Deleted Files ({{count}}) ({{size}})",
-
     "empty_title": "Trash is empty",
     "empty_message": "No deleted ponds or files found.",
-
     "ponds_section": "Deleted Ponds",
     "files_section": "Deleted Files",
-
     "columns": {
         "name": "Name",
         "size": "Size",
         "deleted_at": "Deleted At",
         "actions": "Actions"
     },
-
     "actions": {
         "restore": "Restore",
         "restore_all": "Restore All",
         "delete_permanently": "Delete Permanently",
         "delete_selected": "Delete Selected",
-        "empty_trash": "Empty Trash"
+        "empty_trash": "Empty Trash",
+        "empty": "Empty bin"
     },
-
     "confirm_restore": {
         "title": "Restore Item",
         "message": "Are you sure you want to restore this item?"
     },
-
     "confirm_delete": {
         "title": "Delete Permanently",
         "message": "This action cannot be undone. The item will be permanently removed."
     },
-
     "confirm_empty": {
         "title": "Empty Trash",
         "message": "All deleted items will be permanently removed. This action cannot be undone."
     },
-
     "messages": {
         "restored_success": "Item successfully restored.",
         "deleted_success": "Item permanently deleted.",
         "empty_success": "Trash has been emptied."
-    }, 
-
+    },
     "table": {
         "pond_name": "Pond Name",
         "file_name": "File Name",
         "size": "Size",
         "deleted_at": "Deleted At",
-        "expires_at": "Expires At",
+        "expires_at": "Removed for good on",
         "actions": "Actions",
         "no_ponds": "No deleted ponds found.",
-        "no_files": "No deleted files found."
-
-    }    
+        "no_files": "No deleted files found.",
+        "owner": "By"
+    },
+    "heading": "Bin",
+    "retention_hint": "Deleted ponds and files stay here until the date shown and can be restored. After that they are removed for good.",
+    "occupied": "Using: {{size}}",
+    "tabs": {
+        "ponds": "Ponds",
+        "files": "Files"
+    },
+    "empty": {
+        "ponds_title": "No deleted ponds",
+        "ponds_text": "When you delete a pond, it lands here first.",
+        "files_title": "No deleted files",
+        "files_text": "When you delete files from a pond, they land here first."
+    },
+    "toast": {
+        "emptied": "Bin emptied.",
+        "pond_restored": "Pond restored.",
+        "pond_restore_error": "The pond could not be restored.",
+        "pond_deleted_permanently": "Pond deleted for good.",
+        "pond_delete_error": "The pond could not be deleted.",
+        "file_restored": "File restored.",
+        "file_deleted_permanently": "File deleted for good.",
+        "file_delete_error": "The file could not be deleted."
+    }
 }

@@ -1,4 +1,6 @@
+import AppLogoIcon from '@/components/app-logo-icon';
 import BrandBackground from '@/components/brand-background';
+import { IconTile } from '@/components/icon-tile';
 import PoweredBy from '@/components/powered-by';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
@@ -196,36 +198,46 @@ export default function UploadForm({
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6">
             <BrandBackground />
             <Head title={t('upload.form.title', { name: pond.name })} />
-            <Card className="w-full max-w-xl rounded-xl">
-                <CardContent className="p-6">
-                    <div className="mb-6">
-                        <h1 className="text-xl font-semibold">
-                            {upload_link.name}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {t('upload.form.description', { name: pond.name })}
-                        </p>
+            <Card className="w-full max-w-xl gap-0 py-0">
+                <CardContent className="p-6 sm:p-8">
+                    <div className="mb-6 flex items-center gap-4">
+                        <AppLogoIcon className="size-12 shrink-0" />
+                        <div className="min-w-0">
+                            <h1 className="truncate text-h1 text-foreground">
+                                {upload_link.name}
+                            </h1>
+                            <p className="text-body text-muted-foreground">
+                                {t('upload.form.description', {
+                                    name: pond.name,
+                                })}
+                            </p>
+                        </div>
                     </div>
 
                     {/* Dropzone */}
                     <div
                         {...getRootProps()}
                         className={[
-                            'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed p-10 text-center transition-colors',
+                            'flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-10 text-center transition-colors',
                             isDragActive
-                                ? 'border-primary bg-primary/5'
-                                : 'border-muted-foreground/25 hover:border-muted-foreground/50 hover:bg-muted/50',
+                                ? 'border-primary bg-muted/60'
+                                : 'border-border hover:bg-muted/40',
                         ].join(' ')}
                     >
                         <input {...getInputProps()} />
-                        <Upload className="h-10 w-10 text-muted-foreground" />
+                        <IconTile
+                            variant="ruhig"
+                            className="size-11 [&>svg]:size-5"
+                        >
+                            <Upload />
+                        </IconTile>
                         <div>
-                            <p className="text-sm font-medium">
+                            <p className="text-body font-semibold text-foreground">
                                 {isDragActive
                                     ? t('upload.form.drop_active')
                                     : t('upload.form.drop_idle')}
                             </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-small text-muted-foreground">
                                 {t('upload.form.any_file_type')}
                             </p>
                         </div>
@@ -233,7 +245,7 @@ export default function UploadForm({
 
                     {/* File activity */}
                     {hasActivity && (
-                        <div className="mt-4 divide-y">
+                        <div className="mt-4 divide-y divide-border">
                             {/* Uploading */}
                             {uploadingFiles.map((f) => (
                                 <div key={f.uid} className="py-3">
@@ -285,21 +297,21 @@ export default function UploadForm({
                                     key={f.id}
                                     className="flex items-center gap-3 py-3"
                                 >
-                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-erfolg" />
-                                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                    <CheckCircle2 className="size-4 shrink-0 text-erfolg" />
+                                    <span className="min-w-0 flex-1 truncate text-body font-medium text-foreground">
                                         {f.name}.{f.extension}
                                     </span>
-                                    <span className="shrink-0 text-sm text-muted-foreground">
+                                    <span className="shrink-0 text-small ps-zahlen text-muted-foreground">
                                         {formatBytes(f.size)}
                                     </span>
                                     <Button
                                         variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                                        size="icon-sm"
+                                        className="shrink-0 text-muted-foreground hover:text-fehler"
                                         disabled={f.deleting}
                                         onClick={() => deleteFile(f.id)}
                                     >
-                                        <Trash2 className="h-4 w-4" />
+                                        <Trash2 className="size-4" />
                                     </Button>
                                 </div>
                             ))}
@@ -308,8 +320,8 @@ export default function UploadForm({
                 </CardContent>
 
                 {uploadedFiles.length > 0 && (
-                    <CardFooter className="px-6 pt-0 pb-6">
-                        <p className="text-xs text-muted-foreground">
+                    <CardFooter className="px-6 pb-6 sm:px-8 sm:pb-8">
+                        <p className="text-small text-muted-foreground">
                             {t('upload.form.uploaded_count', {
                                 count: uploadedFiles.length,
                             })}{' '}

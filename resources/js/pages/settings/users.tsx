@@ -657,7 +657,7 @@ export default function UsersManagement({ users, roles, filters }: Props) {
                         </Button>
                     </div>
 
-                    <div className="rounded-md border">
+                    <div className="overflow-hidden rounded-lg border border-border bg-card">
                         <Table>
                             <TableHeader>
                                 <TableRow>

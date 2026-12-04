@@ -37,23 +37,41 @@
         "storage_full_warning_title": "Opslag bijna vol!",
         "storage_full_warning_desc": "Je hebt nog maar {{free}} over. Verwijder oudere bestanden of neem contact op met je beheerder.",
         "progress": {
-            "used_percent": "{{percent}}% gebruikt"
+            "used_percent": "{{percent}} % gebruikt"
         },
         "cards": {
             "total_files": "Bestanden totaal",
-            "total_downloads": "Downloads totaal",
+            "total_downloads": "Downloads",
             "average_file_size": "Gem. bestandsgrootte",
             "largest_file": "Grootste bestand",
             "last_upload": "Laatste upload",
-            "top_file_type": "Populairste bestandstype",
+            "top_file_type": "Meest voorkomende bestandstype",
             "active_links": "Actieve deellinks"
         },
         "stats": {
             "downloads_description": "alle historische bestandsdownloads"
         },
         "charts": {
-            "downloads_per_day": "Dagelijkse downloads per pond"
-        }
+            "downloads_per_day": "Downloads per dag"
+        },
+        "explainer": "Hoeveel opslag in gebruik is en hoe je bestanden gebruikt worden.",
+        "used_storage": "Gebruikte opslag",
+        "legend": {
+            "ponds": "Ponds",
+            "bin": "Prullenbak",
+            "free": "Vrij"
+        },
+        "ranges": {
+            "days14": "14 dagen",
+            "days30": "30 dagen",
+            "months12": "12 maanden"
+        },
+        "in_ponds_one": "in {{count}} pond",
+        "in_ponds_other": "in {{count}} ponds",
+        "in_last_days": "in de laatste {{count}} dagen",
+        "file_count_one": "{{count}} bestand",
+        "file_count_other": "{{count}} bestanden",
+        "storage_by_pond": "Opslag per pond"
     },
     "expiring_links_heading": "Verlopende links",
     "name": "Naam",
@@ -66,7 +84,6 @@
     "extend_link": "Link verlengen",
     "day": "dag",
     "days": "dagen",
-
     "recent_activities_title": "Recente activiteiten",
     "recent_activities_empty": "Geen recente activiteiten.",
     "activity": {
@@ -74,5 +91,28 @@
         "pond_deleted": "Pond verwijderd",
         "file_uploaded": "Bestand geüpload",
         "file_deleted": "Bestand verwijderd"
-    }
+    },
+    "greeting": {
+        "morning": "Goedemorgen, {{name}}",
+        "day": "Hallo, {{name}}",
+        "evening": "Goedenavond, {{name}}"
+    },
+    "greeting_subtitle": "Hier is het overzicht van je ponds.",
+    "cards": {
+        "storage": "Opslag",
+        "storage_of": "van {{max}}",
+        "storage_fine": "{{percent}} % gebruikt – nog veel ruimte",
+        "storage_tight": "{{percent}} % gebruikt – het wordt krap",
+        "ponds": "Ponds",
+        "ponds_split": "{{team}} in het team · {{private}} privé",
+        "share_links": "Deellinks",
+        "links_expiring_one": "{{count}} verloopt binnenkort",
+        "links_expiring_other": "{{count}} verlopen binnenkort",
+        "upload_links": "Uploadlinks",
+        "upload_links_hint": "Klanten kunnen bestanden sturen"
+    },
+    "recent_ponds_title": "Recent gebruikte ponds",
+    "all_ponds": "Alle ponds",
+    "pond_meta_one": "{{count}} bestand · {{size}}",
+    "pond_meta_other": "{{count}} bestanden · {{size}}"
 }

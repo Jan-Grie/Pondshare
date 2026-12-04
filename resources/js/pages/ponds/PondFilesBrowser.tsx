@@ -41,9 +41,12 @@ import {
 } from '@/components/ui/context-menu';
 
 import { DownloadSingleFileButton } from '@/components/download-single-file';
+import { FileIcon } from '@/components/file-icon';
+import { IconTile } from '@/components/icon-tile';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { useFolderTree, useResetMissingPath } from '@/hooks/use-folder-tree';
 import { formatBytes } from '@/lib/formatBytes';
-import { getFileIconPath } from '@/lib/getIconPath';
 import type { FileItem } from '@/pages/ponds/PondFilesTable';
 import { download as downloadFileRoute } from '@/routes/files';
 
@@ -55,6 +58,8 @@ interface Props {
     onPreview: (file: FileItem) => void;
     /** Meldet den geöffneten Ordner nach aussen — der Upload nutzt ihn als Ziel. */
     onPathChange?: (path: string) => void;
+    /** Ansichtswechsel und "Als ZIP" aus der Pond-Seite. */
+    toolbar?: React.ReactNode;
 }
 
 export default function PondFilesBrowser({
@@ -64,6 +69,7 @@ export default function PondFilesBrowser({
     onDeleteFile,
     onPreview,
     onPathChange,
+    toolbar,
 }: Props) {
     const { t } = useTranslation();
 
@@ -98,72 +104,85 @@ export default function PondFilesBrowser({
         window.location.href = `/ponds/${pondId}/download-zip?folder=${encodeURIComponent(folderPath)}`;
     };
 
+    // Pille mit Wort statt blossem Schild - dieselbe Sprache wie in der
+    // Listenansicht.
     const scanBadge = (status: string) => {
-        const common = 'h-4 w-4';
-        if (status === 'clean')
-            return <ShieldCheck className={`${common} text-erfolg`} />;
-        if (status === 'infected')
-            return <ShieldX className={`${common} text-destructive`} />;
-        if (status === 'pending')
-            return (
-                <ShieldEllipsis className={`${common} text-muted-foreground`} />
-            );
-        // Kein Scanner eingerichtet — kein Grund fuer ein Warnsymbol.
-        if (status === 'skipped')
-            return (
-                <ShieldOff className={`${common} text-muted-foreground/60`} />
-            );
-        return <ShieldAlert className={`${common} text-warnung`} />;
+        const [Zeichen, klasse] =
+            status === 'clean'
+                ? [ShieldCheck, 'ps-status-erfolg']
+                : status === 'infected'
+                  ? [ShieldX, 'ps-status-fehler']
+                  : status === 'pending'
+                    ? [ShieldEllipsis, 'ps-status-info']
+                    : status === 'skipped'
+                      ? // Kein Scanner eingerichtet - kein Grund fuer eine Warnung.
+                        [ShieldOff, 'ps-status-neutral']
+                      : [ShieldAlert, 'ps-status-warnung'];
+
+        return (
+            <Badge className={`${klasse} gap-1 px-2.5 py-1`}>
+                <Zeichen className="size-3" />
+                {t(`ponds:details.scan_short.${status}`)}
+            </Badge>
+        );
     };
 
     return (
-        <div className="rounded-2xl border bg-background p-4">
-            {/* Breadcrumb */}
-            <div className="mb-3 flex flex-wrap items-center gap-1 text-sm">
-                <button
-                    type="button"
-                    onClick={() => setPath('')}
-                    className="flex items-center gap-1 rounded px-2 py-1 hover:bg-accent"
-                >
-                    <Home className="h-4 w-4" />
-                    {t('ponds:details.browser.root')}
-                </button>
+        <Card className="gap-0 overflow-hidden py-0">
+            {/* Werkzeugleiste: Pfad links, Ansicht und ZIP rechts */}
+            <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 flex-wrap items-center gap-1 text-body">
+                    <button
+                        type="button"
+                        onClick={() => setPath('')}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                        <Home className="size-4" />
+                        {t('ponds:details.browser.root')}
+                    </button>
 
-                {crumbs.map((crumb, i) => (
-                    <React.Fragment key={i}>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setPath(crumbs.slice(0, i + 1).join('/'))
-                            }
-                            className={`rounded px-2 py-1 hover:bg-accent ${
-                                i === crumbs.length - 1
-                                    ? 'font-medium'
-                                    : 'text-muted-foreground'
-                            }`}
-                        >
-                            {crumb}
-                        </button>
-                    </React.Fragment>
-                ))}
+                    {crumbs.map((crumb, i) => (
+                        <React.Fragment key={i}>
+                            <ChevronRight className="size-4 text-muted-foreground" />
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setPath(crumbs.slice(0, i + 1).join('/'))
+                                }
+                                className={`cursor-pointer rounded-sm px-2 py-1 hover:bg-muted ${
+                                    i === crumbs.length - 1
+                                        ? 'font-semibold text-foreground'
+                                        : 'text-muted-foreground'
+                                }`}
+                            >
+                                {crumb}
+                            </button>
+                        </React.Fragment>
+                    ))}
+                </div>
+
+                {toolbar && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        {toolbar}
+                    </div>
+                )}
             </div>
 
             {subfolders.length === 0 && sortedFiles.length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">
+                <p className="border-t border-border py-10 text-center text-muted-foreground">
                     {t('ponds:details.browser.empty_folder')}
                 </p>
             )}
 
-            <div className="divide-y">
+            <div className="divide-y divide-border border-t border-border">
                 {/* Eine Ebene höher — die vertraute ".."-Zeile aus Dateimanagern. */}
                 {parentPath !== null && (
                     <button
                         type="button"
                         onClick={() => setPath(parentPath)}
-                        className="flex w-full items-center gap-3 py-3 text-left hover:bg-accent/40"
+                        className="flex w-full cursor-pointer items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-muted/60"
                     >
-                        <CornerLeftUp className="h-7 w-7 shrink-0 text-muted-foreground" />
+                        <CornerLeftUp className="size-5 shrink-0 text-muted-foreground" />
                         <span className="min-w-0 flex-1 truncate text-muted-foreground">
                             {t('ponds:details.browser.up')}
                         </span>
@@ -177,18 +196,20 @@ export default function PondFilesBrowser({
                             <button
                                 type="button"
                                 onClick={() => setPath(prefix + folder.name)}
-                                className="flex w-full items-center gap-3 py-3 text-left hover:bg-accent/40"
+                                className="flex w-full cursor-pointer items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-muted/60"
                             >
-                                <FolderIcon className="h-7 w-7 shrink-0 text-muted-foreground" />
-                                <span className="min-w-0 flex-1 truncate font-medium">
+                                <IconTile>
+                                    <FolderIcon />
+                                </IconTile>
+                                <span className="min-w-0 flex-1 truncate text-body font-semibold text-foreground">
                                     {folder.name}
                                 </span>
-                                <span className="shrink-0 text-sm text-muted-foreground">
+                                <span className="shrink-0 text-small text-muted-foreground">
                                     {t('ponds:details.browser.file_count', {
                                         count: folder.count,
                                     })}
                                 </span>
-                                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                             </button>
                         </ContextMenuTrigger>
                         <ContextMenuContent>
@@ -215,47 +236,43 @@ export default function PondFilesBrowser({
                 {sortedFiles.map((file) => (
                     <ContextMenu key={file.id}>
                         <ContextMenuTrigger asChild>
-                            <div className="flex items-center gap-3 py-3">
-                                <img
-                                    src={getFileIconPath(file.extension)}
-                                    alt={file.extension}
-                                    className="h-7 w-7 shrink-0"
-                                />
+                            <div className="flex items-center gap-3 px-5 py-3.5">
+                                <FileIcon extension={file.extension} />
 
-                                <span className="min-w-0 flex-1 truncate">
+                                <span className="min-w-0 flex-1 truncate text-body font-medium text-foreground">
                                     {file.name}
                                 </span>
 
-                                {file.previewable && (
-                                    <button
-                                        type="button"
-                                        onClick={() => onPreview(file)}
-                                        title={t('ponds:details.preview')}
-                                        className="shrink-0 text-erfolg hover:text-erfolg"
-                                    >
-                                        <EyeIcon className="h-4 w-4" />
-                                    </button>
-                                )}
-
                                 <span
-                                    className="shrink-0"
+                                    className="hidden shrink-0 sm:inline"
                                     title={file.scan_status}
                                 >
                                     {scanBadge(file.scan_status)}
                                 </span>
 
-                                <span className="hidden shrink-0 text-sm text-muted-foreground sm:inline">
+                                <span className="hidden shrink-0 text-small ps-zahlen text-muted-foreground sm:inline">
                                     {formatBytes(file.size)}
                                 </span>
 
-                                <span className="hidden shrink-0 text-sm text-muted-foreground md:inline">
+                                <span className="hidden shrink-0 text-small ps-zahlen text-muted-foreground md:inline">
                                     {format(
                                         new Date(file.uploaded_at),
                                         'dd.MM.yyyy',
                                     )}
                                 </span>
 
-                                <div className="flex shrink-0 gap-1">
+                                <div className="flex shrink-0 items-center gap-1">
+                                    {file.previewable && (
+                                        <Button
+                                            size="icon-sm"
+                                            variant="ghost"
+                                            onClick={() => onPreview(file)}
+                                            title={t('ponds:details.preview')}
+                                        >
+                                            <EyeIcon className="size-4" />
+                                        </Button>
+                                    )}
+
                                     <DownloadSingleFileButton
                                         fileId={file.id}
                                         disabled={
@@ -267,16 +284,16 @@ export default function PondFilesBrowser({
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
                                                 <Button
-                                                    size="icon"
+                                                    size="icon-sm"
                                                     variant="ghost"
                                                 >
-                                                    <Trash2Icon className="h-4 w-4" />
+                                                    <Trash2Icon className="size-4" />
                                                 </Button>
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader className="items-center text-center">
-                                                    <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
-                                                        <TriangleAlertIcon className="size-6 text-destructive" />
+                                                    <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-fehler-flaeche">
+                                                        <TriangleAlertIcon className="size-6 text-fehler" />
                                                     </div>
                                                     <AlertDialogTitle>
                                                         {t(
@@ -362,8 +379,8 @@ export default function PondFilesBrowser({
             >
                 <AlertDialogContent>
                     <AlertDialogHeader className="items-center text-center">
-                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
-                            <TriangleAlertIcon className="size-6 text-destructive" />
+                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-fehler-flaeche">
+                            <TriangleAlertIcon className="size-6 text-fehler" />
                         </div>
                         <AlertDialogTitle>
                             {t('ponds:details.delete_file_title')}
@@ -391,6 +408,6 @@ export default function PondFilesBrowser({
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </div>
+        </Card>
     );
 }

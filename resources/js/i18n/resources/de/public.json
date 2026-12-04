@@ -4,7 +4,11 @@
             "title": "Passwort erforderlich",
             "description": "Diese Freigabe ist passwortgeschützt. Bitte gib das Passwort ein.",
             "label": "Passwort",
-            "submit": "Bestätigen"
+            "submit": "Bestätigen",
+            "shared_by": "{{name}} hat Dateien mit Ihnen geteilt",
+            "description_short": "Diese Freigabe ist passwortgeschützt. Ein Konto brauchen Sie nicht.",
+            "placeholder": "Passwort eingeben",
+            "open_files": "Dateien öffnen"
         },
         "expired": {
             "title": "Link abgelaufen",
@@ -17,7 +21,13 @@
             "select_all": "Alle auswählen",
             "no_files": "Diese Freigabe enthält keine Dateien.",
             "download_selected": "Ausgewählte Dateien ({{count}}) als ZIP herunterladen",
-            "download_all": "Alle Dateien als ZIP herunterladen"
+            "download_all": "Alle Dateien als ZIP herunterladen",
+            "from": "Von {{name}}",
+            "all_scanned": "Alle Dateien auf Viren geprüft",
+            "selected_count": "{{count}} von {{total}} ausgewählt",
+            "download_selection": "Auswahl herunterladen",
+            "show_all": "Alle {{count}} Dateien anzeigen",
+            "send_files_to": "Dateien an {{name}} senden"
         },
         "browser": {
             "root": "Alle Dateien",
@@ -30,14 +40,17 @@
             "file_count_one": "{{count}} Datei",
             "file_count_other": "{{count}} Dateien",
             "preview": "Vorschau"
-        }
+        },
+        "valid_until": "Gültig bis {{date}}"
     },
     "upload": {
         "password": {
             "title": "Passwort erforderlich",
             "description": "Dieser Upload-Link ist passwortgeschützt. Bitte gib das Passwort ein.",
             "label": "Passwort",
-            "submit": "Bestätigen"
+            "submit": "Bestätigen",
+            "asked_by": "{{name}} bittet Sie um Dateien",
+            "description_short": "Dieser Upload-Link ist passwortgeschützt. Ein Konto brauchen Sie nicht."
         },
         "expired": {
             "title": "Link abgelaufen",
@@ -70,7 +83,8 @@
         "as_name": "als {{name}}",
         "remove": "Entfernen",
         "network_error": "Netzwerkfehler",
-        "finalizing": "wird abgeschlossen …"
+        "finalizing": "wird abgeschlossen …",
+        "scan_hint": "Jede Datei wird beim Hochladen auf Viren geprüft."
     },
-    "powered_by": "Bereitgestellt mit Pondshare"
+    "powered_by": "Sicher geteilt mit Pondshare"
 }

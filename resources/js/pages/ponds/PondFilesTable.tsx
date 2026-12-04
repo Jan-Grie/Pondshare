@@ -58,8 +58,10 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { DownloadSingleFileButton } from '@/components/download-single-file';
+import { FileIcon } from '@/components/file-icon';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import { formatBytes } from '@/lib/formatBytes';
-import { getFileIconPath } from '@/lib/getIconPath';
 
 // -----------------------------------------------------------------------------
 // Types
@@ -88,6 +90,24 @@ interface Props {
     onPreview: (file: FileItem) => void;
     showNewFilesBanner: boolean;
     onReloadFiles: () => Promise<void>;
+    /** Steht im App-Design rechts neben dem Filterfeld: Ansichtswechsel
+     *  und "Als ZIP". Kommt von der Pond-Seite, weil beides den Pond
+     *  betrifft und nicht die Tabelle. */
+    toolbar?: React.ReactNode;
+}
+
+/** Spaltenkopf, der sich anklicken laesst - schlicht, nicht als Schaltflaeche. */
+export function SortButton({ column, label }: { column: any; label: string }) {
+    return (
+        <button
+            type="button"
+            className="inline-flex cursor-pointer items-center gap-1.5 hover:text-foreground"
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+            {label}
+            <ArrowUpDown className="size-3.5" />
+        </button>
+    );
 }
 
 // -----------------------------------------------------------------------------
@@ -101,6 +121,7 @@ export default function PondFilesTable({
     onPreview,
     showNewFilesBanner,
     onReloadFiles,
+    toolbar,
 }: Props) {
     const { t } = useTranslation();
     const [isReloading, setIsReloading] = React.useState(false);
@@ -122,64 +143,35 @@ export default function PondFilesTable({
         //TODO => Search Param läschen, damit bei reload nicht wieder darauf gefiltert wird
     }, []);
 
-    const scanIconMap: Record<string, React.ReactNode> = {
-        pending: (
-            <Tooltip>
+    // Das App-Design zeigt den Befund als Pille mit Wort, nicht als blosses
+    // Zeichen - "Geprueft" ist auf einen Blick lesbar, ein Schild allein
+    // nicht. Der ausfuehrliche Satz bleibt als Kurzinfo daran haengen.
+    const scanIconMap: Record<string, React.ReactNode> = Object.fromEntries(
+        (
+            [
+                ['pending', ShieldEllipsis, 'ps-status-info'],
+                ['clean', ShieldCheck, 'ps-status-erfolg'],
+                ['infected', ShieldAlert, 'ps-status-fehler'],
+                ['failed', ShieldX, 'ps-status-warnung'],
+                // Gedaempft, nicht warnend: Es ist nichts schiefgegangen, es
+                // ist nur kein Scanner eingerichtet.
+                ['skipped', ShieldOff, 'ps-status-neutral'],
+            ] as const
+        ).map(([status, Zeichen, klasse]) => [
+            status,
+            <Tooltip key={status}>
                 <TooltipTrigger asChild>
-                    <ShieldEllipsis className="h-6 w-6 text-muted-foreground" />
+                    <Badge className={`${klasse} gap-1 px-2.5 py-1`}>
+                        <Zeichen className="size-3" />
+                        {t(`ponds:details.scan_short.${status}`)}
+                    </Badge>
                 </TooltipTrigger>
                 <TooltipContent>
-                    <p>{t('ponds:details.scan.pending')}</p>
+                    <p>{t(`ponds:details.scan.${status}`)}</p>
                 </TooltipContent>
-            </Tooltip>
-        ),
-
-        clean: (
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <ShieldCheck className="h-6 w-6 text-erfolg" />
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{t('ponds:details.scan.clean')}</p>
-                </TooltipContent>
-            </Tooltip>
-        ),
-
-        infected: (
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <ShieldAlert className="h-6 w-6 text-destructive-foreground" />
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{t('ponds:details.scan.infected')}</p>
-                </TooltipContent>
-            </Tooltip>
-        ),
-
-        failed: (
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <ShieldX className="h-6 w-6 text-warnung" />
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{t('ponds:details.scan.failed')}</p>
-                </TooltipContent>
-            </Tooltip>
-        ),
-
-        // Gedaempft, nicht warnend: Es ist nichts schiefgegangen, es ist nur
-        // kein Scanner eingerichtet.
-        skipped: (
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <ShieldOff className="h-6 w-6 text-muted-foreground/60" />
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>{t('ponds:details.scan.skipped')}</p>
-                </TooltipContent>
-            </Tooltip>
-        ),
-    };
+            </Tooltip>,
+        ]),
+    );
 
     // ----------------------------------------------------------------------------
     // Column definitions
@@ -189,15 +181,10 @@ export default function PondFilesTable({
         {
             accessorKey: 'name',
             header: ({ column }) => (
-                <Button
-                    variant="ghost"
-                    onClick={() =>
-                        column.toggleSorting(column.getIsSorted() === 'asc')
-                    }
-                >
-                    {t('ponds:details.table.name')}
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
+                <SortButton
+                    column={column}
+                    label={t('ponds:details.table.name')}
+                />
             ),
             // Der Ordner steht als kleine Zeile ueber dem Dateinamen, statt als
             // eigene Spalte — so bleibt die Tabelle schmal und der Bezug deutlich.
@@ -209,23 +196,19 @@ export default function PondFilesTable({
             cell: ({ row }) => {
                 const file = row.original;
                 return (
-                    <div className="flex items-center gap-2">
-                        <img
-                            src={getFileIconPath(file.extension)}
-                            alt={file.extension}
-                            className="h-8 w-8"
-                        />
+                    <div className="flex items-center gap-3">
+                        <FileIcon extension={file.extension} />
 
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <span className="grid min-w-0">
                                     {file.folder && (
-                                        <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                                            <FolderIcon className="h-3 w-3 shrink-0" />
+                                        <span className="flex items-center gap-1 truncate text-small text-muted-foreground">
+                                            <FolderIcon className="size-3 shrink-0" />
                                             {file.folder}
                                         </span>
                                     )}
-                                    <span className="truncate">
+                                    <span className="truncate text-body font-medium text-foreground">
                                         {file.name}
                                     </span>
                                 </span>
@@ -236,15 +219,6 @@ export default function PondFilesTable({
                                     : file.name}
                             </TooltipContent>
                         </Tooltip>
-                        {file.previewable && (
-                            <button
-                                onClick={() => onPreview(file)}
-                                title={t('ponds:details.preview')}
-                                className="text-erfolg hover:text-erfolg"
-                            >
-                                <EyeIcon className="h-4 w-4" />
-                            </button>
-                        )}
                     </div>
                 );
             },
@@ -253,77 +227,78 @@ export default function PondFilesTable({
         {
             accessorKey: 'size',
             header: ({ column }) => (
-                <Button
-                    variant="ghost"
-                    onClick={() =>
-                        column.toggleSorting(column.getIsSorted() === 'asc')
-                    }
-                >
-                    {t('ponds:details.table.size')}
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
+                <SortButton
+                    column={column}
+                    label={t('ponds:details.table.size')}
+                />
             ),
-            cell: ({ getValue }) => formatBytes(getValue() as number),
+            cell: ({ getValue }) => (
+                <span className="ps-zahlen text-muted-foreground">
+                    {formatBytes(getValue() as number)}
+                </span>
+            ),
         },
         {
             accessorKey: 'scan_status',
             header: ({ column }) => (
-                <div className="flex w-full items-center justify-center">
-                    <Button
-                        variant="ghost"
-                        onClick={() =>
-                            column.toggleSorting(column.getIsSorted() === 'asc')
-                        }
-                        className="flex items-center justify-center"
-                    >
-                        {t('ponds:details.table.scan_status')}
-                        <ArrowUpDown className="ml-2 h-4 w-4" />
-                    </Button>
-                </div>
+                <SortButton
+                    column={column}
+                    label={t('ponds:details.table.scan_status')}
+                />
             ),
-            cell: ({ getValue }) => {
-                const status = getValue() as string;
-
-                return (
-                    <div className="flex w-full items-center justify-center py-1">
-                        {scanIconMap[status] ?? null}
-                    </div>
-                );
-            },
+            cell: ({ getValue }) => scanIconMap[getValue() as string] ?? null,
         },
         {
             accessorKey: 'uploaded_at',
             header: ({ column }) => (
-                <Button
-                    variant="ghost"
-                    onClick={() =>
-                        column.toggleSorting(column.getIsSorted() === 'asc')
-                    }
-                >
-                    {t('ponds:details.table.uploaded_at')}
-                    <ArrowUpDown className="ml-2 h-4 w-4" />
-                </Button>
+                <SortButton
+                    column={column}
+                    label={t('ponds:details.table.uploaded_at')}
+                />
             ),
             cell: ({ getValue }) => {
                 const v = getValue();
                 const d = new Date(v as string);
-                return isNaN(d.getTime()) ? '—' : d.toLocaleString();
+                return (
+                    <span className="ps-zahlen text-muted-foreground">
+                        {isNaN(d.getTime()) ? '—' : d.toLocaleString()}
+                    </span>
+                );
             },
         },
 
         {
             accessorKey: 'uploader',
             header: t('ponds:details.table.uploaded_by'),
-            cell: ({ getValue }) => getValue() ?? '',
+            cell: ({ getValue }) => (
+                <span className="text-muted-foreground">
+                    {(getValue() as string) ?? ''}
+                </span>
+            ),
         },
 
         {
             id: 'actions',
-            header: t('ponds:details.table.actions'),
+            header: () => (
+                <span className="sr-only">
+                    {t('ponds:details.table.actions')}
+                </span>
+            ),
             cell: ({ row }) => {
                 const file = row.original;
                 return (
-                    <div className="flex gap-2">
+                    <div className="flex items-center justify-end gap-1">
+                        {file.previewable && (
+                            <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                onClick={() => onPreview(file)}
+                                title={t('ponds:details.preview')}
+                            >
+                                <EyeIcon className="size-4" />
+                            </Button>
+                        )}
+
                         <DownloadSingleFileButton
                             fileId={file.id}
                             disabled={file.scan_status === 'infected'}
@@ -333,15 +308,15 @@ export default function PondFilesTable({
                         {canWrite && (
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                    <Button size="icon" variant="ghost">
-                                        <Trash2Icon className="h-4 w-4" />
+                                    <Button size="icon-sm" variant="ghost">
+                                        <Trash2Icon className="size-4" />
                                     </Button>
                                 </AlertDialogTrigger>
 
                                 <AlertDialogContent>
                                     <AlertDialogHeader className="items-center text-center">
-                                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
-                                            <TriangleAlertIcon className="size-6 text-destructive" />
+                                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-fehler-flaeche">
+                                            <TriangleAlertIcon className="size-6 text-fehler" />
                                         </div>
                                         <AlertDialogTitle>
                                             {t(
@@ -409,92 +384,103 @@ export default function PondFilesTable({
     // ----------------------------------------------------------------------------
 
     return (
-        <div className="rounded-2xl border bg-background p-4">
-            {/* SEARCH FIELD */}
-            <div className="mb-4 flex items-center justify-between">
-                {/* LEFT: Search field */}
-                <div className="relative max-w-sm flex-1">
-                    <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Card className="gap-0 overflow-hidden py-0">
+            {/* Werkzeugleiste: Filter links, Ansicht und ZIP rechts */}
+            <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative sm:w-72">
+                    <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         placeholder={t(
                             'ponds:details.table.filter_placeholder',
                         )}
                         value={globalFilter}
                         onChange={(e) => setGlobalFilter(e.target.value)}
-                        className="pl-10"
+                        className="pl-9"
                     />
                 </div>
 
-                {/* RIGHT: Reload button */}
-                {showNewFilesBanner && (
-                    <Button
-                        size="icon"
-                        variant="outline"
-                        className="ml-4 animate-bounce transition hover:bg-muted"
-                        onClick={handleReloadClick}
-                        disabled={isReloading}
-                        title={t('ponds:details.reload_files')}
-                    >
-                        {isReloading ? (
-                            <RefreshCcw className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <RefreshCcw className="h-4 w-4" />
-                        )}
-                    </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                    {showNewFilesBanner && (
+                        <Button
+                            size="icon"
+                            variant="outline"
+                            className="animate-bounce transition hover:bg-muted"
+                            onClick={handleReloadClick}
+                            disabled={isReloading}
+                            title={t('ponds:details.reload_files')}
+                        >
+                            <RefreshCcw
+                                className={`size-4 ${isReloading ? 'animate-spin' : ''}`}
+                            />
+                        </Button>
+                    )}
+
+                    {toolbar}
+                </div>
             </div>
 
             {/* TABLE */}
-            <Table>
-                <TableHeader>
-                    {table.getHeaderGroups().map((hg) => (
-                        <TableRow key={hg.id}>
-                            {hg.headers.map((header) => (
-                                <TableHead key={header.id}>
-                                    {flexRender(
-                                        header.column.columnDef.header,
-                                        header.getContext(),
-                                    )}
-                                </TableHead>
-                            ))}
-                        </TableRow>
-                    ))}
-                </TableHeader>
-
-                <TableBody>
-                    {table.getRowModel().rows.length ? (
-                        table.getRowModel().rows.map((row) => (
-                            <TableRow key={row.id}>
-                                {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id}>
+            <div className="overflow-x-auto border-t border-border">
+                <Table>
+                    <TableHeader>
+                        {table.getHeaderGroups().map((hg) => (
+                            <TableRow
+                                key={hg.id}
+                                className="hover:bg-transparent"
+                            >
+                                {hg.headers.map((header) => (
+                                    <TableHead
+                                        key={header.id}
+                                        className="first:pl-5 last:pr-5"
+                                    >
                                         {flexRender(
-                                            cell.column.columnDef.cell,
-                                            cell.getContext(),
+                                            header.column.columnDef.header,
+                                            header.getContext(),
                                         )}
-                                    </TableCell>
+                                    </TableHead>
                                 ))}
                             </TableRow>
-                        ))
-                    ) : (
-                        <TableRow>
-                            <TableCell
-                                colSpan={columns.length}
-                                className="py-4 text-center text-muted-foreground"
-                            >
-                                {t('ponds:details.table.no_files')}
-                            </TableCell>
-                        </TableRow>
-                    )}
-                </TableBody>
-            </Table>
+                        ))}
+                    </TableHeader>
+
+                    <TableBody>
+                        {table.getRowModel().rows.length ? (
+                            table.getRowModel().rows.map((row) => (
+                                <TableRow key={row.id}>
+                                    {row.getVisibleCells().map((cell) => (
+                                        <TableCell
+                                            key={cell.id}
+                                            className="first:pl-5 last:pr-5"
+                                        >
+                                            {flexRender(
+                                                cell.column.columnDef.cell,
+                                                cell.getContext(),
+                                            )}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow className="hover:bg-transparent">
+                                <TableCell
+                                    colSpan={columns.length}
+                                    className="py-10 text-center text-muted-foreground"
+                                >
+                                    {t('ponds:details.table.no_files')}
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
 
             {/* FOOTER / PAGINATION */}
-            <div className="mt-4 flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
+            <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4 text-small text-muted-foreground">
+                <span>
                     {total === 0
                         ? t('common:pagination.empty')
                         : t('common:pagination.showing', { start, end, total })}
-                </p>
+                </span>
 
                 <div className="flex gap-2">
                     <Button
@@ -516,6 +502,6 @@ export default function PondFilesTable({
                     </Button>
                 </div>
             </div>
-        </div>
+        </Card>
     );
 }

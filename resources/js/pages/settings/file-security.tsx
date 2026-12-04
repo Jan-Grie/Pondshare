@@ -1,3 +1,7 @@
+import { FileIcon } from '@/components/file-icon';
+import { IconTile } from '@/components/icon-tile';
+import { PageHeader } from '@/components/page-header';
+import { StatCard } from '@/components/stat-card';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -11,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
     Table,
@@ -20,7 +25,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
     Tooltip,
     TooltipContent,
@@ -29,13 +33,17 @@ import {
 } from '@/components/ui/tooltip';
 import AppLayout from '@/layouts/app-layout';
 import { formatBytes } from '@/lib/formatBytes';
+import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Check,
     Clock,
     RefreshCw,
+    Search,
     ShieldAlert,
+    ShieldCheck,
     Trash2,
     TriangleAlertIcon,
 } from 'lucide-react';
@@ -76,6 +84,12 @@ interface Counts {
     pending: number;
 }
 
+interface Overview {
+    total: number;
+    scanned: number;
+    last_scan_at: string | null;
+}
+
 interface Filters {
     status: string | null;
     search: string | null;
@@ -84,33 +98,35 @@ interface Filters {
 interface FileSecurityProps {
     files: PaginatedFiles;
     counts: Counts;
+    overview: Overview;
+    clamav: { signature_age_days?: number; signature_date?: string } | null;
     filters: Filters;
 }
 
 function StatusBadge({ status }: { status: SecurityFile['scan_status'] }) {
     const { t } = useTranslation('settings');
+
     if (status === 'infected') {
         return (
-            <Badge variant="destructive" className="gap-1">
-                <ShieldAlert className="h-3 w-3" />
+            <Badge className="ps-status-fehler gap-1 px-2.5 py-1">
+                <ShieldAlert className="size-3" />
                 {t('file_security.badge_infected')}
             </Badge>
         );
     }
+
     if (status === 'failed') {
         return (
-            <Badge
-                variant="outline"
-                className="gap-1 border-warnung text-warnung"
-            >
-                <AlertTriangle className="h-3 w-3" />
+            <Badge className="ps-status-warnung gap-1 px-2.5 py-1">
+                <AlertTriangle className="size-3" />
                 {t('file_security.badge_failed')}
             </Badge>
         );
     }
+
     return (
-        <Badge variant="secondary" className="gap-1">
-            <Clock className="h-3 w-3" />
+        <Badge className="ps-status-info gap-1 px-2.5 py-1">
+            <Clock className="size-3" />
             {t('file_security.badge_pending')}
         </Badge>
     );
@@ -119,9 +135,11 @@ function StatusBadge({ status }: { status: SecurityFile['scan_status'] }) {
 export default function FileSecurity({
     files,
     counts,
+    overview,
+    clamav,
     filters,
 }: FileSecurityProps) {
-    const { t } = useTranslation('settings');
+    const { t, i18n } = useTranslation('settings');
     const [search, setSearch] = useState(filters.search ?? '');
     const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -180,90 +198,196 @@ export default function FileSecurity({
     const uploaderName = (file: SecurityFile) =>
         file.user?.name ?? file.uploaded_by ?? '—';
 
+    // Das Banner traegt die Lage der Installation: rot, sobald etwas
+    // gefunden wurde, gelb, wenn Pruefungen fehlgeschlagen sind, sonst
+    // gruen. Nur auf "infiziert" zu schauen hiesse, 66 misslungene
+    // Pruefungen gruen zu melden.
+    const lage: 'fehler' | 'warnung' | 'erfolg' =
+        counts.infected > 0
+            ? 'fehler'
+            : counts.failed > 0
+              ? 'warnung'
+              : 'erfolg';
+
+    const bannerFlaeche = {
+        fehler: 'bg-fehler-flaeche',
+        warnung: 'bg-warnung-flaeche',
+        erfolg: 'bg-erfolg-flaeche',
+    }[lage];
+
+    const bannerSchrift = {
+        fehler: 'text-fehler',
+        warnung: 'text-warnung',
+        erfolg: 'text-erfolg',
+    }[lage];
+
+    const bannerSchriftLeise = {
+        fehler: 'text-fehler/80',
+        warnung: 'text-warnung/80',
+        erfolg: 'text-erfolg/80',
+    }[lage];
+
+    const signaturenAktuell =
+        clamav != null && (clamav.signature_age_days ?? 99) <= 2;
+
+    const reiter: { wert: string; text: string; anzahl: number }[] = [
+        { wert: 'all', text: t('file_security.tab_all'), anzahl: total },
+        {
+            wert: 'infected',
+            text: t('file_security.tab_infected'),
+            anzahl: counts.infected,
+        },
+        {
+            wert: 'failed',
+            text: t('file_security.tab_failed'),
+            anzahl: counts.failed,
+        },
+        {
+            wert: 'pending',
+            text: t('file_security.tab_pending'),
+            anzahl: counts.pending,
+        },
+    ];
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={t('file_security.title')} />
 
-            <div className="px-4 py-6 md:mx-auto md:max-w-7xl">
-                {/* Header */}
-                <div className="mb-6">
-                    <h1 className="text-2xl font-semibold">
-                        {t('file_security.title')}
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {t('file_security.description')}
+            <PageHeader
+                title={t('file_security.title')}
+                description={t('file_security.description')}
+            />
+
+            {/* Banner */}
+            <div
+                className={cn(
+                    'flex flex-col gap-4 rounded-lg p-5 sm:flex-row sm:items-center',
+                    bannerFlaeche,
+                )}
+            >
+                <IconTile
+                    variant="ruhig"
+                    className={cn(
+                        'size-11 bg-background [&>svg]:size-5',
+                        bannerSchrift,
+                    )}
+                >
+                    {lage === 'erfolg' ? <ShieldCheck /> : <ShieldAlert />}
+                </IconTile>
+
+                <div className="min-w-0 flex-1">
+                    <p className={cn('text-h2', bannerSchrift)}>
+                        {lage === 'fehler'
+                            ? t('file_security.banner_infected', {
+                                  count: counts.infected,
+                              })
+                            : lage === 'warnung'
+                              ? t('file_security.banner_failed', {
+                                    count: counts.failed,
+                                })
+                              : t('file_security.banner_clean', {
+                                    scanned: overview.scanned,
+                                    total: overview.total,
+                                })}
+                    </p>
+
+                    <p className={cn('text-small', bannerSchriftLeise)}>
+                        {counts.pending > 0 &&
+                            `${t('file_security.banner_pending', {
+                                count: counts.pending,
+                            })} `}
+                        {overview.last_scan_at &&
+                            t('file_security.banner_last_scan', {
+                                when: new Date(
+                                    overview.last_scan_at,
+                                ).toLocaleString(i18n.language, {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                }),
+                            })}
                     </p>
                 </div>
 
-                {/* Summary badges */}
-                <div className="mb-6 flex flex-wrap gap-3">
-                    <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3">
-                        <ShieldAlert className="h-4 w-4 text-destructive" />
-                        <span className="text-sm font-medium">
-                            {counts.infected}{' '}
-                            {t('file_security.summary_infected')}
-                        </span>
+                <Badge
+                    className={cn(
+                        'shrink-0 gap-1.5 bg-background px-3 py-2 text-body',
+                        signaturenAktuell
+                            ? 'text-erfolg'
+                            : 'text-muted-foreground',
+                    )}
+                >
+                    {signaturenAktuell ? (
+                        <Check className="size-3.5" />
+                    ) : (
+                        <Clock className="size-3.5" />
+                    )}
+                    {signaturenAktuell
+                        ? t('file_security.signatures_current')
+                        : t('file_security.signatures_unknown')}
+                </Badge>
+            </div>
+
+            {/* Kennzahlen */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <StatCard
+                    label={t('file_security.summary_infected')}
+                    icon={<ShieldAlert />}
+                    iconClassName="bg-fehler-flaeche text-fehler"
+                    value={counts.infected}
+                />
+                <StatCard
+                    label={t('file_security.summary_failed')}
+                    icon={<AlertTriangle />}
+                    iconClassName="bg-warnung-flaeche text-warnung"
+                    value={counts.failed}
+                />
+                <StatCard
+                    label={t('file_security.summary_pending')}
+                    icon={<Clock />}
+                    iconClassName="bg-info-flaeche text-info"
+                    value={counts.pending}
+                />
+            </div>
+
+            {/* Tabelle */}
+            <Card className="gap-0 overflow-hidden py-0">
+                <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="inline-flex w-fit items-center rounded-md bg-muted p-1">
+                        {reiter.map((eintrag) => (
+                            <button
+                                key={eintrag.wert}
+                                type="button"
+                                onClick={() => handleTabChange(eintrag.wert)}
+                                className={cn(
+                                    'cursor-pointer rounded-sm px-3 py-1.5 text-small font-medium transition-colors',
+                                    activeTab === eintrag.wert
+                                        ? 'bg-background text-foreground shadow-sm'
+                                        : 'text-muted-foreground hover:text-foreground',
+                                )}
+                            >
+                                {eintrag.text} · {eintrag.anzahl}
+                            </button>
+                        ))}
                     </div>
-                    <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3">
-                        <AlertTriangle className="h-4 w-4 text-warnung" />
-                        <span className="text-sm font-medium">
-                            {counts.failed} {t('file_security.summary_failed')}
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-2 rounded-lg border bg-card px-4 py-3">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm font-medium">
-                            {counts.pending}{' '}
-                            {t('file_security.summary_pending')}
-                        </span>
+
+                    <div className="relative sm:w-72">
+                        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            placeholder={t('file_security.search_placeholder')}
+                            className="pl-9"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
                     </div>
                 </div>
 
-                {/* Tabs + Search */}
-                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Tabs value={activeTab} onValueChange={handleTabChange}>
-                        <TabsList>
-                            <TabsTrigger value="all">
-                                {t('file_security.tab_all')}{' '}
-                                <span className="ml-1.5 text-xs opacity-60">
-                                    {total}
-                                </span>
-                            </TabsTrigger>
-                            <TabsTrigger value="infected">
-                                {t('file_security.tab_infected')}{' '}
-                                <span className="ml-1.5 text-xs opacity-60">
-                                    {counts.infected}
-                                </span>
-                            </TabsTrigger>
-                            <TabsTrigger value="failed">
-                                {t('file_security.tab_failed')}{' '}
-                                <span className="ml-1.5 text-xs opacity-60">
-                                    {counts.failed}
-                                </span>
-                            </TabsTrigger>
-                            <TabsTrigger value="pending">
-                                {t('file_security.tab_pending')}{' '}
-                                <span className="ml-1.5 text-xs opacity-60">
-                                    {counts.pending}
-                                </span>
-                            </TabsTrigger>
-                        </TabsList>
-                    </Tabs>
-
-                    <Input
-                        placeholder={t('file_security.search_placeholder')}
-                        className="w-full sm:w-64"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
-                </div>
-
-                {/* Table */}
-                <div className="rounded-lg border">
+                <div className="overflow-x-auto border-t border-border">
                     <Table>
                         <TableHeader>
-                            <TableRow>
-                                <TableHead className="w-32">
+                            <TableRow className="hover:bg-transparent">
+                                <TableHead className="pl-5">
                                     {t('file_security.col_status')}
                                 </TableHead>
                                 <TableHead>
@@ -275,7 +399,7 @@ export default function FileSecurity({
                                 <TableHead>
                                     {t('file_security.col_uploaded_by')}
                                 </TableHead>
-                                <TableHead className="text-right">
+                                <TableHead>
                                     {t('file_security.col_size')}
                                 </TableHead>
                                 <TableHead>
@@ -284,17 +408,19 @@ export default function FileSecurity({
                                 <TableHead>
                                     {t('file_security.col_date')}
                                 </TableHead>
-                                <TableHead className="w-28 text-right">
-                                    {t('file_security.col_actions')}
+                                <TableHead className="pr-5 text-right">
+                                    <span className="sr-only">
+                                        {t('file_security.col_actions')}
+                                    </span>
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {files.data.length === 0 && (
-                                <TableRow>
+                                <TableRow className="hover:bg-transparent">
                                     <TableCell
                                         colSpan={8}
-                                        className="py-10 text-center text-sm text-muted-foreground"
+                                        className="py-10 text-center text-muted-foreground"
                                     >
                                         {t('file_security.empty')}
                                     </TableCell>
@@ -302,24 +428,32 @@ export default function FileSecurity({
                             )}
                             {files.data.map((file) => (
                                 <TableRow key={file.id}>
-                                    <TableCell>
+                                    <TableCell className="pl-5">
                                         <StatusBadge
                                             status={file.scan_status}
                                         />
                                     </TableCell>
-                                    <TableCell className="font-medium">
-                                        {file.name}.{file.extension}
+                                    <TableCell>
+                                        <span className="flex items-center gap-3">
+                                            <FileIcon
+                                                extension={file.extension}
+                                                className="size-7"
+                                            />
+                                            <span className="truncate text-body font-medium text-foreground">
+                                                {file.name}.{file.extension}
+                                            </span>
+                                        </span>
                                     </TableCell>
-                                    <TableCell className="text-sm text-muted-foreground">
+                                    <TableCell className="text-muted-foreground">
                                         {file.pond?.name ?? '—'}
                                     </TableCell>
-                                    <TableCell className="text-sm text-muted-foreground">
+                                    <TableCell className="text-muted-foreground">
                                         {uploaderName(file)}
                                     </TableCell>
-                                    <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
+                                    <TableCell className="ps-zahlen text-muted-foreground">
                                         {formatBytes(file.size)}
                                     </TableCell>
-                                    <TableCell className="text-sm text-muted-foreground">
+                                    <TableCell className="text-muted-foreground">
                                         {file.latest_scan?.message ? (
                                             <TooltipProvider>
                                                 <Tooltip>
@@ -349,20 +483,19 @@ export default function FileSecurity({
                                             '—'
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-sm text-muted-foreground">
+                                    <TableCell className="ps-zahlen text-muted-foreground">
                                         {new Date(
                                             file.created_at,
-                                        ).toLocaleDateString('de-DE')}
+                                        ).toLocaleDateString(i18n.language)}
                                     </TableCell>
-                                    <TableCell>
-                                        <div className="flex justify-end gap-1">
+                                    <TableCell className="pr-5">
+                                        <div className="flex items-center justify-end gap-1">
                                             {(file.scan_status === 'pending' ||
                                                 file.scan_status ===
                                                     'failed') && (
                                                 <Button
                                                     variant="ghost"
-                                                    size="icon"
-                                                    className="h-8 w-8"
+                                                    size="icon-sm"
                                                     title={t(
                                                         'file_security.rescan_title',
                                                     )}
@@ -370,26 +503,26 @@ export default function FileSecurity({
                                                         rescanFile(file.id)
                                                     }
                                                 >
-                                                    <RefreshCw className="h-4 w-4" />
+                                                    <RefreshCw className="size-4" />
                                                 </Button>
                                             )}
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild>
                                                     <Button
                                                         variant="ghost"
-                                                        size="icon"
-                                                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                                        size="icon-sm"
+                                                        className="text-muted-foreground hover:text-fehler"
                                                         title={t(
                                                             'file_security.delete_title',
                                                         )}
                                                     >
-                                                        <Trash2 className="h-4 w-4" />
+                                                        <Trash2 className="size-4" />
                                                     </Button>
                                                 </AlertDialogTrigger>
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader className="items-center text-center">
-                                                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-destructive/20 dark:bg-destructive/35">
-                                                            <TriangleAlertIcon className="size-6 text-destructive" />
+                                                        <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-fehler-flaeche">
+                                                            <TriangleAlertIcon className="size-6 text-fehler" />
                                                         </div>
                                                         <AlertDialogTitle>
                                                             {t(
@@ -437,7 +570,7 @@ export default function FileSecurity({
 
                 {/* Pagination */}
                 {files.last_page > 1 && (
-                    <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+                    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4 text-small text-muted-foreground">
                         <span>
                             {t('file_security.pagination', {
                                 current: files.current_page,
@@ -471,7 +604,7 @@ export default function FileSecurity({
                         </div>
                     </div>
                 )}
-            </div>
+            </Card>
         </AppLayout>
     );
 }

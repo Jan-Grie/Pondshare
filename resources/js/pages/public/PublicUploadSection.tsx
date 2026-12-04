@@ -161,54 +161,51 @@ export default function PublicUploadSection({
     });
 
     return (
-        <div className="border-t pt-4">
-            <div className="mb-3 flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-sm font-semibold">
-                    <Upload className="h-4 w-4" />
-                    {t('upload.section_title')}
-                </h2>
-                {uploaderName && (
-                    <span className="text-xs text-muted-foreground">
-                        {t('upload.as_name', { name: uploaderName })}
-                    </span>
-                )}
-            </div>
+        <div>
+            {uploaderName && (
+                <p className="mb-3 text-small text-muted-foreground">
+                    {t('upload.as_name', { name: uploaderName })}
+                </p>
+            )}
 
             <div
                 {...getRootProps()}
-                className={`cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
+                className={`cursor-pointer rounded-lg border border-dashed p-8 text-center transition-colors ${
                     isDragActive
-                        ? 'border-primary bg-accent/40'
-                        : 'hover:bg-accent/20'
+                        ? 'border-primary bg-muted/60'
+                        : 'border-border hover:bg-muted/40'
                 }`}
             >
                 <input {...getInputProps()} />
-                <Upload className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
+                <Upload className="mx-auto mb-2 size-5 text-muted-foreground" />
+                <p className="text-body text-muted-foreground">
                     {t('upload.dropzone_hint')}
+                </p>
+                <p className="mt-1 text-small text-muted-foreground">
+                    {t('upload.scan_hint')}
                 </p>
             </div>
 
             {items.length > 0 && (
-                <div className="mt-3 divide-y">
+                <div className="mt-3 divide-y divide-border">
                     {items.map((item) => (
                         <div
                             key={item.uid}
                             className="flex items-center gap-3 py-2"
                         >
                             {item.status === 'done' && (
-                                <CheckCircle2 className="h-4 w-4 shrink-0 text-erfolg" />
+                                <CheckCircle2 className="size-4 shrink-0 text-erfolg" />
                             )}
                             {item.status === 'error' && (
-                                <XCircle className="h-4 w-4 shrink-0 text-destructive" />
+                                <XCircle className="size-4 shrink-0 text-fehler" />
                             )}
 
                             <div className="min-w-0 flex-1">
                                 <div className="flex items-baseline justify-between gap-2">
-                                    <span className="truncate text-sm">
+                                    <span className="truncate text-body font-medium text-foreground">
                                         {item.name}
                                     </span>
-                                    <span className="shrink-0 text-xs text-muted-foreground">
+                                    <span className="shrink-0 text-small text-muted-foreground">
                                         {item.status === 'uploading'
                                             ? `${item.progress}%`
                                             : item.status === 'finalizing'
@@ -224,7 +221,7 @@ export default function PublicUploadSection({
                                     />
                                 )}
                                 {item.status === 'error' && (
-                                    <p className="text-xs text-destructive">
+                                    <p className="text-small text-fehler">
                                         {item.error}
                                     </p>
                                 )}
@@ -232,12 +229,12 @@ export default function PublicUploadSection({
 
                             {item.status === 'done' && item.fileId && (
                                 <Button
-                                    size="icon"
+                                    size="icon-sm"
                                     variant="ghost"
                                     title={t('upload.remove')}
                                     onClick={() => removeUploaded(item)}
                                 >
-                                    <Trash2 className="h-4 w-4" />
+                                    <Trash2 className="size-4" />
                                 </Button>
                             )}
                         </div>

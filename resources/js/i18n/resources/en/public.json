@@ -4,7 +4,11 @@
             "title": "Password required",
             "description": "This share is password-protected. Please enter the password.",
             "label": "Password",
-            "submit": "Confirm"
+            "submit": "Confirm",
+            "shared_by": "{{name}} shared files with you",
+            "description_short": "This share is password protected. You do not need an account.",
+            "placeholder": "Enter password",
+            "open_files": "Open files"
         },
         "expired": {
             "title": "Link expired",
@@ -17,7 +21,13 @@
             "select_all": "Select all",
             "no_files": "This share contains no files.",
             "download_selected": "Download selected files ({{count}}) as ZIP",
-            "download_all": "Download all files as ZIP"
+            "download_all": "Download all files as ZIP",
+            "from": "From {{name}}",
+            "all_scanned": "All files scanned for viruses",
+            "selected_count": "{{count}} of {{total}} selected",
+            "download_selection": "Download selection",
+            "show_all": "Show all {{count}} files",
+            "send_files_to": "Send files to {{name}}"
         },
         "browser": {
             "root": "All files",
@@ -30,14 +40,17 @@
             "file_count_one": "{{count}} file",
             "file_count_other": "{{count}} files",
             "preview": "Preview"
-        }
+        },
+        "valid_until": "Valid until {{date}}"
     },
     "upload": {
         "password": {
             "title": "Password required",
             "description": "This upload link is password-protected. Please enter the password.",
             "label": "Password",
-            "submit": "Confirm"
+            "submit": "Confirm",
+            "asked_by": "{{name}} is asking you for files",
+            "description_short": "This upload link is password protected. You do not need an account."
         },
         "expired": {
             "title": "Link expired",
@@ -70,7 +83,8 @@
         "as_name": "as {{name}}",
         "remove": "Remove",
         "network_error": "Network error",
-        "finalizing": "finishing up …"
+        "finalizing": "finishing up …",
+        "scan_hint": "Every file is scanned for viruses as it is uploaded."
     },
-    "powered_by": "Powered by Pondshare"
+    "powered_by": "Shared securely with Pondshare"
 }

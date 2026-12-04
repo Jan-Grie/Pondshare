@@ -1,14 +1,10 @@
 // resources/js/pages/dashboard/card-list.tsx
 
+import { IconTile, PondTile } from '@/components/icon-tile';
+import { Panel } from '@/components/panel';
+import { StatCard } from '@/components/stat-card';
 import { Badge } from '@/components/ui/badge';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -16,33 +12,28 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import clsx from 'clsx';
+import { formatBytes } from '@/lib/formatBytes';
+import { getDateFnsLocale } from '@/lib/getDateFnsLocale';
+import { cn } from '@/lib/utils';
+import { show as pondShow, index as pondsIndex } from '@/routes/ponds';
+import { Link, router } from '@inertiajs/react';
+import { formatDistanceToNow } from 'date-fns';
 import {
     ActivityIcon,
+    ChevronRight,
     ClockIcon,
     EllipsisVertical,
     FileMinusIcon,
-    FilesIcon,
     FileUpIcon,
     FolderMinusIcon,
     FolderPlusIcon,
-    TrendingUpIcon,
-    UploadIcon,
+    HardDrive,
+    Link2,
+    Upload,
+    User,
+    Users,
 } from 'lucide-react';
 import React from 'react';
-
-import { Button } from '@/components/ui/button';
-import { formatBytes } from '@/lib/formatBytes';
-import { router } from '@inertiajs/react';
-import { ClockAlert, FolderOpen, FolderUp, HardDrive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export interface RecentActivity {
@@ -52,8 +43,20 @@ export interface RecentActivity {
     metadata?: Record<string, any> | null;
 }
 
+export interface RecentPond {
+    id: number;
+    name: string;
+    visibility: 'private' | 'team';
+    files_count: number;
+    size_bytes: number;
+    last_used: string | null;
+}
+
 export interface DashboardStats {
     totalPonds: number;
+    teamPondsCount: number;
+    privatePondsCount: number;
+    recentPonds: RecentPond[];
     totalFiles: number;
     maxBytes: number;
     usedBytes: number;
@@ -67,6 +70,7 @@ export interface DashboardStats {
         name: string;
         expires_at: string;
     }[];
+    activeShareLinksCount: number;
     activeUploadLinksCount: number;
     expiringUploadLinksCount: number;
     recentActivities: RecentActivity[];
@@ -76,19 +80,45 @@ export interface DashboardStats {
 
 interface SectionCardsProps extends DashboardStats {}
 
+/** Pille "Team" oder "Privat", wie sie im App-Design neben jedem Pond steht. */
+export function VisibilityBadge({
+    visibility,
+    className,
+}: {
+    visibility: 'private' | 'team';
+    className?: string;
+}) {
+    const { t } = useTranslation('ponds');
+
+    return (
+        <Badge className={cn('ps-status-marke gap-1 px-2.5 py-1', className)}>
+            {visibility === 'team' ? (
+                <Users className="size-3" />
+            ) : (
+                <User className="size-3" />
+            )}
+            {visibility === 'team'
+                ? t('visibility.badge_team')
+                : t('visibility.badge_private')}
+        </Badge>
+    );
+}
+
 export function SectionCards({
     totalPonds,
-    totalFiles,
+    teamPondsCount,
+    privatePondsCount,
+    recentPonds,
     usedBytes,
     maxBytes,
-    remainingBytes,
     expiringLinksCount,
     expiringLinks,
+    activeShareLinksCount,
     activeUploadLinksCount,
-    expiringUploadLinksCount,
     recentActivities,
 }: SectionCardsProps) {
     const { t, i18n } = useTranslation('dashboard');
+    const locale = getDateFnsLocale(i18n.language);
 
     const extendLink = (id: number, days: number) => {
         router.patch(
@@ -99,420 +129,299 @@ export function SectionCards({
     };
 
     const usedPercent =
-        remainingBytes + usedBytes > 0
-            ? Math.round((usedBytes / maxBytes) * 100)
-            : 0;
+        maxBytes > 0 ? Math.min(100, (usedBytes / maxBytes) * 100) : 0;
+
+    /** 0,2 % statt 0 % — unter einem Prozent waere die Zahl sonst gerundet weg. */
+    const percentText = new Intl.NumberFormat(i18n.language, {
+        maximumFractionDigits: usedPercent < 10 ? 1 : 0,
+    }).format(usedPercent);
+
+    const relativ = (wert?: string | null) => {
+        if (!wert) return '—';
+
+        const datum = new Date(wert);
+        if (isNaN(datum.getTime())) return '—';
+
+        return formatDistanceToNow(datum, { addSuffix: true, locale });
+    };
 
     return (
-        <section className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 px-4 lg:grid-cols-2 lg:px-6 xl:grid-cols-3 2xl:grid-cols-4">
-                {/* Speicherkarte */}
-                <Card className="@container/card">
-                    <CardHeader>
-                        <div className="flex items-center justify-between">
-                            <CardDescription className="flex items-center gap-2">
-                                <HardDrive className="size-5 text-muted-foreground" />
-                                {t('used_space_heading')}
-                            </CardDescription>
+        <>
+            {/* Kennzahlen */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                    label={t('cards.storage')}
+                    icon={<HardDrive />}
+                    value={formatBytes(usedBytes)}
+                    suffix={t('cards.storage_of', {
+                        max: formatBytes(maxBytes),
+                    })}
+                    footer={
+                        usedPercent < 80
+                            ? t('cards.storage_fine', { percent: percentText })
+                            : t('cards.storage_tight', { percent: percentText })
+                    }
+                >
+                    <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                            className={cn(
+                                'h-full rounded-full',
+                                usedPercent < 90 ? 'bg-primary' : 'bg-fehler',
+                            )}
+                            style={{
+                                width: `${Math.max(usedPercent, 1.5)}%`,
+                            }}
+                        />
+                    </div>
+                </StatCard>
 
-                            <Badge
-                                className={clsx(
-                                    'text-xs',
-                                    usedPercent < 80
-                                        ? 'ps-status-erfolg'
-                                        : usedPercent < 85
-                                          ? 'ps-status-warnung'
-                                          : usedPercent < 90
-                                            ? 'ps-status-warnung'
-                                            : usedPercent < 100
-                                              ? 'ps-status-fehler'
-                                              : 'ps-status-fehler',
-                                )}
-                            >
-                                {usedPercent}% {t('used')}
-                            </Badge>
-                        </div>
+                <StatCard
+                    label={t('cards.ponds')}
+                    icon={<PondTile bare />}
+                    value={totalPonds}
+                    footer={t('cards.ponds_split', {
+                        team: teamPondsCount,
+                        private: privatePondsCount,
+                    })}
+                />
 
-                        <CardTitle className="mt-2 text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                            {formatBytes(usedBytes)} / {formatBytes(maxBytes)}
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardFooter className="flex-col items-start gap-1 text-sm">
-                        {usedPercent < 80 && (
-                            <div className="flex items-center gap-2 font-medium text-erfolg">
-                                {t('plenty_of_space')}{' '}
-                                <TrendingUpIcon className="size-4" />
-                            </div>
-                        )}
-
-                        {usedPercent >= 80 && usedPercent < 85 && (
-                            <div className="flex items-center gap-2 font-medium text-warnung">
-                                {t('more_than_half_occupied')}{' '}
-                                <ClockIcon className="size-4" />
-                            </div>
-                        )}
-
-                        {usedPercent >= 85 && usedPercent < 90 && (
-                            <div className="flex items-center gap-2 font-medium text-warnung">
-                                {t('slowly_getting_tight')}{' '}
-                                <ClockIcon className="size-4" />
-                            </div>
-                        )}
-
-                        {usedPercent >= 90 && usedPercent < 100 && (
-                            <div className="flex items-center gap-2 font-medium text-fehler">
-                                {t('soon_no_more_storage_space')}{' '}
-                                <ClockIcon className="size-4" />
-                            </div>
-                        )}
-
-                        {usedPercent >= 100 && (
-                            <div className="flex items-center gap-2 font-medium text-fehler">
-                                {t('no_storage_space_available')}
-                                <ClockIcon className="size-4 animate-pulse" />
-                            </div>
-                        )}
-                    </CardFooter>
-                </Card>
-
-                {/* Anzahl Ponds */}
-                <Card className="@container/card">
-                    <CardHeader>
-                        <div className="flex items-center justify-between">
-                            <CardDescription className="flex items-center gap-2">
-                                <FolderOpen className="size-5 text-muted-foreground" />
-                                {t('your_ponds')}
-                            </CardDescription>
-
-                            <Badge
-                                className={`flex items-center gap-1 text-xs ${
-                                    totalPonds > 0
-                                        ? 'ps-status-info'
-                                        : 'ps-status-neutral'
-                                }`}
-                            >
-                                <UploadIcon className="size-3" />
-                                {totalPonds > 0 ? t('active') : t('inactive')}
-                            </Badge>
-                        </div>
-
-                        <CardTitle className="text-2xl tabular-nums @[250px]/card:text-3xl">
-                            {totalPonds > 0
-                                ? t('count_your_ponds', { count: totalPonds })
-                                : t('no_ponds')}
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardFooter className="flex-col items-start gap-1 text-sm">
-                        {totalPonds > 0 ? (
-                            <div className="flex items-center gap-2 font-medium">
-                                {t('total_ponds', { count: totalPonds })}
-                            </div>
-                        ) : (
-                            <div className="text-muted-foreground">
-                                {t('you_have_not_created_any_ponds_yet')}
-                            </div>
-                        )}
-                    </CardFooter>
-                </Card>
-
-                {/* Ablaufende Links */}
-                <Card className="@container/card">
-                    <CardHeader>
-                        <div className="flex items-center justify-between">
-                            <CardDescription className="flex items-center gap-2">
-                                <ClockAlert className="size-5 text-muted-foreground" />
-                                {t('expiring_shared_links')}
-                            </CardDescription>
-
-                            <Badge
-                                className={`flex items-center gap-1 text-xs ${
-                                    expiringLinksCount === 0
-                                        ? 'ps-status-erfolg'
-                                        : expiringLinksCount < 5
-                                          ? 'ps-status-warnung'
-                                          : 'ps-status-fehler'
-                                } `}
-                            >
+                <StatCard
+                    label={t('cards.share_links')}
+                    icon={<Link2 />}
+                    value={activeShareLinksCount}
+                    footer={
+                        expiringLinksCount > 0 ? (
+                            <Badge className="ps-status-warnung gap-1 px-2.5 py-1">
                                 <ClockIcon className="size-3" />
-
-                                {expiringLinksCount === 0
-                                    ? t('everything_valid')
-                                    : expiringLinksCount < 5
-                                      ? t('expiring_soon')
-                                      : t('expires_today')}
-                            </Badge>
-                        </div>
-
-                        <CardTitle className="text-2xl tabular-nums @[250px]/card:text-3xl">
-                            {t('count_links', { count: expiringLinksCount })}
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardFooter className="text-sm">
-                        {expiringLinksCount === 0
-                            ? t('all_links_valid')
-                            : t('links_expiring_soon', {
-                                  count: expiringLinksCount,
-                              })}
-                    </CardFooter>
-                </Card>
-
-                {/* Externe Upload Links */}
-                <Card className="@container/card">
-                    <CardHeader>
-                        <div className="flex items-center justify-between">
-                            <CardDescription className="flex items-center gap-2">
-                                <FolderUp className="size-5 text-muted-foreground" />
-                                {t('external_upload_links')}
-                            </CardDescription>
-
-                            <Badge
-                                className={`flex items-center gap-1 text-xs ${activeUploadLinksCount > 0 ? 'ps-status-info' : 'ps-status-neutral'} `}
-                            >
-                                <FilesIcon className="size-3" />
-
-                                {activeUploadLinksCount > 0
-                                    ? t('active')
-                                    : t('inactive')}
-                            </Badge>
-                        </div>
-
-                        <CardTitle className="text-2xl tabular-nums @[250px]/card:text-3xl">
-                            {activeUploadLinksCount > 0
-                                ? `${activeUploadLinksCount} ${t('active')}`
-                                : `0 ${t('active')}`}
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardFooter className="flex-col items-start gap-1 text-sm">
-                        {activeUploadLinksCount > 0 ? (
-                            <div className="flex items-center gap-2 font-medium">
-                                {activeUploadLinksCount} Link(s) aktiv
-                            </div>
-                        ) : (
-                            <div className="text-muted-foreground">
-                                {t(
-                                    'there_are_currently_no_active_external_upload_links',
-                                )}
-                            </div>
-                        )}
-                    </CardFooter>
-                </Card>
-            </div>
-
-            {/* Liste ablaufender Links */}
-            <div className="grid grid-cols-1 gap-4 px-4 lg:px-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>
-                            {t('dashboard:expiring_links_heading')}
-                        </CardTitle>
-                    </CardHeader>
-
-                    <CardContent>
-                        {expiringLinksCount > 0 ? (
-                            <div className="overflow-hidden rounded-md border">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>
-                                                {t('dashboard:name')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('dashboard:type')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('dashboard:pond')}
-                                            </TableHead>
-                                            <TableHead>
-                                                {t('dashboard:expires_at')}
-                                            </TableHead>
-                                            <TableHead className="text-right">
-                                                {t('dashboard:actions')}
-                                            </TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-
-                                    <TableBody>
-                                        {expiringLinks.map((link) => (
-                                            <TableRow key={link.id}>
-                                                <TableCell className="font-medium">
-                                                    {link.name}
-                                                </TableCell>
-
-                                                <TableCell>
-                                                    {link.type === 'share'
-                                                        ? t(
-                                                              'dashboard:type_share',
-                                                          )
-                                                        : t(
-                                                              'dashboard:type_upload',
-                                                          )}
-                                                </TableCell>
-
-                                                <TableCell>
-                                                    {link.pondName}
-                                                </TableCell>
-
-                                                <TableCell className="text-muted-foreground tabular-nums">
-                                                    {new Date(
-                                                        link.expires_at,
-                                                    ).toLocaleString(
-                                                        i18n.language,
-                                                        {
-                                                            day: '2-digit',
-                                                            month: '2-digit',
-                                                            year: 'numeric',
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                        },
-                                                    )}
-                                                </TableCell>
-
-                                                <TableCell className="text-right">
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger
-                                                            asChild
-                                                        >
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                            >
-                                                                <EllipsisVertical />
-                                                            </Button>
-                                                        </DropdownMenuTrigger>
-
-                                                        <DropdownMenuContent align="end">
-                                                            <DropdownMenuLabel>
-                                                                {t(
-                                                                    'dashboard:extend_link',
-                                                                )}
-                                                            </DropdownMenuLabel>
-
-                                                            <DropdownMenuItem
-                                                                onClick={() =>
-                                                                    extendLink(
-                                                                        link.id,
-                                                                        1,
-                                                                    )
-                                                                }
-                                                            >
-                                                                +1{' '}
-                                                                {t(
-                                                                    'dashboard:day',
-                                                                )}
-                                                            </DropdownMenuItem>
-
-                                                            <DropdownMenuItem
-                                                                onClick={() =>
-                                                                    extendLink(
-                                                                        link.id,
-                                                                        7,
-                                                                    )
-                                                                }
-                                                            >
-                                                                +7{' '}
-                                                                {t(
-                                                                    'dashboard:days',
-                                                                )}
-                                                            </DropdownMenuItem>
-
-                                                            <DropdownMenuItem
-                                                                onClick={() =>
-                                                                    extendLink(
-                                                                        link.id,
-                                                                        14,
-                                                                    )
-                                                                }
-                                                            >
-                                                                +14{' '}
-                                                                {t(
-                                                                    'dashboard:days',
-                                                                )}
-                                                            </DropdownMenuItem>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                {t('dashboard:no_links_expiring')}
-                            </p>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* Recent Activities */}
-            <div className="grid grid-cols-1 gap-4 px-4 lg:px-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <ActivityIcon className="size-4" />
-                            {t('dashboard:recent_activities_title')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {recentActivities.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                {t('dashboard:recent_activities_empty')}
-                            </p>
-                        ) : (
-                            <ul className="space-y-3">
-                                {recentActivities.map((activity, idx) => {
-                                    const iconMap: Record<
-                                        string,
-                                        React.ReactNode
-                                    > = {
-                                        pond_created: (
-                                            <FolderPlusIcon className="size-4 text-erfolg" />
-                                        ),
-                                        pond_deleted: (
-                                            <FolderMinusIcon className="size-4 text-fehler" />
-                                        ),
-                                        file_uploaded: (
-                                            <FileUpIcon className="size-4 text-info" />
-                                        ),
-                                        file_deleted: (
-                                            <FileMinusIcon className="size-4 text-warnung" />
-                                        ),
-                                    };
-                                    return (
-                                        <li
-                                            key={idx}
-                                            className="flex items-start gap-3 text-sm"
-                                        >
-                                            <span className="mt-0.5 shrink-0">
-                                                {iconMap[activity.type] ?? (
-                                                    <ActivityIcon className="size-4 text-muted-foreground" />
-                                                )}
-                                            </span>
-                                            <div className="min-w-0 flex-1">
-                                                <p className="leading-snug">
-                                                    {activity.description}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground tabular-nums">
-                                                    {new Date(
-                                                        activity.when,
-                                                    ).toLocaleString(
-                                                        i18n.language,
-                                                    )}
-                                                </p>
-                                            </div>
-                                        </li>
-                                    );
+                                {t('cards.links_expiring', {
+                                    count: expiringLinksCount,
                                 })}
-                            </ul>
-                        )}
-                    </CardContent>
-                </Card>
+                            </Badge>
+                        ) : (
+                            t('all_links_valid')
+                        )
+                    }
+                />
+
+                <StatCard
+                    label={t('cards.upload_links')}
+                    icon={<Upload />}
+                    value={activeUploadLinksCount}
+                    footer={t('cards.upload_links_hint')}
+                />
             </div>
-        </section>
+
+            {/* Zuletzt genutzte Ponds und ablaufende Links */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <Panel
+                    className="lg:col-span-2"
+                    title={t('recent_ponds_title')}
+                    icon={<PondTile bare />}
+                    bodyClassName="p-0"
+                    action={
+                        <Link
+                            href={pondsIndex()}
+                            className="text-small font-medium text-foreground underline underline-offset-4"
+                        >
+                            {t('all_ponds')}
+                        </Link>
+                    }
+                >
+                    {recentPonds.length === 0 ? (
+                        <p className="p-5 text-small text-muted-foreground">
+                            {t('you_have_not_created_any_ponds_yet')}
+                        </p>
+                    ) : (
+                        <ul>
+                            {recentPonds.map((pond) => (
+                                <li
+                                    key={pond.id}
+                                    className="border-b border-border last:border-0"
+                                >
+                                    <Link
+                                        href={pondShow.url(pond.id)}
+                                        className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
+                                    >
+                                        <PondTile />
+
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block truncate text-body font-semibold text-foreground">
+                                                {pond.name}
+                                            </span>
+                                            <span className="block text-small text-muted-foreground">
+                                                {t('pond_meta', {
+                                                    count: pond.files_count,
+                                                    size: formatBytes(
+                                                        pond.size_bytes,
+                                                    ),
+                                                })}
+                                            </span>
+                                        </span>
+
+                                        <VisibilityBadge
+                                            visibility={pond.visibility}
+                                            className="hidden sm:inline-flex"
+                                        />
+
+                                        <span className="hidden text-small text-muted-foreground md:inline">
+                                            {relativ(pond.last_used)}
+                                        </span>
+
+                                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Panel>
+
+                <Panel
+                    title={t('expiring_links_heading')}
+                    icon={<ClockIcon />}
+                    bodyClassName="p-0"
+                >
+                    {expiringLinksCount === 0 ? (
+                        <p className="p-5 text-small text-muted-foreground">
+                            {t('no_links_expiring')}
+                        </p>
+                    ) : (
+                        <ul>
+                            {expiringLinks.map((link) => (
+                                <li
+                                    key={link.id}
+                                    className="flex items-center gap-3 border-b border-border px-5 py-3.5 last:border-0"
+                                >
+                                    <Link2 className="size-4 shrink-0 text-muted-foreground" />
+
+                                    <Link
+                                        href={pondShow.url(link.pondID)}
+                                        className="min-w-0 flex-1"
+                                    >
+                                        <span className="block truncate text-body font-semibold text-foreground">
+                                            {link.name ||
+                                                t(
+                                                    link.type === 'upload'
+                                                        ? 'type_upload'
+                                                        : 'type_share',
+                                                )}
+                                        </span>
+                                        <span className="block truncate text-small text-muted-foreground">
+                                            {link.pondName}
+                                        </span>
+                                    </Link>
+
+                                    <Badge className="ps-status-warnung shrink-0 gap-1 px-2.5 py-1">
+                                        <ClockIcon className="size-3" />
+                                        {relativ(link.expires_at)}
+                                    </Badge>
+
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon-sm"
+                                                aria-label={t('extend_link')}
+                                            >
+                                                <EllipsisVertical className="size-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>
+                                                {t('extend_link')}
+                                            </DropdownMenuLabel>
+
+                                            {[1, 7, 14].map((tage) => (
+                                                <DropdownMenuItem
+                                                    key={tage}
+                                                    onClick={() =>
+                                                        extendLink(
+                                                            link.id,
+                                                            tage,
+                                                        )
+                                                    }
+                                                >
+                                                    +{tage}{' '}
+                                                    {tage === 1
+                                                        ? t('day')
+                                                        : t('days')}
+                                                </DropdownMenuItem>
+                                            ))}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </Panel>
+            </div>
+
+            {/* Letzte Aktivitaeten */}
+            <Panel
+                title={t('recent_activities_title')}
+                icon={<ActivityIcon />}
+                bodyClassName="p-0"
+            >
+                {recentActivities.length === 0 ? (
+                    <p className="p-5 text-small text-muted-foreground">
+                        {t('recent_activities_empty')}
+                    </p>
+                ) : (
+                    <ul>
+                        {recentActivities.map((activity, idx) => {
+                            const zeichen: Record<
+                                string,
+                                { icon: React.ReactNode; klasse: string }
+                            > = {
+                                pond_created: {
+                                    icon: <FolderPlusIcon />,
+                                    klasse: 'bg-erfolg-flaeche text-erfolg',
+                                },
+                                pond_deleted: {
+                                    icon: <FolderMinusIcon />,
+                                    klasse: 'bg-fehler-flaeche text-fehler',
+                                },
+                                file_uploaded: {
+                                    icon: <FileUpIcon />,
+                                    klasse: 'bg-info-flaeche text-info',
+                                },
+                                file_deleted: {
+                                    icon: <FileMinusIcon />,
+                                    klasse: 'bg-warnung-flaeche text-warnung',
+                                },
+                            };
+
+                            const eintrag = zeichen[activity.type];
+
+                            return (
+                                <li
+                                    key={idx}
+                                    className="flex items-start gap-3 border-b border-border px-5 py-3.5 last:border-0"
+                                >
+                                    <IconTile
+                                        variant="ruhig"
+                                        className={cn(
+                                            'rounded-full',
+                                            eintrag?.klasse,
+                                        )}
+                                    >
+                                        {eintrag?.icon ?? <ActivityIcon />}
+                                    </IconTile>
+
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-body leading-snug text-foreground">
+                                            {activity.description}
+                                        </p>
+                                        <p className="text-small text-muted-foreground">
+                                            {relativ(activity.when)}
+                                        </p>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </Panel>
+        </>
     );
 }

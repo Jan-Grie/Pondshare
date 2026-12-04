@@ -14,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Form } from '@inertiajs/react';
+import { TriangleAlertIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -39,12 +40,20 @@ export default function DeleteUser({ user }: DeleteUserProps) {
                 title={t('delete_account.title')}
                 description={t('delete_account.description')}
             />
-            <div className="space-y-4 rounded-lg border border-fehler bg-fehler-flaeche p-4">
-                <div className="relative space-y-0.5 text-fehler">
-                    <p className="font-medium">{t('delete_account.warning')}</p>
-                    <p className="text-sm">
-                        {t('delete_account.warning_text')}
-                    </p>
+            {/* Linie statt Flaeche: die Statusfarbe setzt hier einen Akzent,
+                sie fuellt keinen Block. Satte Flaechen kennt die Palette
+                nur als kleine Pille. */}
+            <div className="space-y-4 rounded-lg border border-fehler/40 bg-card p-5">
+                <div className="flex items-start gap-3">
+                    <TriangleAlertIcon className="mt-0.5 size-[18px] shrink-0 text-fehler" />
+                    <div className="space-y-0.5">
+                        <p className="text-body font-semibold text-fehler">
+                            {t('delete_account.warning')}
+                        </p>
+                        <p className="text-body text-muted-foreground">
+                            {t('delete_account.warning_text')}
+                        </p>
+                    </div>
                 </div>
 
                 <Dialog>

@@ -127,9 +127,17 @@ class PublicLinkController extends Controller
         }
 
         if (! $this->isUnlocked($request, $link)) {
+            // Name des Absenders, Pond und Gültigkeit stehen schon auf der
+            // Passwortseite: Wer einen Link bekommt, soll vor der Eingabe
+            // sehen, von wem er kommt und worum es geht.
             return Inertia::render(
                 $link->allowsDownload() ? 'public/share-password' : 'public/upload/upload-password',
-                ['token' => $token]
+                [
+                    'token'      => $token,
+                    'pond_name'  => $link->pond?->name,
+                    'owner_name' => $link->pond?->user?->name,
+                    'expires_at' => $link->expires_at,
+                ]
             );
         }
 
@@ -179,6 +187,7 @@ class PublicLinkController extends Controller
                 'extension'   => $file->extension,
                 'mime_type'   => $file->mime_type,
                 'previewable' => $file->isPreviewable(),
+                'scan_status' => $file->scan_status,
                 'size'        => file_exists($fullPath) ? filesize($fullPath) : 0,
             ];
         });
@@ -188,8 +197,11 @@ class PublicLinkController extends Controller
             'pond'  => [
                 'id'               => $pond->id,
                 'name'             => $pond->name,
+                'owner_name'       => $pond->user?->name,
                 'file_count'       => $files->count(),
                 'total_size_bytes' => $files->sum('size'),
+                // Für die Zeile "Alle Dateien auf Viren geprüft".
+                'all_scanned'      => $files->every(fn ($file) => $file['scan_status'] === 'clean'),
             ],
             'files' => $files,
             // Neu: Der Link kann zusätzlich Uploads erlauben. Die Ansicht

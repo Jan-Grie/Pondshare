@@ -1,15 +1,20 @@
+import AppLogoIcon from '@/components/app-logo-icon';
+import BrandBackground from '@/components/brand-background';
+import { IconTile } from '@/components/icon-tile';
+import PoweredBy from '@/components/powered-by';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Head, Link } from '@inertiajs/react';
 import {
-    Home,
-    ArrowLeft,
     AlertTriangle,
-    SearchX,
-    ShieldAlert,
-    ServerCrash,
+    ArrowLeft,
     Construction,
+    Home,
+    SearchX,
+    ServerCrash,
+    ShieldAlert,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 
 export default function ErrorPage({ status }: { status: number }) {
     const { t } = useTranslation();
@@ -25,63 +30,50 @@ export default function ErrorPage({ status }: { status: number }) {
             '503': Construction,
         }[statusKey] || AlertTriangle;
 
-    const errorCode = status.toString();
-
     return (
         <>
             <Head title={title || 'Error'} />
-            <div className="relative flex min-h-screen w-full flex-col bg-background">
-                {/* Visual Pattern Background */}
-                <div 
-                    className="pointer-events-none absolute inset-0 z-0 text-foreground opacity-[0.04] dark:opacity-[0.09]"
-                    style={{
-                        backgroundImage: `
-                            repeating-linear-gradient(0deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 40px),
-                            repeating-linear-gradient(90deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 40px)
-                        `,
-                    }}
-                />
 
-                {/* Main Content */}
-                <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-12">
-                    <div className="w-full max-w-xl text-center">
-                        {/* Error Icon */}
-                        <div className="mb-8 flex justify-center">
-                            <div className="flex size-20 items-center justify-center rounded-xl border border-border bg-muted/50">
-                                <Icon className="size-10 text-muted-foreground" />
+            {/* Derselbe Rahmen wie die Freigabeseiten: Karte auf Nebel,
+                Bildzeichen darueber. */}
+            <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
+                <BrandBackground />
+
+                <Card className="w-full max-w-md">
+                    <CardContent className="px-8 py-8">
+                        <div className="flex flex-col items-center gap-4 text-center">
+                            <AppLogoIcon className="size-14" />
+
+                            <IconTile
+                                variant="ruhig"
+                                className="size-11 [&>svg]:size-5"
+                            >
+                                <Icon />
+                            </IconTile>
+
+                            <div className="space-y-2">
+                                <p className="text-small ps-zahlen text-muted-foreground">
+                                    {status}
+                                </p>
+                                <h1 className="text-h2 text-foreground">
+                                    {title || 'Error'}
+                                </h1>
+                                <p className="text-body text-muted-foreground">
+                                    {description}
+                                </p>
                             </div>
                         </div>
 
-                        {/* Error Code */}
-                        <h1
-                            className="mb-4 bg-gradient-to-br from-foreground to-muted-foreground bg-clip-text text-8xl font-bold leading-none text-transparent"
-                            style={{
-                                backgroundImage: 'linear-gradient(135deg, var(--foreground) 0%, var(--muted-foreground) 100%)',
-                            }}
-                        >
-                            {errorCode}
-                        </h1>
-
-                        {/* Title */}
-                        <h2 className="mb-3 text-3xl font-semibold text-foreground">
-                            {title || 'Error'}
-                        </h2>
-
-                        {/* Description */}
-                        <p className="mb-8 text-base leading-relaxed text-muted-foreground">
-                            {description}
-                        </p>
-
-                        {/* Action Buttons */}
-                        <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+                        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
                             <Button asChild size="lg">
                                 <Link href="/">
                                     <Home className="size-4" />
                                     {t('common:actions.home')}
                                 </Link>
                             </Button>
+
                             <Button
-                                variant="secondary"
+                                variant="outline"
                                 size="lg"
                                 onClick={() => window.history.back()}
                             >
@@ -89,8 +81,10 @@ export default function ErrorPage({ status }: { status: number }) {
                                 {t('common:actions.back')}
                             </Button>
                         </div>
-                    </div>
-                </main>
+                    </CardContent>
+                </Card>
+
+                <PoweredBy />
             </div>
         </>
     );

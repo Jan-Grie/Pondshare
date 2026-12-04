@@ -1,4 +1,3 @@
-import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Icon } from '@/components/icon';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -64,13 +63,13 @@ const rightNavItems: NavItem[] = [
     // },
 ];
 
-const activeItemStyles = 'text-foreground dark:bg-accent';
+const activeItemStyles = 'text-foreground bg-transparent hover:bg-transparent';
 
 interface AppHeaderProps {
     breadcrumbs?: BreadcrumbItem[];
 }
 
-export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
+export function AppHeader({}: AppHeaderProps) {
     const { t } = useTranslation();
     const page = usePage<SharedData>();
     const { auth } = page.props;
@@ -92,11 +91,8 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
             href: usage(),
             icon: FileChartPie,
         },
-        {
-            title: t('sidebar:bin_title'),
-            href: BinIndex(),
-            icon: Trash2,
-        },
+        // Reihenfolge wie im App-Design: die Sicherheit steht vor dem
+        // Papierkorb, nicht dahinter.
         ...(isAdmin
             ? [
                   {
@@ -106,13 +102,18 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                   },
               ]
             : []),
+        {
+            title: t('sidebar:bin_title'),
+            href: BinIndex(),
+            icon: Trash2,
+        },
     ];
 
     const getInitials = useInitials();
     return (
         <>
-            <div className="border-b border-sidebar-border/80">
-                <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
+            <div className="sticky top-0 z-40 border-b border-border bg-background">
+                <div className="mx-auto flex h-16 w-full max-w-7xl items-center px-4 sm:px-6">
                     {/* Mobile Menu */}
                     <div className="lg:hidden">
                         <Sheet>
@@ -183,15 +184,17 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                     <Link
                         href={dashboard()}
                         prefetch
-                        className="flex items-center space-x-2"
+                        className="flex items-center text-base"
                     >
                         <AppLogo />
                     </Link>
 
-                    {/* Desktop Navigation */}
-                    <div className="ml-6 hidden h-full items-center space-x-6 lg:flex">
-                        <NavigationMenu className="flex h-full items-stretch">
-                            <NavigationMenuList className="flex h-full items-stretch space-x-2">
+                    {/* Desktop Navigation. Die aktive Seite traegt einen
+                        Strich ueber die volle Hoehe der Leiste, so wie im
+                        App-Design. */}
+                    <div className="ml-8 hidden h-full items-center lg:flex">
+                        <NavigationMenu className="flex h-full max-w-none items-stretch">
+                            <NavigationMenuList className="flex h-full items-stretch gap-1">
                                 {mainNavItems.map((item, index) => (
                                     <NavigationMenuItem
                                         key={index}
@@ -201,11 +204,11 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                             href={item.href}
                                             className={cn(
                                                 navigationMenuTriggerStyle(),
+                                                'h-9 cursor-pointer bg-transparent px-3 text-body font-medium text-muted-foreground',
                                                 isSameUrl(
                                                     page.url,
                                                     item.href,
                                                 ) && activeItemStyles,
-                                                'h-9 cursor-pointer px-3',
                                             )}
                                         >
                                             {item.icon && (
@@ -217,7 +220,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                             {item.title}
                                         </Link>
                                         {isSameUrl(page.url, item.href) && (
-                                            <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"></div>
+                                            <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-foreground"></div>
                                         )}
                                     </NavigationMenuItem>
                                 ))}
@@ -225,17 +228,10 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                         </NavigationMenu>
                     </div>
 
-                    <div className="ml-auto flex items-center space-x-2">
-                        <div className="relative flex items-center space-x-1">
-                            {/* <Button
-                                variant="ghost"
-                                size="icon"
-                                className="group h-9 w-9 cursor-pointer"
-                            >
-                                <Search className="!size-5 opacity-80 group-hover:opacity-100" />
-                            </Button> */}
+                    <div className="ml-auto flex items-center gap-1">
+                        <div className="relative flex items-center gap-1">
                             <SearchCommand />
-                            <AppearanceToggleDropdown className="ml-auto" />
+                            <AppearanceToggleDropdown />
                             <div className="hidden lg:flex">
                                 {rightNavItems.map((item) => (
                                     <TooltipProvider
@@ -280,7 +276,7 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                                             src={auth.user.avatar}
                                             alt={auth.user.name}
                                         />
-                                        <AvatarFallback className="rounded-lg bg-accent text-accent-foreground">
+                                        <AvatarFallback className="ps-kachel rounded-full text-small font-medium">
                                             {getInitials(auth.user.name)}
                                         </AvatarFallback>
                                     </Avatar>
@@ -293,13 +289,9 @@ export function AppHeader({ breadcrumbs = [] }: AppHeaderProps) {
                     </div>
                 </div>
             </div>
-            {breadcrumbs.length > 1 && (
-                <div className="flex w-full border-b border-sidebar-border/70">
-                    <div className="mx-auto flex h-12 w-full items-center justify-start px-4 text-muted-foreground md:max-w-7xl">
-                        <Breadcrumbs breadcrumbs={breadcrumbs} />
-                    </div>
-                </div>
-            )}
+            {/* Der Pfad steht im App-Design nicht in einer eigenen Leiste
+                unter der Navigation, sondern direkt ueber der Ueberschrift
+                der Seite - dort setzt ihn die jeweilige Seite selbst. */}
         </>
     );
 }

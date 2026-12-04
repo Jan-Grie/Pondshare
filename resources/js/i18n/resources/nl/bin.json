@@ -18,7 +18,8 @@
         "restore_all": "Alles herstellen",
         "delete_permanently": "Definitief verwijderen",
         "delete_selected": "Geselecteerde verwijderen",
-        "empty_trash": "Prullenbak leegmaken"
+        "empty_trash": "Prullenbak leegmaken",
+        "empty": "Prullenbak legen"
     },
     "confirm_restore": {
         "title": "Item herstellen",
@@ -42,9 +43,33 @@
         "file_name": "Bestandsnaam",
         "size": "Grootte",
         "deleted_at": "Verwijderd op",
-        "expires_at": "Verloopt op",
+        "expires_at": "Definitief verwijderd op",
         "actions": "Acties",
         "no_ponds": "Geen verwijderde ponds gevonden.",
-        "no_files": "Geen verwijderde bestanden gevonden."
+        "no_files": "Geen verwijderde bestanden gevonden.",
+        "owner": "Door"
+    },
+    "heading": "Prullenbak",
+    "retention_hint": "Verwijderde ponds en bestanden blijven hier tot de getoonde datum en kunnen worden hersteld. Daarna worden ze definitief verwijderd.",
+    "occupied": "In gebruik: {{size}}",
+    "tabs": {
+        "ponds": "Ponds",
+        "files": "Bestanden"
+    },
+    "empty": {
+        "ponds_title": "Geen verwijderde ponds",
+        "ponds_text": "Als je een pond verwijdert, komt die eerst hier terecht.",
+        "files_title": "Geen verwijderde bestanden",
+        "files_text": "Als je bestanden uit een pond verwijdert, komen ze eerst hier terecht."
+    },
+    "toast": {
+        "emptied": "Prullenbak geleegd.",
+        "pond_restored": "Pond hersteld.",
+        "pond_restore_error": "De pond kon niet worden hersteld.",
+        "pond_deleted_permanently": "Pond definitief verwijderd.",
+        "pond_delete_error": "De pond kon niet worden verwijderd.",
+        "file_restored": "Bestand hersteld.",
+        "file_deleted_permanently": "Bestand definitief verwijderd.",
+        "file_delete_error": "Het bestand kon niet worden verwijderd."
     }
 }

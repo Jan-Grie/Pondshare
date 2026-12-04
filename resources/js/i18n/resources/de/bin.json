@@ -18,7 +18,8 @@
         "restore_all": "Alle wiederherstellen",
         "delete_permanently": "Endgültig löschen",
         "delete_selected": "Ausgewählte löschen",
-        "empty_trash": "Papierkorb leeren"
+        "empty_trash": "Papierkorb leeren",
+        "empty": "Papierkorb leeren"
     },
     "confirm_restore": {
         "title": "Element wiederherstellen",
@@ -42,9 +43,33 @@
         "file_name": "Dateiname",
         "size": "Größe",
         "deleted_at": "Gelöscht am",
-        "expires_at": "Läuft ab am",
+        "expires_at": "Endgültig gelöscht am",
         "actions": "Aktionen",
         "no_ponds": "Keine gelöschten Ponds gefunden.",
-        "no_files": "Keine gelöschten Dateien gefunden."
+        "no_files": "Keine gelöschten Dateien gefunden.",
+        "owner": "Von"
+    },
+    "heading": "Papierkorb",
+    "retention_hint": "Gelöschte Ponds und Dateien bleiben bis zum angezeigten Datum hier und lassen sich wiederherstellen. Danach werden sie endgültig entfernt.",
+    "occupied": "Belegt: {{size}}",
+    "tabs": {
+        "ponds": "Ponds",
+        "files": "Dateien"
+    },
+    "empty": {
+        "ponds_title": "Keine gelöschten Ponds",
+        "ponds_text": "Wenn du einen Pond löschst, landet er zuerst hier.",
+        "files_title": "Keine gelöschten Dateien",
+        "files_text": "Wenn du Dateien aus einem Pond löschst, landen sie zuerst hier."
+    },
+    "toast": {
+        "emptied": "Papierkorb wurde geleert.",
+        "pond_restored": "Pond wiederhergestellt.",
+        "pond_restore_error": "Der Pond konnte nicht wiederhergestellt werden.",
+        "pond_deleted_permanently": "Pond endgültig gelöscht.",
+        "pond_delete_error": "Der Pond konnte nicht gelöscht werden.",
+        "file_restored": "Datei wiederhergestellt.",
+        "file_deleted_permanently": "Datei endgültig gelöscht.",
+        "file_delete_error": "Die Datei konnte nicht gelöscht werden."
     }
 }

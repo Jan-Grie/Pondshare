@@ -1,3 +1,5 @@
+import { FileIcon } from '@/components/file-icon';
+import { IconTile } from '@/components/icon-tile';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -70,27 +72,27 @@ export default function PublicFilesBrowser({
     return (
         <div>
             {/* Breadcrumb */}
-            <div className="mb-2 flex flex-wrap items-center gap-1 text-sm">
+            <div className="mb-2 flex flex-wrap items-center gap-1 text-body">
                 <button
                     type="button"
                     onClick={() => setPath('')}
-                    className="flex items-center gap-1 rounded px-2 py-1 hover:bg-accent"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                    <Home className="h-4 w-4" />
+                    <Home className="size-4" />
                     {t('share.browser.root')}
                 </button>
 
                 {crumbs.map((crumb, i) => (
                     <span key={i} className="flex items-center gap-1">
-                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                        <ChevronRight className="size-4 text-muted-foreground" />
                         <button
                             type="button"
                             onClick={() =>
                                 setPath(crumbs.slice(0, i + 1).join('/'))
                             }
-                            className={`rounded px-2 py-1 hover:bg-accent ${
+                            className={`cursor-pointer rounded-sm px-2 py-1 hover:bg-muted ${
                                 i === crumbs.length - 1
-                                    ? 'font-medium'
+                                    ? 'font-semibold text-foreground'
                                     : 'text-muted-foreground'
                             }`}
                         >
@@ -100,15 +102,15 @@ export default function PublicFilesBrowser({
                 ))}
             </div>
 
-            <div className="max-h-96 divide-y overflow-y-auto">
+            <div className="max-h-96 divide-y divide-border overflow-y-auto">
                 {parentPath !== null && (
                     <button
                         type="button"
                         onClick={() => setPath(parentPath)}
                         className="flex w-full items-center gap-3 py-3 text-left hover:bg-accent/40"
                     >
-                        <CornerLeftUp className="h-5 w-5 shrink-0 text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">
+                        <CornerLeftUp className="size-5 shrink-0 text-muted-foreground" />
+                        <span className="text-body text-muted-foreground">
                             {t('share.browser.up')}
                         </span>
                     </button>
@@ -125,11 +127,13 @@ export default function PublicFilesBrowser({
                                     }
                                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                                 >
-                                    <FolderIcon className="h-5 w-5 shrink-0 text-muted-foreground" />
-                                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                    <IconTile>
+                                        <FolderIcon />
+                                    </IconTile>
+                                    <span className="min-w-0 flex-1 truncate text-body font-semibold text-foreground">
                                         {folder.name}
                                     </span>
-                                    <span className="shrink-0 text-sm text-muted-foreground">
+                                    <span className="shrink-0 text-small text-muted-foreground">
                                         {t('share.browser.file_count', {
                                             count: folder.count,
                                         })}
@@ -177,31 +181,33 @@ export default function PublicFilesBrowser({
                                         onToggleFile(file.id)
                                     }
                                 />
-                                <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                <FileIcon extension={file.extension} />
+                                <span className="min-w-0 flex-1 truncate text-body font-semibold text-foreground">
                                     {file.name}.{file.extension}
                                 </span>
-                                <span className="shrink-0 text-sm text-muted-foreground">
+                                <span className="shrink-0 text-small ps-zahlen text-muted-foreground">
                                     {formatBytes(file.size)}
                                 </span>
                                 {file.previewable && onPreview && (
-                                    <button
+                                    <Button
                                         type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
                                         onClick={() => onPreview(file)}
                                         title={t('share.browser.preview')}
-                                        className="shrink-0 text-erfolg hover:text-erfolg"
                                     >
-                                        <Eye className="h-4 w-4" />
-                                    </button>
+                                        <Eye className="size-4" />
+                                    </Button>
                                 )}
                                 <a
                                     href={downloadFile.url({
                                         token,
                                         file: file.id,
                                     })}
+                                    aria-label={t('share.browser.download')}
                                 >
-                                    <Button size="sm">
-                                        <Download className="mr-1.5 h-4 w-4" />
-                                        Download
+                                    <Button variant="outline" size="icon">
+                                        <Download className="size-4" />
                                     </Button>
                                 </a>
                             </div>

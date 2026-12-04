@@ -9,6 +9,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Rule;
 
+use App\Models\ActivityLog;
 use App\Models\Pond;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -170,6 +171,22 @@ class PondController extends Controller
                 })
             ),
             'links' => $links,
+            // Was in diesem Pond passiert ist. Der Reiter "Aktivität" zeigt
+            // es; die Einträge tragen die Pond-Kennung in ihren Metadaten.
+            'activities' => Inertia::defer(fn () =>
+                ActivityLog::where('metadata->pond_id', $pond->id)
+                    ->with('user')
+                    ->orderByDesc('created_at')
+                    ->limit(50)
+                    ->get()
+                    ->map(fn ($a) => [
+                        'id'          => $a->id,
+                        'type'        => $a->type,
+                        'description' => $a->description,
+                        'actor'       => $a->user?->name,
+                        'when'        => $a->created_at->toISOString(),
+                    ])
+            ),
             'collaborators' => $collaborators,
             'available_users' => $availableUsers,
             'force_password_for_links' => SystemSetting::forcePasswordForLinks(),

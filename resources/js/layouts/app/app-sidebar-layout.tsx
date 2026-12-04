@@ -12,9 +12,16 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            <AppContent variant="sidebar" className="overflow-x-hidden">
+            <AppContent
+                variant="sidebar"
+                className="ps-app-surface overflow-x-hidden"
+            >
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                {children}
+                {/* Dieselben Abstaende wie in der Kopfleisten-Fassung -
+                    die Seiten setzen ihre Raender nicht mehr selbst. */}
+                <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+                    {children}
+                </div>
             </AppContent>
         </AppShell>
     );
