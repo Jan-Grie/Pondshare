@@ -205,6 +205,8 @@
         "registration_description": "Steuere, wer sich ein Konto erstellen kann.",
         "registration_enabled_label": "Neue Registrierungen erlauben",
         "restrict_domains_label": "Registrierungen auf erlaubte Domains beschränken",
+        "sso_auto_provision_label": "Konten über Microsoft oder Google automatisch anlegen",
+        "sso_auto_provision_hint": "Gilt auch bei geschlossener Registrierung: Wer sich über einen Identitätsanbieter anmeldet und noch kein Konto hat, bekommt eines. Die erlaubten Domains gelten weiterhin.",
         "save": "Speichern",
         "saved": "Gespeichert",
         "domains_title": "Erlaubte E-Mail-Domains",

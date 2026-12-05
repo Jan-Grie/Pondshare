@@ -54,6 +54,12 @@ class SystemSettingsSeeder extends Seeder
                 'key' => 'restrict_registration_to_domains',
                 'value' => '1',
             ],
+            // Aus, damit sich an bestehenden Installationen nichts aendert:
+            // Wer den Schalter nicht kennt, bekommt das bisherige Verhalten.
+            [
+                'key' => 'sso_auto_provision',
+                'value' => '0',
+            ],
             [
                 'key' => 'require_expiry_for_links',
                 'value' => '0',

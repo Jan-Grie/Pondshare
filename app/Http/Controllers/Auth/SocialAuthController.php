@@ -192,7 +192,13 @@ class SocialAuthController extends Controller
         $bootstrapAdmin = $erstePerson && config('pondshare.sso_bootstrap_admin');
 
         if (! $bootstrapAdmin) {
-            if (! SystemSetting::isRegistrationEnabled()) {
+            // Zwei Wege führen hier durch: die offene Registrierung, oder
+            // der eigene Schalter für Identitätsanbieter. Die Domainprüfung
+            // darunter gilt in beiden Fällen.
+            $darfAnlegen = SystemSetting::isRegistrationEnabled()
+                || SystemSetting::isSsoAutoProvisionEnabled();
+
+            if (! $darfAnlegen) {
                 return redirect('/login')
                     ->withErrors([$provider => __('auth.social_registration_closed')]);
             }

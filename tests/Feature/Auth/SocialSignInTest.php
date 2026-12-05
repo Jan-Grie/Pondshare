@@ -84,6 +84,55 @@ test('the same rules apply to microsoft', function () {
 });
 
 // -----------------------------------------------------------------------
+// SSO darf Konten anlegen, ohne die Registrierung zu oeffnen
+// -----------------------------------------------------------------------
+
+// "Registrierung aus" heisst: niemand legt sich selbst ein Konto mit
+// Passwort an. Ein Identitaetsanbieter ist aber kein offenes Internet.
+// Seit Dezember 2026 sind das zwei Schalter.
+test('the sso switch creates accounts while registration stays closed', function () {
+    einstellung('registration_enabled', '0');
+    einstellung('restrict_registration_to_domains', '0');
+    einstellung('sso_auto_provision', '1');
+
+    $nutzer = anmelden(sozialerNutzer('neu@example.com'));
+
+    expect($nutzer)->toBeInstanceOf(User::class);
+    expect($nutzer->role_id)->toBe(Role::where('name', 'default_user')->value('id'));
+});
+
+test('the sso switch works for microsoft too', function () {
+    einstellung('registration_enabled', '0');
+    einstellung('restrict_registration_to_domains', '0');
+    einstellung('sso_auto_provision', '1');
+
+    expect(anmelden(sozialerNutzer('neu@example.com'), 'azure'))
+        ->toBeInstanceOf(User::class);
+});
+
+// Der Schalter trennt zwei Fragen, er hebelt nicht die dritte aus.
+test('the sso switch does not override the allowed domains', function () {
+    einstellung('registration_enabled', '0');
+    einstellung('restrict_registration_to_domains', '1');
+    einstellung('sso_auto_provision', '1');
+    AllowedEmailDomain::create(['domain' => 'erlaubt.example.com']);
+
+    expect(anmelden(sozialerNutzer('wer@fremd.example.com')))
+        ->not->toBeInstanceOf(User::class);
+
+    expect(anmelden(sozialerNutzer('wer@erlaubt.example.com')))
+        ->toBeInstanceOf(User::class);
+});
+
+test('without the switch a closed registration still refuses', function () {
+    einstellung('registration_enabled', '0');
+    einstellung('sso_auto_provision', '0');
+
+    expect(anmelden(sozialerNutzer('neu@example.com')))
+        ->not->toBeInstanceOf(User::class);
+});
+
+// -----------------------------------------------------------------------
 // Bestehende Konten
 // -----------------------------------------------------------------------
 

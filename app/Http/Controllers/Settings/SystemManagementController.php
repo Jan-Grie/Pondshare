@@ -38,6 +38,7 @@ class SystemManagementController extends Controller
         $settings = [
             'registration_enabled' => (bool) DB::table('settings')->where('key', 'registration_enabled')->value('value'),
             'restrict_registration_to_domains' => (bool) DB::table('settings')->where('key', 'restrict_registration_to_domains')->value('value'),
+            'sso_auto_provision' => (bool) DB::table('settings')->where('key', 'sso_auto_provision')->value('value'),
         ];
 
         $linkSettings = [
@@ -238,6 +239,7 @@ class SystemManagementController extends Controller
         $validated = $request->validate([
             'registration_enabled' => ['boolean'],
             'restrict_registration_to_domains' => ['boolean'],
+            'sso_auto_provision' => ['boolean'],
         ]);
 
         DB::table('settings')->updateOrInsert(
@@ -248,6 +250,11 @@ class SystemManagementController extends Controller
         DB::table('settings')->updateOrInsert(
             ['key' => 'restrict_registration_to_domains'],
             ['value' => $validated['restrict_registration_to_domains'] ? '1' : '0', 'updated_at' => now()]
+        );
+
+        DB::table('settings')->updateOrInsert(
+            ['key' => 'sso_auto_provision'],
+            ['value' => $validated['sso_auto_provision'] ? '1' : '0', 'updated_at' => now()]
         );
 
         return back();

@@ -73,6 +73,7 @@ interface Props {
     settings: {
         registration_enabled: boolean;
         restrict_registration_to_domains: boolean;
+        sso_auto_provision: boolean;
     };
     linkSettings: LinkSettings;
     domains: Domain[];
@@ -548,6 +549,7 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
         registration_enabled: settings.registration_enabled,
         restrict_registration_to_domains:
             settings.restrict_registration_to_domains,
+        sso_auto_provision: settings.sso_auto_provision,
     });
 
     function submit(e: React.FormEvent) {
@@ -587,6 +589,27 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                     <Label htmlFor="restrict_domains">
                         {t('system_management.restrict_domains_label')}
                     </Label>
+                </div>
+                {/* Eigener Schalter, weil "Registrierung" und "Anmeldung
+                    ueber einen Identitaetsanbieter" zwei verschiedene Fragen
+                    sind. Die erlaubten Domains gelten hier weiter. */}
+                <div className="flex items-start gap-3">
+                    <Checkbox
+                        id="sso_auto_provision"
+                        className="mt-0.5"
+                        checked={data.sso_auto_provision}
+                        onCheckedChange={(checked) =>
+                            setData('sso_auto_provision', !!checked)
+                        }
+                    />
+                    <div className="grid gap-1">
+                        <Label htmlFor="sso_auto_provision">
+                            {t('system_management.sso_auto_provision_label')}
+                        </Label>
+                        <p className="text-small text-muted-foreground">
+                            {t('system_management.sso_auto_provision_hint')}
+                        </p>
+                    </div>
                 </div>
                 <div className="flex items-center gap-4">
                     <Button type="submit" disabled={processing}>

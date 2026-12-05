@@ -205,6 +205,8 @@
         "registration_description": "Control who can register an account.",
         "registration_enabled_label": "Allow new registrations",
         "restrict_domains_label": "Restrict registrations to allowed domains",
+        "sso_auto_provision_label": "Create accounts automatically via Microsoft or Google",
+        "sso_auto_provision_hint": "Applies even when registration is closed: anyone signing in through an identity provider without an account gets one. Allowed domains still apply.",
         "save": "Save",
         "saved": "Saved",
         "domains_title": "Allowed Email Domains",

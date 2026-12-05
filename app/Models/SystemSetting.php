@@ -84,6 +84,24 @@ class SystemSetting extends Model
         return (bool) static::getValue('registration_enabled', false);
     }
 
+    /**
+     * Darf eine Anmeldung über Google oder Entra ein Konto anlegen, auch
+     * wenn die offene Registrierung aus ist?
+     *
+     * Die beiden Dinge sind nicht dasselbe. "Registrierung aus" heisst:
+     * niemand legt sich hier selbst ein Konto mit Passwort an. Ein
+     * Identitätsanbieter ist aber kein offenes Internet, sondern eine Menge,
+     * die vorher jemand bestimmt hat — wer dort ein Konto hat, gehört dazu.
+     *
+     * Die erlaubten Domains gelten trotzdem weiter. Dieser Schalter macht
+     * aus SSO keine Hintertür, er trennt nur zwei Fragen, die vorher an
+     * einem Schalter hingen.
+     */
+    public static function isSsoAutoProvisionEnabled(): bool
+    {
+        return (bool) static::getValue('sso_auto_provision', false);
+    }
+
     public static function canRegisterEmail(string $email): bool
     {
         if (! static::getValue('restrict_registration_to_domains', false)) {

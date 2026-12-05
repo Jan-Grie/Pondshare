@@ -129,6 +129,11 @@ of them; these are the ones that matter most.
 yourself only if you are restoring an existing installation — a different key
 makes stored secrets unreadable.
 
+Whether single sign-on may create accounts is a setting, not a variable:
+*Settings → System management → Registration*. Open registration and
+sign-in through an identity provider are separate switches, because a
+tenant is not the open internet. The allowed-domain list applies to both.
+
 See [docs/GOOGLE-WORKSPACE-SETUP.md](docs/GOOGLE-WORKSPACE-SETUP.md) for the
 Google Cloud side of single sign-on.
 

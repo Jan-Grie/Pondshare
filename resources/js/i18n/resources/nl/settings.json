@@ -205,6 +205,8 @@
         "registration_description": "Bepaal wie een account kan aanmaken.",
         "registration_enabled_label": "Nieuwe registraties toestaan",
         "restrict_domains_label": "Registraties beperken tot toegestane domeinen",
+        "sso_auto_provision_label": "Accounts automatisch aanmaken via Microsoft of Google",
+        "sso_auto_provision_hint": "Geldt ook bij gesloten registratie: wie zich via een identiteitsaanbieder aanmeldt en nog geen account heeft, krijgt er een. De toegestane domeinen blijven gelden.",
         "save": "Opslaan",
         "saved": "Opgeslagen",
         "domains_title": "Toegestane e-maildomeinen",
