@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import TextLink from '@/components/text-link';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -10,8 +11,9 @@ import AuthLayout from '@/layouts/auth-layout';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { Google, Microsoft } from 'developer-icons';
+import { AlertCircleIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface LoginProps {
@@ -32,12 +34,28 @@ export default function Login({
 }: LoginProps) {
     const { t } = useTranslation('auth');
 
+    // Scheitert eine Anmeldung über Google oder Entra, kommt die Begründung
+    // als Fehler unter dem Namen des Anbieters zurück — nicht unter `email`
+    // oder `password`. Ohne diese Zeilen landete man wortlos wieder hier und
+    // sah nur, dass nichts passiert war.
+    const geteilteFehler = usePage().props.errors as
+        | Record<string, string>
+        | undefined;
+    const anbieterFehler = geteilteFehler?.google ?? geteilteFehler?.azure;
+
     return (
         <AuthLayout
             title={t('login.title')}
             description={t('login.description')}
         >
             <Head title={t('login.head_title')} />
+
+            {anbieterFehler && (
+                <Alert variant="destructive" className="mb-6">
+                    <AlertCircleIcon />
+                    <AlertDescription>{anbieterFehler}</AlertDescription>
+                </Alert>
+            )}
 
             <Form
                 {...store.form()}

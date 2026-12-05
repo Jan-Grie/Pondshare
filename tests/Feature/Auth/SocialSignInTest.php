@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\SocialAuthController;
 use App\Models\AllowedEmailDomain;
 use App\Models\Role;
 use App\Models\User;
+use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
 /**
@@ -175,4 +176,34 @@ test('without credentials the google routes are not there', function () {
 
     $this->get('/auth/google/redirect')->assertNotFound();
     $this->get('/auth/google/callback')->assertNotFound();
+});
+
+// -----------------------------------------------------------------------
+// Die Absage muss ankommen
+// -----------------------------------------------------------------------
+
+// Bis Dezember 2026 landete jede abgelehnte SSO-Anmeldung wortlos wieder
+// auf dem Login: Die Begruendung kommt unter dem Namen des Anbieters
+// zurueck, die Seite zeigte aber nur `email` und `password` an. Man sah
+// nur, dass nichts passiert.
+test('a refused sign-in says why on the login page', function () {
+    config([
+        'services.google.client_id' => 'id',
+        'services.google.client_secret' => 'secret',
+        'services.google.redirect' => 'https://example.com/auth/google/callback',
+    ]);
+    einstellung('registration_enabled', '0');
+
+    $treiber = Mockery::mock();
+    $treiber->shouldReceive('user')->andReturn(sozialerNutzer('neu@example.com'));
+    Socialite::shouldReceive('driver')->with('google')->andReturn($treiber);
+
+    $antwort = $this->get('/auth/google/callback');
+    $antwort->assertRedirect('/login');
+
+    $props = $this->followRedirects($antwort)->viewData('page')['props'];
+
+    // Inertia reicht `errors` als Objekt durch, nicht als Feld.
+    expect($props['errors']->google)
+        ->toBe(__('auth.social_registration_closed'));
 });
