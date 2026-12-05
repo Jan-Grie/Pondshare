@@ -107,10 +107,32 @@ x-app: &app
     CLAMAV_SOCKET: tcp://clamav:3310
 
     # --- Anmeldung über Microsoft Entra (optional) ---------------------------
+    # Anders als bei Google genuegen die Zugangsdaten hier nicht: Der Knopf
+    # auf der Anmeldeseite haengt an diesem Schalter.
+    AZURE_ACTIVE: ${AZURE_ACTIVE:-false}
     AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
     AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:-}
     AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
     AZURE_REDIRECT_URI: ${AZURE_REDIRECT_URI:-}
+
+    # --- Anmeldung über Google Workspace (optional) --------------------------
+    # Der Knopf auf der Anmeldeseite erscheint erst, wenn alle drei Werte
+    # gesetzt sind; die Adressen /auth/google/* antworten sonst mit 404.
+    #
+    # GOOGLE_REDIRECT_URI muss auf <APP_URL>/auth/google/callback zeigen und
+    # in der Google Cloud Console Zeichen für Zeichen genauso hinterlegt sein.
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+
+    # Begrenzt die Auswahl auf eine Workspace-Domain. Leer lassen heisst:
+    # jedes Google-Konto darf es versuchen — wer tatsaechlich hereinkommt,
+    # entscheiden danach die Registrierungsregeln.
+    GOOGLE_HOSTED_DOMAIN: ${GOOGLE_HOSTED_DOMAIN:-}
+
+    # Nur-SSO-Betrieb: Es wird kein Vorgabe-Administrator angelegt, und die
+    # erste Person, die sich über Google oder Entra anmeldet, wird es.
+    SSO_BOOTSTRAP_ADMIN: ${SSO_BOOTSTRAP_ADMIN:-false}
   volumes:
     - storage:/var/www/html/storage
   networks:
