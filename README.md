@@ -7,6 +7,8 @@ Pondshare is a Laravel 12 and React 19 application that ships as a single
 Docker image. It runs on your own server, stores files on your own disk, and
 scans every upload for viruses if you want it to.
 
+![The Pondshare dashboard](docs/screenshots/dashboard.png)
+
 ---
 
 ## What it does
@@ -41,6 +43,29 @@ colour does not carry readable text.
 
 Interface and emails are available in German, English and Dutch, following
 each user's own language setting.
+
+---
+
+## A look inside
+
+A pond holds the files, the links that lead to them, and the people who may
+see them.
+
+![A pond with its files](docs/screenshots/pond.png)
+
+One dialog covers every kind of link. Tick what it allows, set a password and
+an expiry date, and add recipients if you want to know who opened it.
+
+![Creating a link](docs/screenshots/create-link.png)
+
+This is what the other side sees. No account, no sign-up, no app — a page
+with the files on it.
+
+![The page a recipient sees](docs/screenshots/share.png)
+
+Every page comes in light and dark, following the system setting.
+
+![Storage and downloads, in dark mode](docs/screenshots/usage-dark.png)
 
 ---
 
@@ -160,7 +185,7 @@ follows the Pondshare style guide; the tokens live in
 
 ---
 
-## Images
+## Docker images
 
 Published to `ghcr.io/jan-grie/pondshare` for `linux/amd64` and
 `linux/arm64`. `latest` follows the default branch; releases are tagged by
@@ -170,4 +195,4 @@ version. Pin a version in production and update deliberately.
 
 ## Licence
 
-MIT.
+MIT — see [LICENSE](LICENSE).
