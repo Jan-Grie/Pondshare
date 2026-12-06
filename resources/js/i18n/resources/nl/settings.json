@@ -306,8 +306,8 @@
                         "log": "Alleen vastleggen"
                     },
                     "mail_scheme": {
-                        "tls": "STARTTLS",
-                        "ssl": "SSL/TLS"
+                        "smtp": "STARTTLS (poort 587)",
+                        "smtps": "SSL/TLS (poort 465)"
                     }
                 }
             },

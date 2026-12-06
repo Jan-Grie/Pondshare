@@ -70,12 +70,23 @@ return [
                     'rules' => ['nullable', 'integer', 'min:1', 'max:65535'],
                     'default' => 587,
                 ],
+                // smtp und smtps, nicht tls und ssl.
+                //
+                // Seit Laravel 11 nennt dieser Schluessel das Schema der
+                // Verbindung, nicht mehr die Verschluesselung. Symfony
+                // Mailer kennt genau zwei Werte und wirft bei allem
+                // anderen: "The \"ssl\" scheme is not supported". Die
+                // alten Namen stammen von MAIL_ENCRYPTION, das es nicht
+                // mehr gibt.
+                //
+                // smtp  = Klartext-Start, dann STARTTLS (ueblich: Port 587)
+                // smtps = von der ersten Zeile an verschluesselt (Port 465)
                 'mail_scheme' => [
                     'config' => 'mail.mailers.smtp.scheme',
                     'env' => 'MAIL_SCHEME',
                     'type' => 'auswahl',
-                    'options' => ['tls', 'ssl'],
-                    'default' => 'tls',
+                    'options' => ['smtp', 'smtps'],
+                    'default' => 'smtp',
                 ],
                 'mail_username' => [
                     'config' => 'mail.mailers.smtp.username',

@@ -77,7 +77,10 @@ x-app: &app
     MAIL_PORT: ${MAIL_PORT:-587}
     MAIL_USERNAME: ${MAIL_USERNAME:-}
     MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-    MAIL_SCHEME: ${MAIL_SCHEME:-tls}
+    # smtp = STARTTLS (Port 587), smtps = durchgehend verschluesselt
+    # (Port 465). Nicht tls/ssl — die Namen stammen aus Laravel 10 und
+    # fuehren zu "The \"tls\" scheme is not supported".
+    MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-pondshare@localhost}
     MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Pondshare}
 

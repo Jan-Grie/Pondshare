@@ -266,3 +266,36 @@ test('a nonsensical value is refused', function () {
         ])
         ->assertSessionHasErrors(['mail_port', 'mail_from_address', 'mail_mailer']);
 });
+
+// -----------------------------------------------------------------------
+// Mail-Schema
+// -----------------------------------------------------------------------
+
+// Symfony Mailer kennt fuer den smtp-Transport genau zwei Schemata. Stand
+// hier "tls" — der alte Name aus Laravel 10 —, scheiterte jeder Versand
+// mit: The "tls" scheme is not supported.
+test('the offered mail schemes are ones the mailer accepts', function () {
+    $erlaubt = ['smtp', 'smtps'];
+    $angeboten = config('managed.groups.mail.fields.mail_scheme.options');
+
+    expect($angeboten)->toBe($erlaubt);
+    expect(config('managed.groups.mail.fields.mail_scheme.default'))
+        ->toBeIn($erlaubt);
+});
+
+test('what lands in the configuration is a valid scheme', function () {
+    dienst()->speichern('mail', ['mail_scheme' => 'smtps']);
+    dienst()->anwenden();
+
+    expect(config('mail.mailers.smtp.scheme'))->toBeIn(['smtp', 'smtps']);
+});
+
+// Ein alter, gespeicherter Wert darf nicht stehen bleiben.
+test('a stored tls is migrated to smtp', function () {
+    SystemSetting::updateOrCreate(['key' => 'mail_scheme'], ['value' => 'tls']);
+
+    require database_path('migrations/2026_12_06_150000_repair_mail_scheme.php');
+    (require database_path('migrations/2026_12_06_150000_repair_mail_scheme.php'))->up();
+
+    expect(SystemSetting::find('mail_scheme')->value)->toBe('smtp');
+});
