@@ -165,6 +165,11 @@ test('google credentials from the database light up the button', function () {
         'google_client_secret' => 'geheim',
     ]);
 
+    // In der Anwendung bootet jede Anfrage die Provider neu, die Werte
+    // greifen also ab dem naechsten Aufruf. Im Test bleibt dieselbe
+    // Anwendung stehen — deshalb hier von Hand.
+    dienst()->anwenden();
+
     $props = $this->get(route('login'))->viewData('page')['props'];
 
     expect($props['socialProviders']['google'])->toBeTrue();
