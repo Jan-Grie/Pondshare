@@ -299,6 +299,58 @@
                     "mail_password": "Passwort",
                     "mail_from_address": "Absenderadresse",
                     "mail_from_name": "Absendername"
+                },
+                "options": {
+                    "mail_mailer": {
+                        "smtp": "SMTP-Server",
+                        "log": "Nur protokollieren"
+                    },
+                    "mail_scheme": {
+                        "tls": "STARTTLS",
+                        "ssl": "SSL/TLS"
+                    }
+                }
+            },
+            "sso": {
+                "title": "Anmeldung über Microsoft und Google",
+                "description": "Sind die Zugangsdaten hinterlegt, erscheint der jeweilige Knopf auf der Anmeldeseite. Die Rückkehradresse bildet Pondshare selbst aus der Adresse der Installation — sie muss beim Anbieter zeichengenau so hinterlegt sein.",
+                "fields": {
+                    "google_client_id": "Google: Client-ID",
+                    "google_client_secret": "Google: Client-Secret",
+                    "google_hosted_domain": "Google: Workspace-Domain (optional)",
+                    "azure_active": "Anmeldung über Microsoft Entra anbieten",
+                    "azure_client_id": "Entra: Client-ID",
+                    "azure_client_secret": "Entra: Client-Secret",
+                    "azure_tenant_id": "Entra: Verzeichnis-ID"
+                }
+            },
+            "clamav": {
+                "title": "Virenprüfung",
+                "description": "Jeder Upload wird im Hintergrund geprüft; ein Fund lässt sich nicht mehr herunterladen. Ohne laufenden Scanner bleiben Dateien im Zustand „nicht geprüft“ — hochladen gelingt trotzdem.",
+                "fields": {
+                    "clamav_enabled": "Uploads auf Schadsoftware prüfen",
+                    "clamav_socket": "Adresse des Scanners",
+                    "clamav_timeout": "Zeitlimit in Sekunden"
+                }
+            },
+            "locale": {
+                "title": "Sprache",
+                "description": "Gilt für neue Konten und für alle Seiten, die ohne Anmeldung aufgerufen werden. Wer angemeldet ist, behält seine eigene Einstellung.",
+                "fields": {
+                    "default_locale": "Voreingestellte Sprache",
+                    "fallback_locale": "Ersatzsprache bei fehlender Übersetzung"
+                },
+                "options": {
+                    "default_locale": {
+                        "de": "Deutsch",
+                        "en": "English",
+                        "nl": "Nederlands"
+                    },
+                    "fallback_locale": {
+                        "de": "Deutsch",
+                        "en": "English",
+                        "nl": "Nederlands"
+                    }
                 }
             }
         }

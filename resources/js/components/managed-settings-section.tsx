@@ -181,7 +181,13 @@ function Feld({
                     <SelectContent>
                         {(feld.options ?? []).map((option) => (
                             <SelectItem key={option} value={option}>
-                                {option}
+                                {/* Fehlt eine Beschriftung, steht der
+                                    Wert selbst da — besser als eine
+                                    leere Zeile oder ein roher
+                                    Uebersetzungsschluessel. */}
+                                {t(`${basis}.options.${feld.key}.${option}`, {
+                                    defaultValue: option,
+                                })}
                             </SelectItem>
                         ))}
                     </SelectContent>

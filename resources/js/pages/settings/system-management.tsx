@@ -80,9 +80,7 @@ interface Props {
     };
     // Bereiche aus config/managed.php. Die Oberflaeche kennt ihre Felder
     // nicht, sie baut sie aus dem, was der Server mitschickt.
-    managed: {
-        mail: ManagedGroup;
-    };
+    managed: Record<string, ManagedGroup>;
     linkSettings: LinkSettings;
     domains: Domain[];
     queue: {
@@ -150,8 +148,21 @@ export default function SystemManagement({
                     <BrandingSection branding={branding} />
                     <RegistrationSection settings={settings} />
                     <LinkSettingsSection linkSettings={linkSettings} />
-                    <ManagedSettingsSection gruppe={managed.mail} />
+                    {/* Fehlt ein Bereich im Verzeichnis, faellt er hier
+                        einfach weg, statt die Seite mitzunehmen. */}
+                    {managed.mail && (
+                        <ManagedSettingsSection gruppe={managed.mail} />
+                    )}
                     <MailTestSection />
+                    {managed.sso && (
+                        <ManagedSettingsSection gruppe={managed.sso} />
+                    )}
+                    {managed.clamav && (
+                        <ManagedSettingsSection gruppe={managed.clamav} />
+                    )}
+                    {managed.locale && (
+                        <ManagedSettingsSection gruppe={managed.locale} />
+                    )}
 
                     <DomainsSection domains={domains} />
                     <QueueSection queue={queue} />

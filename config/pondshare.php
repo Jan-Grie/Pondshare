@@ -69,6 +69,16 @@ return [
         FILTER_VALIDATE_BOOLEAN
     ),
 
+    /**
+     * Sprache für neue Konten und für Besuch ohne Anmeldung.
+     *
+     * Bewusst nicht `app.locale`: Den Schlüssel setzt die Middleware
+     * SetLocale bei jeder Anfrage auf die Sprache der anfragenden Person
+     * um. Als dauerhafte Vorgabe wäre er nach der ersten Middleware
+     * wertlos — man würde einen Wert speichern, der nie zur Geltung kommt.
+     */
+    'default_locale' => env('APP_LOCALE', 'en'),
+
     'default_user_quota_gb' => (int) env('DEFAULT_USER_QUOTA_GB', 0),
 
     /**

@@ -87,7 +87,10 @@ class UserManagementController extends Controller
             'quota_bytes' => $this->quotaFromGigabytes($validated['quota_gb']),
             'active' => $validated['active'] ?? true,
             'email_verified_at' => now(),
-            'locale' => 'de',
+            // Stand bis Dezember 2026 fest auf 'de': Ein Konto, das eine
+            // Administratorin anlegte, war immer deutsch, egal wie die
+            // Installation eingestellt war.
+            'locale' => config('pondshare.default_locale'),
             'must_change_password' => true,
         ]);
 

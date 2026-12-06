@@ -299,6 +299,58 @@
                     "mail_password": "Wachtwoord",
                     "mail_from_address": "Afzenderadres",
                     "mail_from_name": "Afzendernaam"
+                },
+                "options": {
+                    "mail_mailer": {
+                        "smtp": "SMTP-server",
+                        "log": "Alleen vastleggen"
+                    },
+                    "mail_scheme": {
+                        "tls": "STARTTLS",
+                        "ssl": "SSL/TLS"
+                    }
+                }
+            },
+            "sso": {
+                "title": "Aanmelden met Microsoft en Google",
+                "description": "Zodra de gegevens zijn ingevuld, verschijnt de bijbehorende knop op de aanmeldpagina. Pondshare leidt het retouradres zelf af uit het adres van de installatie — bij de aanbieder moet het teken voor teken zo staan.",
+                "fields": {
+                    "google_client_id": "Google: client-ID",
+                    "google_client_secret": "Google: client secret",
+                    "google_hosted_domain": "Google: Workspace-domein (optioneel)",
+                    "azure_active": "Aanmelden met Microsoft Entra aanbieden",
+                    "azure_client_id": "Entra: client-ID",
+                    "azure_client_secret": "Entra: client secret",
+                    "azure_tenant_id": "Entra: directory-ID"
+                }
+            },
+            "clamav": {
+                "title": "Viruscontrole",
+                "description": "Elke upload wordt op de achtergrond gecontroleerd; besmette bestanden zijn niet meer te downloaden. Zonder draaiende scanner blijven bestanden “niet gecontroleerd” — uploaden lukt wel.",
+                "fields": {
+                    "clamav_enabled": "Uploads op malware controleren",
+                    "clamav_socket": "Adres van de scanner",
+                    "clamav_timeout": "Tijdslimiet in seconden"
+                }
+            },
+            "locale": {
+                "title": "Taal",
+                "description": "Geldt voor nieuwe accounts en voor alle pagina’s die zonder aanmelden worden geopend. Wie is aangemeld, houdt de eigen instelling.",
+                "fields": {
+                    "default_locale": "Standaardtaal",
+                    "fallback_locale": "Reservetaal bij ontbrekende vertaling"
+                },
+                "options": {
+                    "default_locale": {
+                        "de": "Deutsch",
+                        "en": "English",
+                        "nl": "Nederlands"
+                    },
+                    "fallback_locale": {
+                        "de": "Deutsch",
+                        "en": "English",
+                        "nl": "Nederlands"
+                    }
                 }
             }
         }

@@ -102,6 +102,114 @@ return [
             ],
         ],
 
+        /*
+        | Anmeldung über Microsoft Entra und Google Workspace.
+        |
+        | Die Rückkehradresse steht hier bewusst nicht: Sie muss auf
+        | <APP_URL>/auth/<anbieter>/callback zeigen, und jede Abweichung
+        | beantwortet der Anbieter mit redirect_uri_mismatch. Die App
+        | leitet sie deshalb selbst ab — eine Fehlerquelle weniger. Wer sie
+        | doch von Hand setzen will, nimmt GOOGLE_REDIRECT_URI oder
+        | AZURE_REDIRECT_URI; die haben Vorrang.
+        */
+        'sso' => [
+            'fields' => [
+                'google_client_id' => [
+                    'config' => 'services.google.client_id',
+                    'env' => 'GOOGLE_CLIENT_ID',
+                    'type' => 'text',
+                ],
+                'google_client_secret' => [
+                    'config' => 'services.google.client_secret',
+                    'env' => 'GOOGLE_CLIENT_SECRET',
+                    'type' => 'geheim',
+                ],
+                'google_hosted_domain' => [
+                    'config' => 'services.google.hosted_domain',
+                    'env' => 'GOOGLE_HOSTED_DOMAIN',
+                    'type' => 'text',
+                ],
+                'azure_active' => [
+                    'config' => 'services.azure.active',
+                    'env' => 'AZURE_ACTIVE',
+                    'type' => 'schalter',
+                ],
+                'azure_client_id' => [
+                    'config' => 'services.azure.client_id',
+                    'env' => 'AZURE_CLIENT_ID',
+                    'type' => 'text',
+                ],
+                'azure_client_secret' => [
+                    'config' => 'services.azure.client_secret',
+                    'env' => 'AZURE_CLIENT_SECRET',
+                    'type' => 'geheim',
+                ],
+                'azure_tenant_id' => [
+                    'config' => 'services.azure.tenant',
+                    'env' => 'AZURE_TENANT_ID',
+                    'type' => 'text',
+                ],
+            ],
+        ],
+
+        /*
+        | Virenprüfung. Die Adresse des Scanners gehört eigentlich zur
+        | Infrastruktur — sie steht hier trotzdem, weil die Vorgabe
+        | `tcp://clamav:3310` zum mitgelieferten Stack passt und ein
+        | abweichender Aufbau sie sonst nur über einen Neustart ändern
+        | könnte. Ob überhaupt geprüft wird, ist ohnehin eine
+        | Betriebsentscheidung.
+        */
+        'clamav' => [
+            'fields' => [
+                'clamav_enabled' => [
+                    'config' => 'clamav.enabled',
+                    'env' => 'CLAMAV_ENABLED',
+                    'type' => 'schalter',
+                ],
+                'clamav_socket' => [
+                    'config' => 'clamav.socket',
+                    'env' => 'CLAMAV_SOCKET',
+                    'type' => 'text',
+                    'default' => 'tcp://clamav:3310',
+                ],
+                'clamav_timeout' => [
+                    'config' => 'clamav.timeout',
+                    'env' => 'CLAMAV_TIMEOUT',
+                    'type' => 'zahl',
+                    'rules' => ['nullable', 'integer', 'min:1', 'max:600'],
+                    'default' => 30,
+                ],
+            ],
+        ],
+
+        /*
+        | Sprache. Betrifft neue Konten und alle Seiten, die ohne Anmeldung
+        | aufgerufen werden — wer angemeldet ist, bekommt weiterhin seine
+        | eigene Einstellung.
+        */
+        'locale' => [
+            'fields' => [
+                'default_locale' => [
+                    // Nicht app.locale: Das setzt die Middleware
+                    // SetLocale bei jeder Anfrage auf die Sprache der
+                    // anfragenden Person um.
+                    'config' => 'pondshare.default_locale',
+                    'env' => 'APP_LOCALE',
+                    'type' => 'auswahl',
+                    'options' => ['de', 'en', 'nl'],
+                    'default' => 'en',
+                ],
+                'fallback_locale' => [
+                    'config' => 'app.fallback_locale',
+                    'env' => 'APP_FALLBACK_LOCALE',
+                    'type' => 'auswahl',
+                    'options' => ['de', 'en', 'nl'],
+                    'default' => 'en',
+                ],
+            ],
+        ],
+
     ],
 
 ];

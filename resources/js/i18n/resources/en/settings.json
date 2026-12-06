@@ -299,6 +299,58 @@
                     "mail_password": "Password",
                     "mail_from_address": "From address",
                     "mail_from_name": "From name"
+                },
+                "options": {
+                    "mail_mailer": {
+                        "smtp": "SMTP server",
+                        "log": "Write to the log only"
+                    },
+                    "mail_scheme": {
+                        "tls": "STARTTLS",
+                        "ssl": "SSL/TLS"
+                    }
+                }
+            },
+            "sso": {
+                "title": "Sign-in with Microsoft and Google",
+                "description": "Once the credentials are stored, the matching button appears on the sign-in page. Pondshare derives the redirect URI from the installation address itself — it has to be registered with the provider character for character.",
+                "fields": {
+                    "google_client_id": "Google: client ID",
+                    "google_client_secret": "Google: client secret",
+                    "google_hosted_domain": "Google: Workspace domain (optional)",
+                    "azure_active": "Offer sign-in with Microsoft Entra",
+                    "azure_client_id": "Entra: client ID",
+                    "azure_client_secret": "Entra: client secret",
+                    "azure_tenant_id": "Entra: directory ID"
+                }
+            },
+            "clamav": {
+                "title": "Virus scanning",
+                "description": "Every upload is checked in the background; anything infected can no longer be downloaded. Without a running scanner files stay “not scanned” — uploading still works.",
+                "fields": {
+                    "clamav_enabled": "Scan uploads for malware",
+                    "clamav_socket": "Scanner address",
+                    "clamav_timeout": "Timeout in seconds"
+                }
+            },
+            "locale": {
+                "title": "Language",
+                "description": "Applies to new accounts and to every page opened without signing in. Anyone signed in keeps their own setting.",
+                "fields": {
+                    "default_locale": "Default language",
+                    "fallback_locale": "Fallback when a translation is missing"
+                },
+                "options": {
+                    "default_locale": {
+                        "de": "Deutsch",
+                        "en": "English",
+                        "nl": "Nederlands"
+                    },
+                    "fallback_locale": {
+                        "de": "Deutsch",
+                        "en": "English",
+                        "nl": "Nederlands"
+                    }
                 }
             }
         }

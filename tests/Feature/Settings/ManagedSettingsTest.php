@@ -153,6 +153,85 @@ test('the settings page carries the area', function () {
     expect($felder->firstWhere('key', 'mail_host')['value'])->toBe('smtp.example.com');
 });
 
+// -----------------------------------------------------------------------
+// Die uebrigen Bereiche
+// -----------------------------------------------------------------------
+
+// Genau der Weg, der heute von Hand schiefging: Zugangsdaten eintragen,
+// Knopf erscheint.
+test('google credentials from the database light up the button', function () {
+    dienst()->speichern('sso', [
+        'google_client_id' => 'id-aus-der-datenbank',
+        'google_client_secret' => 'geheim',
+    ]);
+
+    $props = $this->get(route('login'))->viewData('page')['props'];
+
+    expect($props['socialProviders']['google'])->toBeTrue();
+});
+
+// Die Rueckkehradresse von Hand einzutippen war die Fehlerquelle — jede
+// Abweichung quittiert Google mit redirect_uri_mismatch.
+test('the redirect uri comes from the installation address', function () {
+    // Der Provider hat beim Hochfahren schon einmal abgeleitet; fuer die
+    // Probe muss das Feld wieder leer sein.
+    config([
+        'app.url' => 'https://share.example.com/',
+        'services.google.redirect' => null,
+        'services.azure.redirect' => null,
+    ]);
+
+    app(App\Providers\ManagedSettingsServiceProvider::class, ['app' => app()])->boot();
+
+    expect(config('services.google.redirect'))
+        ->toBe('https://share.example.com/auth/google/callback');
+    expect(config('services.azure.redirect'))
+        ->toBe('https://share.example.com/auth/azure/callback');
+});
+
+test('an explicitly set redirect uri wins', function () {
+    config([
+        'app.url' => 'https://share.example.com',
+        'services.google.redirect' => 'https://anders.example.com/zurueck',
+    ]);
+
+    app(App\Providers\ManagedSettingsServiceProvider::class, ['app' => app()])->boot();
+
+    expect(config('services.google.redirect'))
+        ->toBe('https://anders.example.com/zurueck');
+});
+
+test('the virus scanner can be switched from the database', function () {
+    dienst()->speichern('clamav', [
+        'clamav_enabled' => true,
+        'clamav_socket' => 'tcp://scanner.example.com:3310',
+    ]);
+
+    dienst()->anwenden();
+
+    expect(config('clamav.enabled'))->toBeTrue();
+    expect(config('clamav.socket'))->toBe('tcp://scanner.example.com:3310');
+});
+
+// Stand bis Dezember 2026 fest auf 'de', egal wie die Installation
+// eingestellt war.
+test('a new account follows the configured language', function () {
+    dienst()->speichern('locale', ['default_locale' => 'nl']);
+    dienst()->anwenden();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('users.store'), [
+            'name' => 'Neue Person',
+            'email' => 'neu@example.com',
+            'password' => 'ein-langes-passwort',
+            'role_id' => App\Models\Role::where('name', 'default_user')->value('id'),
+            'quota_gb' => 5,
+            'active' => true,
+        ]);
+
+    expect(User::where('email', 'neu@example.com')->value('locale'))->toBe('nl');
+});
+
 test('an unknown area is not there', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->patch(route('system.managed.update', 'gibtsnicht'), [])

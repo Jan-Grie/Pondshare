@@ -134,6 +134,28 @@ Whether single sign-on may create accounts is a setting, not a variable:
 sign-in through an identity provider are separate switches, because a
 tenant is not the open internet. The allowed-domain list applies to both.
 
+### Settings or variables
+
+Outgoing mail, single sign-on, virus scanning and the default language can
+be edited in *Settings → System management*; the variables above are then
+only the initial values. A stored setting wins over the environment.
+
+If you would rather keep some of that out of an administrator's hands, pull
+it back with a comma-separated list:
+
+```
+SETTINGS_LOCKED=mail,sso
+```
+
+A locked area is shown read-only, naming the variable behind each field.
+The lock lives in the environment on purpose — in the interface, any
+administrator could simply undo it.
+
+Adding another setting to that list is a single entry in
+`config/managed.php`: the key, where it lands in the configuration, the
+variable it falls back to, and its type. Secrets are encrypted at rest and
+never sent to the browser.
+
 See [docs/GOOGLE-WORKSPACE-SETUP.md](docs/GOOGLE-WORKSPACE-SETUP.md) for the
 Google Cloud side of single sign-on.
 

@@ -38,6 +38,14 @@ class SetLocale
             $locale = $request->getPreferredLanguage($supported);
         }
 
+        // Letzter Rueckgriff: die in der Verwaltung eingestellte
+        // Vorgabe. Ohne sie bekaeme jemand mit einem Browser, dessen
+        // Sprache wir nicht sprechen, immer Englisch — auch wenn die
+        // Installation auf Deutsch steht.
+        if (! in_array($locale, $supported, true)) {
+            $locale = config('pondshare.default_locale');
+        }
+
         if (in_array($locale, $supported, true)) {
             app()->setLocale($locale);
         }

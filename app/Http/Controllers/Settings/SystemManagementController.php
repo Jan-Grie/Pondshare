@@ -111,10 +111,13 @@ class SystemManagementController extends Controller
             ],
             'settings' => $settings,
             // Alles aus config/managed.php — die Oberflaeche baut sich die
-            // Felder daraus selbst zusammen.
-            'managed' => [
-                'mail' => app(ManagedSettings::class)->fuerOberflaeche('mail'),
-            ],
+            // Felder daraus selbst zusammen. Ein neuer Bereich im
+            // Verzeichnis landet hier ohne Zutun.
+            'managed' => collect(app(ManagedSettings::class)->gruppen())
+                ->mapWithKeys(fn (string $gruppe) => [
+                    $gruppe => app(ManagedSettings::class)->fuerOberflaeche($gruppe),
+                ])
+                ->all(),
             'linkSettings' => $linkSettings,
             'domains' => $domains,
             'queue' => [

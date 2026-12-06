@@ -133,6 +133,17 @@ x-app: &app
     # Nur-SSO-Betrieb: Es wird kein Vorgabe-Administrator angelegt, und die
     # erste Person, die sich über Google oder Entra anmeldet, wird es.
     SSO_BOOTSTRAP_ADMIN: ${SSO_BOOTSTRAP_ADMIN:-false}
+
+    # --- Wer darf was einstellen? -------------------------------------------
+    # Mail, SSO, Virenprüfung und Sprache lassen sich in der Oberfläche
+    # pflegen. Wer das nicht will, zieht einzelne Bereiche hierher zurück:
+    #
+    #   SETTINGS_LOCKED=mail,sso
+    #
+    # Gesperrte Bereiche zeigt die Oberfläche nur noch an. Der Riegel liegt
+    # bewusst hier: Läge er in der App, könnte ihn jede Administratorin
+    # selbst öffnen.
+    SETTINGS_LOCKED: ${SETTINGS_LOCKED:-}
   volumes:
     - storage:/var/www/html/storage
   networks:

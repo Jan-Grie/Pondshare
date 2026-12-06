@@ -65,15 +65,13 @@ class SystemSettingsSeeder extends Seeder
                 'value' => '0',
             ],
 
-            // Virus Scan settings
-            [
-                'key' => 'virus_scan.enabled',
-                'value' => '1',
-            ],
-            [
-                'key' => 'virus_scan.action',
-                'value' => 'quarantine', // options: quarantine, delete
-            ],
+            // Hier standen virus_scan.enabled und virus_scan.action.
+            //
+            // Beide hat nie jemand gelesen — der Code fragt durchgehend
+            // config('clamav.enabled'). Zwei Zeilen, die aussehen, als
+            // taeten sie etwas, sind schlimmer als keine. Die
+            // Virenpruefung liegt jetzt unter clamav_* im Verzeichnis
+            // der verwalteten Einstellungen.
         ];
 
         foreach ($settings as $setting) {

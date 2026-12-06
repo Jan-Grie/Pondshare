@@ -218,6 +218,7 @@ class SocialAuthController extends Controller
             'password' => bcrypt(Str::random(32)),
             'email_verified_at' => now(),
             'active' => true,
+            'locale' => config('pondshare.default_locale'),
             'role_id' => $rolle,
             'provider' => $provider,
             'provider_id' => $socialUser->getId(),
