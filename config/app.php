@@ -110,7 +110,7 @@ return [
     | gehoert erst hier hinein, wenn lang/<code>/ und die JSON-Dateien
     | unter resources/js/i18n/resources/<code>/ vollstaendig sind.
     */
-    'supported_locales' => ['en', 'de', 'nl'],
+    'supported_locales' => ['en', 'de', 'nl', 'fr'],
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

@@ -1,0 +1,90 @@
+{
+    "share": {
+        "password": {
+            "title": "Mot de passe requis",
+            "description": "Ce partage est protégé par un mot de passe. Veuillez le saisir.",
+            "label": "Mot de passe",
+            "submit": "Confirmer",
+            "shared_by": "{{name}} a partagé des fichiers avec vous",
+            "description_short": "Ce partage est protégé par un mot de passe. Aucun compte n’est nécessaire.",
+            "placeholder": "Saisir le mot de passe",
+            "open_files": "Ouvrir les fichiers"
+        },
+        "expired": {
+            "title": "Lien expiré",
+            "description": "Ce lien de partage a expiré et ne peut plus être utilisé."
+        },
+        "show": {
+            "file_one": "{{count}} fichier",
+            "file_other": "{{count}} fichiers",
+            "total_size": "Taille totale",
+            "select_all": "Tout sélectionner",
+            "no_files": "Ce partage ne contient aucun fichier.",
+            "download_selected": "Télécharger la sélection ({{count}}) en ZIP",
+            "download_all": "Tout télécharger en ZIP",
+            "from": "De {{name}}",
+            "all_scanned": "Tous les fichiers ont été analysés",
+            "selected_count": "{{count}} sur {{total}} sélectionnés",
+            "download_selection": "Télécharger la sélection",
+            "show_all": "Afficher les {{count}} fichiers",
+            "send_files_to": "Envoyer des fichiers à {{name}}"
+        },
+        "browser": {
+            "root": "Tous les fichiers",
+            "up": "Remonter d’un niveau",
+            "open": "Ouvrir",
+            "download": "Télécharger",
+            "download_folder": "Télécharger le dossier en ZIP",
+            "view_list": "Liste",
+            "view_folders": "Dossiers",
+            "file_count_one": "{{count}} fichier",
+            "file_count_other": "{{count}} fichiers",
+            "preview": "Aperçu"
+        },
+        "valid_until": "Valable jusqu’au {{date}}"
+    },
+    "upload": {
+        "password": {
+            "title": "Mot de passe requis",
+            "description": "Ce lien de dépôt est protégé par un mot de passe. Veuillez le saisir.",
+            "label": "Mot de passe",
+            "submit": "Confirmer",
+            "asked_by": "{{name}} vous demande des fichiers",
+            "description_short": "Ce lien de dépôt est protégé par un mot de passe. Aucun compte n’est nécessaire."
+        },
+        "expired": {
+            "title": "Lien expiré",
+            "description": "Ce lien de dépôt a expiré et ne peut plus être utilisé."
+        },
+        "uploader": {
+            "title": "Quel est votre nom ?",
+            "description": "Indiquez votre nom pour que le destinataire sache de qui viennent les fichiers.",
+            "name_label": "Votre nom",
+            "name_placeholder": "Marie Dupont",
+            "submit": "Continuer",
+            "description_personal": "Nous avons envoyé ce lien à {{email}}. Si vous déposez des fichiers pour quelqu’un d’autre, indiquez le nom correspondant."
+        },
+        "form": {
+            "title": "Déposer des fichiers – {{name}}",
+            "description": "Déposer des fichiers pour : {{name}}",
+            "drop_active": "Déposez les fichiers ici…",
+            "drop_idle": "Glissez des fichiers ici ou cliquez pour les choisir",
+            "any_file_type": "Tous types de fichiers",
+            "error_fallback": "Erreur",
+            "error_invalid_response": "Réponse du serveur invalide",
+            "error_upload_failed": "Échec du dépôt",
+            "error_network": "Erreur réseau",
+            "uploaded_count_one": "{{count}} fichier déposé.",
+            "uploaded_count_other": "{{count}} fichiers déposés.",
+            "uploaded_hint": "Vous pouvez supprimer des fichiers tant que la page n’est pas rechargée."
+        },
+        "section_title": "Ajouter des fichiers",
+        "dropzone_hint": "Glissez des fichiers ici ou cliquez pour les choisir",
+        "as_name": "en tant que {{name}}",
+        "remove": "Retirer",
+        "network_error": "Erreur réseau",
+        "finalizing": "finalisation…",
+        "scan_hint": "Chaque fichier est analysé pendant son dépôt."
+    },
+    "powered_by": "Partagé en toute sécurité avec Pondshare"
+}

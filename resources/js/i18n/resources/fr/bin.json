@@ -1,0 +1,75 @@
+{
+    "title": "Corbeille ({{trashSize}})",
+    "description": "Les éléments supprimés apparaissent ici jusqu’à leur suppression définitive.",
+    "ponds_tab_title": "Ponds supprimés ({{count}}) ",
+    "files_tab_title": "Fichiers supprimés ({{count}}) ({{size}})",
+    "empty_title": "La corbeille est vide",
+    "empty_message": "Aucun pond ni fichier supprimé.",
+    "ponds_section": "Ponds supprimés",
+    "files_section": "Fichiers supprimés",
+    "columns": {
+        "name": "Nom",
+        "size": "Taille",
+        "deleted_at": "Supprimé le",
+        "actions": "Actions"
+    },
+    "actions": {
+        "restore": "Restaurer",
+        "restore_all": "Tout restaurer",
+        "delete_permanently": "Supprimer définitivement",
+        "delete_selected": "Supprimer la sélection",
+        "empty_trash": "Vider la corbeille",
+        "empty": "Vider la corbeille"
+    },
+    "confirm_restore": {
+        "title": "Restaurer l’élément",
+        "message": "Voulez-vous vraiment restaurer cet élément ?"
+    },
+    "confirm_delete": {
+        "title": "Supprimer définitivement",
+        "message": "Cette action est irréversible. L’élément sera supprimé définitivement."
+    },
+    "confirm_empty": {
+        "title": "Vider la corbeille",
+        "message": "Tous les éléments supprimés seront effacés définitivement. Cette action est irréversible."
+    },
+    "messages": {
+        "restored_success": "Élément restauré.",
+        "deleted_success": "Élément supprimé définitivement.",
+        "empty_success": "La corbeille a été vidée."
+    },
+    "table": {
+        "pond_name": "Nom du pond",
+        "file_name": "Nom du fichier",
+        "size": "Taille",
+        "deleted_at": "Supprimé le",
+        "expires_at": "Effacé définitivement le",
+        "actions": "Actions",
+        "no_ponds": "Aucun pond supprimé.",
+        "no_files": "Aucun fichier supprimé.",
+        "owner": "Par"
+    },
+    "heading": "Corbeille",
+    "retention_hint": "Les ponds et fichiers supprimés restent ici jusqu’à la date indiquée et peuvent être restaurés. Ensuite, ils sont effacés définitivement.",
+    "occupied": "Occupé : {{size}}",
+    "tabs": {
+        "ponds": "Ponds",
+        "files": "Fichiers"
+    },
+    "empty": {
+        "ponds_title": "Aucun pond supprimé",
+        "ponds_text": "Quand vous supprimez un pond, il atterrit d’abord ici.",
+        "files_title": "Aucun fichier supprimé",
+        "files_text": "Quand vous supprimez des fichiers d’un pond, ils atterrissent d’abord ici."
+    },
+    "toast": {
+        "emptied": "Corbeille vidée.",
+        "pond_restored": "Pond restauré.",
+        "pond_restore_error": "Le pond n’a pas pu être restauré.",
+        "pond_deleted_permanently": "Pond supprimé définitivement.",
+        "pond_delete_error": "Le pond n’a pas pu être supprimé.",
+        "file_restored": "Fichier restauré.",
+        "file_deleted_permanently": "Fichier supprimé définitivement.",
+        "file_delete_error": "Le fichier n’a pas pu être supprimé."
+    }
+}

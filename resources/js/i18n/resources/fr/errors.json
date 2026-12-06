@@ -1,0 +1,18 @@
+{
+    "404": {
+        "title": "Page introuvable",
+        "description": "La page que vous cherchez n’existe pas."
+    },
+    "403": {
+        "title": "Accès refusé",
+        "description": "Vous n’avez pas l’autorisation d’accéder à cette ressource."
+    },
+    "500": {
+        "title": "Erreur interne du serveur",
+        "description": "Un problème est survenu de notre côté. Veuillez réessayer plus tard."
+    },
+    "503": {
+        "title": "Service indisponible",
+        "description": "Le service est momentanément indisponible. Veuillez réessayer plus tard."
+    }
+}

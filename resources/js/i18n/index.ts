@@ -34,6 +34,17 @@ import nlPublic from './resources/nl/public.json';
 import nlSettings from './resources/nl/settings.json';
 import nlSidebar from './resources/nl/sidebar.json';
 
+//French Imports
+import frAuth from './resources/fr/auth.json';
+import frBin from './resources/fr/bin.json';
+import frCommon from './resources/fr/common.json';
+import frDashboard from './resources/fr/dashboard.json';
+import frErrors from './resources/fr/errors.json';
+import frPonds from './resources/fr/ponds.json';
+import frPublic from './resources/fr/public.json';
+import frSettings from './resources/fr/settings.json';
+import frSidebar from './resources/fr/sidebar.json';
+
 const initialLanguage = (window as any).APP_LOCALE || 'en';
 
 i18n.use(initReactI18next).init({
@@ -77,6 +88,17 @@ i18n.use(initReactI18next).init({
             errors: nlErrors,
             settings: nlSettings,
             public: nlPublic,
+        },
+        fr: {
+            common: frCommon,
+            auth: frAuth,
+            bin: frBin,
+            ponds: frPonds,
+            dashboard: frDashboard,
+            sidebar: frSidebar,
+            errors: frErrors,
+            settings: frSettings,
+            public: frPublic,
         },
     },
     defaultNS: 'common',

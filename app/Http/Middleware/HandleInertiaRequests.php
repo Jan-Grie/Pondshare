@@ -50,6 +50,14 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            // Die Sprache, auf die sich der Server entschieden hat.
+            //
+            // Die Oberflaeche las sie bis Dezember 2026 aus
+            // auth.user.locale — wer ueber einen Freigabe-Link kommt, hat
+            // aber kein Konto und bekam deshalb immer Englisch, egal was
+            // sein Browser sagte. Die Middleware SetLocale entscheidet das
+            // richtig; es fehlte nur der Weg nach vorn.
+            'locale' => fn () => app()->getLocale(),
             'app_name' => SystemSetting::appName(),
             'app_logo' => SystemSetting::appLogoUrl(),
             'app_background' => SystemSetting::appBackgroundUrl(),

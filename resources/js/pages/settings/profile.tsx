@@ -226,6 +226,9 @@ export default function Profile({
                                                 <SelectItem value="nl">
                                                     Nederlands
                                                 </SelectItem>
+                                                <SelectItem value="fr">
+                                                    Français
+                                                </SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>

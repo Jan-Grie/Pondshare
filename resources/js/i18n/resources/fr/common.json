@@ -1,0 +1,97 @@
+{
+    "app_name": "Pondshare",
+    "storage_full": "Stockage saturé",
+    "storage_almost_full": "Stockage presque saturé",
+    "almost": "presque",
+    "storage_warning": "Votre stockage est rempli à {{percent}} %{{almost}}. Pensez à supprimer des fichiers pour libérer de la place.",
+    "actions": {
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "create": "Créer",
+        "update": "Mettre à jour",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "confirm": "Confirmer",
+        "copy": "Copier",
+        "share": "Partager",
+        "retry": "Réessayer",
+        "back": "Retour",
+        "next": "Suivant",
+        "continue": "Continuer",
+        "previous": "Précédent",
+        "home": "Aller à l’accueil"
+    },
+    "states": {
+        "loading": "Chargement…",
+        "processing": "Traitement…",
+        "empty": "Aucune entrée disponible",
+        "none": "Aucun",
+        "active": "Actif",
+        "inactive": "Inactif"
+    },
+    "dialogs": {
+        "are_you_sure": "Êtes-vous sûr ?",
+        "this_action_cannot_be_undone": "Cette action est irréversible."
+    },
+    "feedback": {
+        "copied": "Copié dans le presse-papiers !",
+        "error": "Une erreur est survenue.",
+        "success": "Opération effectuée avec succès.",
+        "unexpected_error": "Une erreur inattendue est survenue.",
+        "saving_failed": "L’enregistrement a échoué."
+    },
+    "pagination": {
+        "showing": "Affichage de {{start}} à {{end}} sur {{total}} entrées",
+        "empty": "Aucune entrée trouvée"
+    },
+    "form": {
+        "required": "Obligatoire",
+        "optional": "Facultatif",
+        "search": "Rechercher…",
+        "name": "Nom"
+    },
+    "previewDialog": {
+        "description": "Aperçu — fermez la fenêtre pour revenir.",
+        "unsupported_file_type": "Aperçu indisponible pour ce type de fichier."
+    },
+    "search": {
+        "placeholder": "Rechercher…",
+        "loading": "Recherche en cours…",
+        "no_results": "Aucun résultat.",
+        "items": {
+            "link": "Lien",
+            "upload_link": "Lien de dépôt"
+        },
+        "sections": {
+            "navigation": "Navigation",
+            "ponds": "Ponds",
+            "files": "Fichiers",
+            "links": "Liens",
+            "upload_links": "Liens de dépôt",
+            "users": "Utilisateurs"
+        },
+        "file_icon_alt": "Icône de fichier"
+    },
+    "user_menu": {
+        "settings": "Paramètres",
+        "log_out": "Se déconnecter",
+        "navigation_menu": "Menu de navigation"
+    },
+    "download": {
+        "title": "Téléchargement",
+        "preparing": "Préparation du téléchargement…",
+        "loading": "Votre fichier est en cours de chargement.",
+        "started": "Téléchargement démarré",
+        "in_progress": "Le fichier est en cours de téléchargement."
+    },
+    "zip_download": {
+        "preparing": "Préparation de l’archive ZIP…",
+        "loading": "Votre archive ZIP est en cours de création.",
+        "error": "Échec du téléchargement ZIP",
+        "error_description": "L’archive ZIP n’a pas pu être créée. Veuillez réessayer plus tard.",
+        "success": "Téléchargement ZIP démarré",
+        "success_description": "Votre archive ZIP est en cours de téléchargement."
+    }
+}

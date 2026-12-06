@@ -1,0 +1,118 @@
+{
+    "title": "Tableau de bord",
+    "used_space_heading": "Espace de stockage utilisé",
+    "used": "utilisé",
+    "plenty_of_space": "Beaucoup d’espace libre",
+    "more_than_half_occupied": "Plus de la moitié occupée",
+    "slowly_getting_tight": "L’espace commence à manquer",
+    "soon_no_more_storage_space": "Bientôt plus d’espace disponible",
+    "no_storage_space_available": "Plus d’espace disponible",
+    "delte_files_no_disk_space_available": "Supprimez des fichiers. Plus d’espace disponible.",
+    "current_usage": "Actuellement utilisé : {{used}}",
+    "limit_reached": "Limite de stockage atteinte",
+    "your_ponds": "Vos ponds",
+    "count_your_ponds_one": "{{count}} pond",
+    "count_your_ponds_other": "{{count}} ponds",
+    "no_ponds": "Aucun pond créé",
+    "active": "actif",
+    "inactive": "inactif",
+    "total_ponds_one": "{{count}} pond au total",
+    "total_ponds_other": "{{count}} ponds au total",
+    "you_have_not_created_any_ponds_yet": "Vous n’avez encore créé aucun pond",
+    "expiring_shared_links": "Liens de partage arrivant à expiration",
+    "count_links_one": "{{count}} lien",
+    "count_links_other": "{{count}} liens",
+    "everything_valid": "Tous valables",
+    "expiring_soon": "Expire bientôt",
+    "expires_today": "Expire aujourd’hui",
+    "all_links_valid": "Tous les liens sont valables",
+    "links_expiring_soon": "{{count}} lien(s) expirent bientôt",
+    "external_upload_links": "Liens de dépôt externes",
+    "there_are_currently_no_active_external_upload_links": "Aucun lien de dépôt externe actif pour le moment",
+    "next_expirations": "Prochaines expirations",
+    "no_links_expiring": "Aucun partage n’expire bientôt",
+    "usage": {
+        "title": "Utilisation du stockage",
+        "subtitle": "Vous avez utilisé {{used}} sur {{max}}",
+        "storage_full_warning_title": "Stockage presque saturé !",
+        "storage_full_warning_desc": "Il ne vous reste que {{free}}. Supprimez d’anciens fichiers ou contactez votre administrateur.",
+        "progress": {
+            "used_percent": "{{percent}} % utilisés"
+        },
+        "cards": {
+            "total_files": "Fichiers au total",
+            "total_downloads": "Téléchargements",
+            "average_file_size": "Taille moyenne",
+            "largest_file": "Fichier le plus volumineux",
+            "last_upload": "Dernier dépôt",
+            "top_file_type": "Type de fichier le plus fréquent",
+            "active_links": "Liens de partage actifs"
+        },
+        "stats": {
+            "downloads_description": "tous les téléchargements depuis le début"
+        },
+        "charts": {
+            "downloads_per_day": "Téléchargements par jour"
+        },
+        "explainer": "Quelle part du stockage est occupée et comment vos fichiers sont utilisés.",
+        "used_storage": "Stockage utilisé",
+        "legend": {
+            "ponds": "Ponds",
+            "bin": "Corbeille",
+            "free": "Libre"
+        },
+        "ranges": {
+            "days14": "14 jours",
+            "days30": "30 jours",
+            "months12": "12 mois"
+        },
+        "in_ponds_one": "dans {{count}} pond",
+        "in_ponds_other": "dans {{count}} ponds",
+        "in_last_days": "au cours des {{count}} derniers jours",
+        "file_count_one": "{{count}} fichier",
+        "file_count_other": "{{count}} fichiers",
+        "storage_by_pond": "Stockage par pond"
+    },
+    "expiring_links_heading": "Liens arrivant à expiration",
+    "name": "Nom",
+    "type": "Type",
+    "pond": "Pond",
+    "expires_at": "Expire le",
+    "actions": "Actions",
+    "type_share": "Lien de partage",
+    "type_upload": "Lien de dépôt",
+    "extend_link": "Prolonger le lien",
+    "day": "jour",
+    "days": "jours",
+    "recent_activities_title": "Activité récente",
+    "recent_activities_empty": "Aucune activité récente.",
+    "activity": {
+        "pond_created": "Pond créé",
+        "pond_deleted": "Pond supprimé",
+        "file_uploaded": "Fichier déposé",
+        "file_deleted": "Fichier supprimé"
+    },
+    "greeting": {
+        "morning": "Bonjour, {{name}}",
+        "day": "Bonjour, {{name}}",
+        "evening": "Bonsoir, {{name}}"
+    },
+    "greeting_subtitle": "Voici un aperçu de vos ponds.",
+    "cards": {
+        "storage": "Stockage",
+        "storage_of": "sur {{max}}",
+        "storage_fine": "{{percent}} % utilisés — il reste de la place",
+        "storage_tight": "{{percent}} % utilisés — l’espace se réduit",
+        "ponds": "Ponds",
+        "ponds_split": "{{team}} en équipe · {{private}} privés",
+        "share_links": "Liens de partage",
+        "links_expiring_one": "{{count}} expire bientôt",
+        "links_expiring_other": "{{count}} expirent bientôt",
+        "upload_links": "Liens de dépôt",
+        "upload_links_hint": "Vos clients peuvent vous envoyer des fichiers"
+    },
+    "recent_ponds_title": "Ponds utilisés récemment",
+    "all_ponds": "Tous les ponds",
+    "pond_meta_one": "{{count}} fichier · {{size}}",
+    "pond_meta_other": "{{count}} fichiers · {{size}}"
+}

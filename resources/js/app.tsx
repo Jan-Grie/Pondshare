@@ -52,8 +52,12 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
+        // Was der Server entschieden hat — Konto, sonst Browsersprache,
+        // sonst die Vorgabe der Installation. Siehe SetLocale.
         const locale =
-            (props.initialPage.props as any)?.auth?.user?.locale ?? 'en';
+            (props.initialPage.props as any)?.locale ??
+            (props.initialPage.props as any)?.auth?.user?.locale ??
+            'en';
 
         const sharedAppName =
             (props.initialPage.props as any)?.app_name ??
