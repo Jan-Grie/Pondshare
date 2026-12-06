@@ -284,7 +284,24 @@
         "scheduler_stopped": "Stopped",
         "scheduler_last_run": "Last seen at {{when}}",
         "scheduler_never": "No sign of life yet",
-        "scheduler_hint": "Without the scheduler the bin is never emptied, failed virus scans are not retried and the signature state is no longer read. Check that the container with the “scheduler” role is running."
+        "scheduler_hint": "Without the scheduler the bin is never emptied, failed virus scans are not retried and the signature state is no longer read. Check that the container with the “scheduler” role is running.",
+        "managed": {
+            "locked_notice": "This area is controlled by the environment and cannot be changed here. The variable that sets each value is shown below it.",
+            "mail": {
+                "title": "Outgoing mail",
+                "description": "Which server Pondshare sends invitations and notifications through. With “log” nothing is sent, only written to the log.",
+                "fields": {
+                    "mail_mailer": "Transport",
+                    "mail_host": "Server",
+                    "mail_port": "Port",
+                    "mail_scheme": "Encryption",
+                    "mail_username": "Username",
+                    "mail_password": "Password",
+                    "mail_from_address": "From address",
+                    "mail_from_name": "From name"
+                }
+            }
+        }
     },
     "admin_overview": {
         "title": "Admin Overview",

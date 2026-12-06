@@ -9,6 +9,7 @@ use App\Models\File;
 use App\Models\Pond;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\ManagedSettings;
 use App\Support\BrandPalette;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -109,6 +110,11 @@ class SystemManagementController extends Controller
                 ],
             ],
             'settings' => $settings,
+            // Alles aus config/managed.php — die Oberflaeche baut sich die
+            // Felder daraus selbst zusammen.
+            'managed' => [
+                'mail' => app(ManagedSettings::class)->fuerOberflaeche('mail'),
+            ],
             'linkSettings' => $linkSettings,
             'domains' => $domains,
             'queue' => [

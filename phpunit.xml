@@ -26,6 +26,22 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- Die uebrigen Mail-Werte ausdruecklich leeren.
+
+             Laravel laedt auch im Test die .env des Rechners, und seit die
+             Einstellungen eine Rangfolge haben (Datenbank vor Umgebung),
+             entschied dort pl&#246;tzlich das lokale Mailpit mit: MAIL_HOST
+             127.0.0.1 und MAIL_PORT 2525 kamen bis in die Behauptungen
+             durch. Ein Test, dessen Ergebnis davon abhaengt, was jemand
+             gerade in seiner .env stehen hat, prueft nichts. -->
+        <env name="MAIL_HOST" value=""/>
+        <env name="MAIL_PORT" value=""/>
+        <env name="MAIL_SCHEME" value=""/>
+        <env name="MAIL_USERNAME" value=""/>
+        <env name="MAIL_PASSWORD" value=""/>
+        <env name="MAIL_FROM_ADDRESS" value=""/>
+        <env name="MAIL_FROM_NAME" value=""/>
+        <env name="SETTINGS_LOCKED" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

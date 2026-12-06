@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\FileSecurityController;
 use App\Http\Controllers\PondCollaboratorController;
+use App\Http\Controllers\Settings\ManagedSettingsController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SystemManagementController;
@@ -36,6 +37,10 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/system', [SystemManagementController::class, 'index'])->name('system.management');
     Route::patch('settings/system', [SystemManagementController::class, 'updateSettings'])->name('system.settings.update');
     Route::patch('settings/system/link-settings', [SystemManagementController::class, 'updateLinkSettings'])->name('system.link-settings.update');
+
+    // Ein Endpunkt fuer alle Bereiche aus config/managed.php — ein neuer
+    // Bereich braucht hier keine Zeile.
+    Route::patch('settings/system/managed/{gruppe}', [ManagedSettingsController::class, 'update'])->name('system.managed.update');
     // POST statt PATCH: Hier werden Dateien mitgeschickt, und PHP liest
     // multipart-Koerper nur bei POST aus.
     Route::post('settings/system/branding', [SystemManagementController::class, 'updateBranding'])->name('system.branding.update');

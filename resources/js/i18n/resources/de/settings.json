@@ -284,7 +284,24 @@
         "scheduler_stopped": "Steht",
         "scheduler_last_run": "Zuletzt um {{when}}",
         "scheduler_never": "Noch kein Lebenszeichen",
-        "scheduler_hint": "Ohne Zeitplaner bleibt der Papierkorb ungeleert, misslungene Virenprüfungen werden nicht wiederholt und der Signaturstand nicht mehr nachgefragt. Prüfe, ob der Container mit der Rolle „scheduler\" läuft."
+        "scheduler_hint": "Ohne Zeitplaner bleibt der Papierkorb ungeleert, misslungene Virenprüfungen werden nicht wiederholt und der Signaturstand nicht mehr nachgefragt. Prüfe, ob der Container mit der Rolle „scheduler\" läuft.",
+        "managed": {
+            "locked_notice": "Dieser Bereich wird über die Umgebung gesteuert und lässt sich hier nicht ändern. Darunter steht jeweils, welche Variable den Wert setzt.",
+            "mail": {
+                "title": "Mailversand",
+                "description": "Über welchen Server Pondshare Einladungen und Benachrichtigungen verschickt. Mit „log“ wird nichts gesendet, sondern nur protokolliert.",
+                "fields": {
+                    "mail_mailer": "Versandart",
+                    "mail_host": "Server",
+                    "mail_port": "Port",
+                    "mail_scheme": "Verschlüsselung",
+                    "mail_username": "Benutzername",
+                    "mail_password": "Passwort",
+                    "mail_from_address": "Absenderadresse",
+                    "mail_from_name": "Absendername"
+                }
+            }
+        }
     },
     "admin_overview": {
         "title": "Admin-Übersicht",

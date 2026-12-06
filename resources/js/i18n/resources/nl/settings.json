@@ -284,7 +284,24 @@
         "scheduler_stopped": "Staat stil",
         "scheduler_last_run": "Laatst om {{when}}",
         "scheduler_never": "Nog geen teken van leven",
-        "scheduler_hint": "Zonder planner wordt de prullenbak niet geleegd, mislukte viruscontroles niet herhaald en de handtekeningstand niet meer opgevraagd. Controleer of de container met de rol “scheduler” draait."
+        "scheduler_hint": "Zonder planner wordt de prullenbak niet geleegd, mislukte viruscontroles niet herhaald en de handtekeningstand niet meer opgevraagd. Controleer of de container met de rol “scheduler” draait.",
+        "managed": {
+            "locked_notice": "Dit onderdeel wordt via de omgeving ingesteld en is hier niet te wijzigen. Onder elk veld staat welke variabele de waarde bepaalt.",
+            "mail": {
+                "title": "Uitgaande e-mail",
+                "description": "Via welke server Pondshare uitnodigingen en meldingen verstuurt. Met “log” wordt niets verzonden, alleen vastgelegd.",
+                "fields": {
+                    "mail_mailer": "Verzendwijze",
+                    "mail_host": "Server",
+                    "mail_port": "Poort",
+                    "mail_scheme": "Versleuteling",
+                    "mail_username": "Gebruikersnaam",
+                    "mail_password": "Wachtwoord",
+                    "mail_from_address": "Afzenderadres",
+                    "mail_from_name": "Afzendernaam"
+                }
+            }
+        }
     },
     "admin_overview": {
         "title": "Beheerderoverzicht",

@@ -13,6 +13,9 @@ import { useTranslation } from 'react-i18next';
 
 import { IconTile } from '@/components/icon-tile';
 import InputError from '@/components/input-error';
+import ManagedSettingsSection, {
+    type ManagedGroup,
+} from '@/components/managed-settings-section';
 import { SettingsRow, SettingsSection } from '@/components/settings-section';
 import {
     AlertDialog,
@@ -75,6 +78,11 @@ interface Props {
         restrict_registration_to_domains: boolean;
         sso_auto_provision: boolean;
     };
+    // Bereiche aus config/managed.php. Die Oberflaeche kennt ihre Felder
+    // nicht, sie baut sie aus dem, was der Server mitschickt.
+    managed: {
+        mail: ManagedGroup;
+    };
     linkSettings: LinkSettings;
     domains: Domain[];
     queue: {
@@ -112,6 +120,7 @@ interface Branding {
 export default function SystemManagement({
     installation,
     settings,
+    managed,
     linkSettings,
     domains,
     queue,
@@ -141,6 +150,7 @@ export default function SystemManagement({
                     <BrandingSection branding={branding} />
                     <RegistrationSection settings={settings} />
                     <LinkSettingsSection linkSettings={linkSettings} />
+                    <ManagedSettingsSection gruppe={managed.mail} />
                     <MailTestSection />
 
                     <DomainsSection domains={domains} />
