@@ -156,9 +156,6 @@ Adding another setting to that list is a single entry in
 variable it falls back to, and its type. Secrets are encrypted at rest and
 never sent to the browser.
 
-See [docs/GOOGLE-WORKSPACE-SETUP.md](docs/GOOGLE-WORKSPACE-SETUP.md) for the
-Google Cloud side of single sign-on.
-
 ---
 
 ## How it is put together
