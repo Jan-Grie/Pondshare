@@ -24,23 +24,22 @@ bootstrap/cache/*
 # Build outputs from host (rebuilt in image)
 public/build/
 
-# Der Schalter des Vite-Entwicklungsservers.
+# The switch of the Vite development server.
 #
-# Liegt diese Datei vor, laedt Laravel saemtliche Skripte und Stile von
-# http://localhost:5173 statt aus public/build. Geriete sie ins Image, waere
-# die ausgelieferte Seite leer — auf dem Server laeuft kein Vite.
+# With this file present, Laravel loads every script and style from
+# http://localhost:5173 instead of public/build. Inside the image that would
+# leave the delivered page empty — no Vite runs on the server.
 #
-# Auf dem Build-Server existiert sie nie, auf einem Entwicklungsrechner mit
-# laufendem `npm run dev` dagegen immer. Genau solche Unterschiede zwischen
-# lokalem und automatischem Build sind es, die spaet auffallen.
+# The build server never has it; a development machine running `npm run dev`
+# always does.
 public/hot
 
-# Testartefakte und lokale Datenbanken
+# Test artefacts and local databases
 /tests/
 phpunit.xml
 *.sqlite
 *.sqlite-journal
 
-# Dokumentation gehoert nicht in ein Laufzeit-Image
+# Documentation does not belong in a runtime image
 /docs/
 /.github/
