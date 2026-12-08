@@ -70,7 +70,7 @@ import { formatBytes } from '@/lib/formatBytes';
 export interface FileItem {
     id: number;
     name: string;
-    /** Ordner innerhalb des Ponds, Leerstring = direkt im Pond. */
+    /** Folder inside the pond; empty string means the pond root. */
     folder?: string;
     human_size: string;
     uploaded_at: string;
@@ -90,13 +90,13 @@ interface Props {
     onPreview: (file: FileItem) => void;
     showNewFilesBanner: boolean;
     onReloadFiles: () => Promise<void>;
-    /** Steht im App-Design rechts neben dem Filterfeld: Ansichtswechsel
-     *  und "Als ZIP". Kommt von der Pond-Seite, weil beides den Pond
-     *  betrifft und nicht die Tabelle. */
+    /** Sits right of the filter field: view switch and "as ZIP". Comes
+     *  from the pond page, because both concern the pond and not the
+     *  table. */
     toolbar?: React.ReactNode;
 }
 
-/** Spaltenkopf, der sich anklicken laesst - schlicht, nicht als Schaltflaeche. */
+/** Column header that can be clicked — plain, not a button. */
 export function SortButton({ column, label }: { column: any; label: string }) {
     return (
         <button
@@ -140,12 +140,12 @@ export default function PondFilesTable({
         const q = params.get('file') ?? params.get('q') ?? '';
         setGlobalFilter(q);
 
-        //TODO => Search Param läschen, damit bei reload nicht wieder darauf gefiltert wird
+        // TODO: clear the search param so a reload does not filter again.
     }, []);
 
-    // Das App-Design zeigt den Befund als Pille mit Wort, nicht als blosses
-    // Zeichen - "Geprueft" ist auf einen Blick lesbar, ein Schild allein
-    // nicht. Der ausfuehrliche Satz bleibt als Kurzinfo daran haengen.
+    // The result is shown as a pill with a word rather than an icon alone:
+    // "scanned" reads at a glance, a shield does not. The full sentence
+    // stays attached as a tooltip.
     const scanIconMap: Record<string, React.ReactNode> = Object.fromEntries(
         (
             [
@@ -153,8 +153,8 @@ export default function PondFilesTable({
                 ['clean', ShieldCheck, 'ps-status-erfolg'],
                 ['infected', ShieldAlert, 'ps-status-fehler'],
                 ['failed', ShieldX, 'ps-status-warnung'],
-                // Gedaempft, nicht warnend: Es ist nichts schiefgegangen, es
-                // ist nur kein Scanner eingerichtet.
+                // Muted, not warning: nothing went wrong, there simply is
+                // no scanner set up.
                 ['skipped', ShieldOff, 'ps-status-neutral'],
             ] as const
         ).map(([status, Zeichen, klasse]) => [
@@ -186,8 +186,8 @@ export default function PondFilesTable({
                     label={t('ponds:details.table.name')}
                 />
             ),
-            // Der Ordner steht als kleine Zeile ueber dem Dateinamen, statt als
-            // eigene Spalte — so bleibt die Tabelle schmal und der Bezug deutlich.
+            // The folder sits as a small line above the file name instead
+            // of in a column of its own, which keeps the table narrow.
             sortingFn: (a, b) => {
                 const fa = `${a.original.folder ?? ''}/${a.original.name}`;
                 const fb = `${b.original.folder ?? ''}/${b.original.name}`;
@@ -385,7 +385,7 @@ export default function PondFilesTable({
 
     return (
         <Card className="gap-0 overflow-hidden py-0">
-            {/* Werkzeugleiste: Filter links, Ansicht und ZIP rechts */}
+            {/* Toolbar: filter on the left, view and ZIP on the right */}
             <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative sm:w-72">
                     <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

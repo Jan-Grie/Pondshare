@@ -26,14 +26,12 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
-        <!-- Die uebrigen Mail-Werte ausdruecklich leeren.
+        <!-- Clear the remaining mail values explicitly.
 
-             Laravel laedt auch im Test die .env des Rechners, und seit die
-             Einstellungen eine Rangfolge haben (Datenbank vor Umgebung),
-             entschied dort pl&#246;tzlich das lokale Mailpit mit: MAIL_HOST
-             127.0.0.1 und MAIL_PORT 2525 kamen bis in die Behauptungen
-             durch. Ein Test, dessen Ergebnis davon abhaengt, was jemand
-             gerade in seiner .env stehen hat, prueft nichts. -->
+             Laravel loads the .env of the machine in tests as well, and
+             with the settings following an order of precedence (database
+             before environment) a local mail catcher would have a say. A
+             test whose result depends on somebody's .env checks nothing. -->
         <env name="MAIL_HOST" value=""/>
         <env name="MAIL_PORT" value=""/>
         <env name="MAIL_SCHEME" value=""/>
@@ -42,10 +40,9 @@
         <env name="MAIL_FROM_ADDRESS" value=""/>
         <env name="MAIL_FROM_NAME" value=""/>
         <env name="SETTINGS_LOCKED" value=""/>
-        <!-- Und dieselbe Abdichtung fuer die Anbieter: Auf einem
-             Entwicklungsrechner stehen hier echte Zugangsdaten, auf dem
-             Runner nicht. Ein Test, der daran haengt, ist lokal gruen
-             und in CI rot. -->
+        <!-- The same seal for the providers: a development machine has
+             real credentials here, the CI runner does not. A test that
+             depends on them is green locally and red in CI. -->
         <env name="GOOGLE_CLIENT_ID" value=""/>
         <env name="GOOGLE_CLIENT_SECRET" value=""/>
         <env name="GOOGLE_REDIRECT_URI" value=""/>

@@ -5,7 +5,7 @@ return [
     'password' => 'Das Passwort ist nicht korrekt.',
     'throttle' => 'Zu viele Anmeldeversuche. Bitte versuchen Sie es in :seconds Sekunden erneut.',
 
-    // Anmeldung ueber Google oder Microsoft.
+    // Signing in through Google or Microsoft.
     'social_failed' => 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.',
     'social_no_email' => 'Der Anbieter hat keine E-Mail-Adresse übermittelt. Ohne sie lässt sich kein Konto zuordnen.',
     'social_inactive' => 'Dieses Konto ist deaktiviert. Wenden Sie sich an eine Administratorin oder einen Administrator.',

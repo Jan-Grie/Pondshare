@@ -3,13 +3,13 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * Das abgerundete Quadrat, das im App-Design vor jedem Pond, jeder
- * Kennzahl und jeder Aktivitaetszeile steht.
+ * The rounded square that stands in front of every pond, every metric and
+ * every activity row.
  *
- * "marke" ist die helle Markenflaeche mit dem Zeichen in der Primaerfarbe -
- * fuer alles, was zur Sache gehoert: Ponds, Ordner, Aktivitaeten.
- * "ruhig" ist die neutrale Flaeche fuer die kleinen Zeichen oben rechts in
- * den Kennzahlkarten, die nur begleiten und nichts betonen sollen.
+ * "marke" is the light brand surface with the mark in the primary colour,
+ * for everything that belongs to the subject: ponds, folders, activities.
+ * "ruhig" is the neutral surface for the small icons in the metric cards,
+ * which only accompany and should not emphasise anything.
  */
 export function IconTile({
     children,
@@ -37,12 +37,12 @@ export function IconTile({
 }
 
 /**
- * Die Kachel, die im App-Design vor jedem Pond steht: das Bildzeichen auf
- * heller Markenflaeche. Immer das Pondshare-Zeichen, nie das Logo der
- * Installation - dieses Zeichen steht hier fuer "Pond", nicht fuer die Marke.
+ * The tile that stands in front of every pond: the mark on a light brand
+ * surface. Always the Pondshare mark, never the logo of the installation —
+ * here the mark stands for "pond", not for the brand.
  *
- * "bare" laesst die Kachel weg und gibt nur das Zeichen zurueck, fuer die
- * Stellen, an denen schon eine Kachel drumherum ist.
+ * "bare" leaves the tile out and returns the mark alone, for places that
+ * already have a tile around them.
  */
 export function PondTile({
     bare = false,

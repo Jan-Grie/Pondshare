@@ -16,11 +16,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
     /**
-     * Sprache, in der dieser Nutzer angeschrieben wird.
+     * Language this user is written to in.
      *
-     * Laravel fragt das bei `Mail::to($user)` von selbst ab. Ohne diese
-     * Methode ginge eine Einladung in der Sprache dessen hinaus, der sie
-     * ausloest — nicht in der des Empfaengers.
+     * Laravel asks for this on `Mail::to($user)`. Without this method an
+     * invitation would go out in the language of whoever triggers it
+     * rather than that of the recipient.
      */
     public function preferredLocale(): ?string
     {
@@ -100,19 +100,17 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * Gilt für diesen Nutzer ein Limit?
+     * Does a limit apply to this user?
      *
-     * NULL in quota_bytes heisst unbegrenzt. Der Wert kommt beim Anlegen aus
-     * DEFAULT_USER_QUOTA_GB; steht der auf 0, bleibt er NULL.
+     * NULL in quota_bytes means unlimited. The value comes from
+     * DEFAULT_USER_QUOTA_GB on creation; with 0 there it stays NULL.
      */
     public function hasQuotaLimit(): bool
     {
         return $this->quota_bytes !== null;
     }
 
-    /**
-     * Verbleibender Platz, oder null bei unbegrenzt.
-     */
+    /** Space left, or null for unlimited. */
     public function QuotaRemaining(): ?int
     {
         if (! $this->hasQuotaLimit()) {
@@ -123,10 +121,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * Passt die angegebene Menge noch ins Kontingent?
+     * Does the given amount still fit into the quota?
      *
-     * Einzige Stelle, an der das entschieden wird — die Upload-Pfade rufen
-     * sie auf, statt die Rechnung jeweils selbst anzustellen.
+     * The only place where this is decided — the upload paths call it
+     * instead of doing the arithmetic themselves.
      */
     public function canStore(int $additionalBytes): bool
     {
@@ -149,7 +147,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     public function adjustQuota(int $bytesDelta): void
     {
-        // Bei unbegrenzt gibt es nichts anzupassen.
+        // With unlimited there is nothing to adjust.
         if (! $this->hasQuotaLimit()) {
             return;
         }
@@ -158,9 +156,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         $this->save();
     }
 
-    /**
-     * Kontingent in Bytes, oder null bei unbegrenzt.
-     */
+    /** Quota in bytes, or null for unlimited. */
     public function getQuotaBytes(): ?int
     {
         return $this->quota_bytes === null ? null : (int) $this->quota_bytes;
@@ -172,8 +168,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
-     * Auslastung in Prozent. Bei unbegrenzt immer 0 — es gibt nichts
-     * auszulasten.
+     * Usage in percent. Always 0 for unlimited — there is nothing to use
+     * up.
      */
     public function quotaPercent(): float
     {

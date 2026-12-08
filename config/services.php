@@ -46,19 +46,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Anmeldung über Google
+    | Signing in through Google
     |--------------------------------------------------------------------------
     |
-    | Anders als bei Azure gibt es keinen eigenen Schalter: Sind die drei
-    | Werte gesetzt, erscheint der Knopf auf der Anmeldeseite — sonst nicht.
-    | Ein Schalter, den man zusätzlich zu den Zugangsdaten setzen muss, ist
-    | nur eine weitere Stelle, an der man es vergessen kann.
+    | Unlike Azure there is no switch of its own: with the three values set,
+    | the button appears on the sign-in page, otherwise it does not.
     |
-    | ACHTUNG: Google ist kein abgeschlossener Mandant. Jeder mit einem
-    | Google-Konto kann sich hier anmelden, sofern nicht die Registrierung
-    | abgeschaltet oder auf erlaubte Domains eingeschränkt ist. Beides steht
-    | in der Systemverwaltung und gilt für Google ebenso wie für die
-    | Anmeldung mit Passwort.
+    | NOTE: Google is not a closed tenant. Anybody with a Google account can
+    | sign in here unless registration is turned off or restricted to
+    | allowed domains. Both live in the system management and apply to
+    | Google just as they do to signing in with a password.
     |
     */
 
@@ -67,10 +64,9 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
 
-        // Nur Konten dieser Domain. Google zeigt dann von vornherein keine
-        // anderen zur Auswahl — verlassen darf man sich darauf aber nicht,
-        // der Parameter kommt vom Client. Der Controller prüft die Domain
-        // deshalb nach der Anmeldung noch einmal selbst.
+        // Accounts of this domain only. Google then offers no others, but
+        // that cannot be relied on — the parameter comes from the client,
+        // so the controller checks the domain again after the sign-in.
         'hosted_domain' => env('GOOGLE_HOSTED_DOMAIN'),
     ],
 

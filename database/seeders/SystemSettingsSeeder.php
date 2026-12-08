@@ -34,13 +34,12 @@ class SystemSettingsSeeder extends Seeder
                 'key' => 'max_links_expiration_days',
                 'value' => '360',
             ],
-            // default_quota_bytes wird bewusst NICHT vorbelegt.
+            // default_quota_bytes is deliberately NOT seeded.
             //
-            // Ein hier gesetzter Wert hätte Vorrang vor
-            // DEFAULT_USER_QUOTA_GB aus der Umgebung — eine frische
-            // Installation würde die Einstellung aus dem Portainer-Stack
-            // also stillschweigend ignorieren. Leer lassen heisst: die
-            // Umgebung bestimmt, bis ein Admin es ausdrücklich ändert.
+            // A value set here would beat DEFAULT_USER_QUOTA_GB from the
+            // environment, so a fresh installation would silently ignore
+            // the setting from the stack. Leaving it empty means the
+            // environment decides until an admin changes it explicitly.
 
             [
                 'key' => 'quota_email_warning_threshold',
@@ -54,8 +53,7 @@ class SystemSettingsSeeder extends Seeder
                 'key' => 'restrict_registration_to_domains',
                 'value' => '1',
             ],
-            // Aus, damit sich an bestehenden Installationen nichts aendert:
-            // Wer den Schalter nicht kennt, bekommt das bisherige Verhalten.
+            // Off, so nothing changes on existing installations.
             [
                 'key' => 'sso_auto_provision',
                 'value' => '0',
@@ -65,13 +63,8 @@ class SystemSettingsSeeder extends Seeder
                 'value' => '0',
             ],
 
-            // Hier standen virus_scan.enabled und virus_scan.action.
-            //
-            // Beide hat nie jemand gelesen — der Code fragt durchgehend
-            // config('clamav.enabled'). Zwei Zeilen, die aussehen, als
-            // taeten sie etwas, sind schlimmer als keine. Die
-            // Virenpruefung liegt jetzt unter clamav_* im Verzeichnis
-            // der verwalteten Einstellungen.
+            // Virus scanning lives under clamav_* in the managed settings
+            // catalogue.
         ];
 
         foreach ($settings as $setting) {

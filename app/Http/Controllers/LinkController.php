@@ -12,21 +12,20 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 /**
- * Verwaltung von Links — angemeldeter Bereich.
+ * Managing links, for signed-in users.
  *
- * Ersetzt die Verwaltungsteile von ShareLinkController und
- * ExternalUploadLinkController. Ein Link kann herunterladen, hochladen oder
- * beides; die Fähigkeiten sind nachträglich änderbar.
+ * A link can allow downloading, uploading or both; the capabilities can be
+ * changed afterwards.
  */
 class LinkController extends Controller
 {
     public function __construct(private readonly LinkRecipientService $recipients) {}
 
     /**
-     * Regeln für Anlegen und Bearbeiten.
+     * Rules for creating and editing.
      *
-     * Die Systemeinstellungen (Passwortpflicht, Mindestlänge, maximale
-     * Laufzeit, Ablaufpflicht) gelten unverändert für beide Linkarten.
+     * The system settings (required password, minimum length, maximum
+     * lifetime, required expiry) apply to every kind of link.
      */
     private function rules(Pond $pond, ?Link $existing = null): array
     {
@@ -43,21 +42,19 @@ class LinkController extends Controller
         return [
             'name' => ['required', 'string', 'max:255', $nameUnique],
 
-            // Mindestens eine Fähigkeit muss gesetzt sein — ein Link, der
-            // weder herunterladen noch hochladen darf, wäre sinnlos.
+            // At least one capability has to be set.
             'can_download' => ['required_without:can_upload', 'boolean'],
             'can_upload' => ['required_without:can_download', 'boolean'],
 
-            // Passwortpflicht gilt beim Anlegen — und beim Bearbeiten nur
-            // dann, wenn noch keines gesetzt ist. Sonst müsste man bei jeder
-            // Namenskorrektur das Passwort neu eintippen, und da es nur als
-            // Hash vorliegt, könnte man es nicht einmal nachschlagen.
+            // A required password applies when creating, and when editing
+            // only if none is set yet — the stored hash cannot be read back
+            // for a simple name change.
             'password' => ($forcePassword && ! ($existing?->isPasswordProtected() ?? false))
                 ? ['required', 'string', 'min:'.$minPasswordLength, 'max:255']
                 : ['nullable', 'string', 'min:'.$minPasswordLength, 'max:255'],
 
-            // Empfänger. Trägt man welche ein, bekommt jeder eine eigene
-            // Adresse — der allgemeine Link bleibt daneben gültig.
+            // Recipients: each one gets a personal address, while the
+            // general link stays valid alongside them.
             'recipients' => ['sometimes', 'array', 'max:200'],
             'recipients.*.email' => ['required', 'email', 'max:255'],
             'recipients.*.name' => ['nullable', 'string', 'max:255'],
@@ -71,8 +68,8 @@ class LinkController extends Controller
     }
 
     /**
-     * Mindestens eine Fähigkeit — als eigene Prüfung, damit die Fehlermeldung
-     * am richtigen Feld hängt.
+     * At least one capability, checked separately so the error message
+     * ends up on the right field.
      */
     private function assertHasCapability(Request $request): void
     {
@@ -153,15 +150,14 @@ class LinkController extends Controller
         $link->can_upload = $request->boolean('can_upload');
         $link->expires_at = $data['expires_at'] ?? null;
 
-        // Leeres Passwortfeld heißt "unverändert lassen". Entfernen geschieht
-        // über das eigene Flag remove_password.
+        // An empty password field means "leave unchanged"; removing goes
+        // through the separate remove_password flag.
         if (! empty($data['password'])) {
             $link->password_enabled = true;
             $link->password_hash = Hash::make($data['password']);
         } elseif ($request->boolean('remove_password')) {
-            // Bei aktiver Passwortpflicht darf es nicht entfernt werden —
-            // sonst liesse sich die Einstellung über den Bearbeiten-Dialog
-            // aushebeln.
+            // With passwords required, removing one would bypass the
+            // setting through the edit dialog.
             if (SystemSetting::forcePasswordForLinks()) {
                 abort(422, __('Passwords are required for all links and cannot be removed.'));
             }
@@ -181,11 +177,10 @@ class LinkController extends Controller
     }
 
     /**
-     * Empfänger abgleichen und bei Bedarf benachrichtigen.
+     * Syncs recipients and notifies them if asked to.
      *
-     * Der Versand passiert nur hier, weil nur hier das Passwort im Klartext
-     * vorliegt — in der Datenbank steht ausschliesslich der Hash.
-     * Nachträglich liesse es sich nicht mehr verschicken.
+     * Mails are only sent here because this is the only place where the
+     * password exists in clear text; the database holds the hash alone.
      */
     private function handleRecipients(Request $request, Link $link, ?string $plainPassword): void
     {
@@ -199,8 +194,8 @@ class LinkController extends Controller
             return;
         }
 
-        // Nur Neue bekommen Post. Wer den Link schon hat, soll ihn nicht bei
-        // jeder Namenskorrektur erneut geschickt bekommen.
+        // Only new recipients get mail; everybody else already has the
+        // link and should not receive it again on every edit.
         $this->recipients->notify(
             recipients: $result['created'],
             plainPassword: $plainPassword,
@@ -211,10 +206,10 @@ class LinkController extends Controller
     }
 
     /**
-     * Einladung an bestehende Empfänger erneut verschicken.
+     * Sends the invitation to existing recipients again.
      *
-     * Ohne Passwort — das ist nach dem Anlegen nicht mehr bekannt. Wer das
-     * Passwort erneut zustellen will, muss ein neues setzen.
+     * Without the password — it is no longer known after creation. To
+     * deliver one again, set a new one.
      */
     public function resend(Request $request, Pond $pond, Link $link)
     {

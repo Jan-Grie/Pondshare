@@ -3,25 +3,18 @@
 namespace App\Support;
 
 /**
- * Leitet aus einer einzigen Primärfarbe die übrigen Marken-Tokens ab.
+ * Derives the remaining brand tokens from a single primary colour.
  *
- * Ein Administrator wählt eine Farbe. Daraus müssen vier weitere Werte
- * entstehen, und zwar so, dass niemand sich selbst eine unlesbare
- * Oberfläche bauen kann:
+ * An administrator picks one colour; four more values follow from it:
+ * the pressed state, the text colour on top of the primary colour, the
+ * counterpart for dark mode and its text colour.
  *
- *   - die Farbe für den gedrückten Zustand,
- *   - die Textfarbe **auf** der Primärfarbe,
- *   - die Entsprechung für die dunkle Darstellung,
- *   - deren Textfarbe.
- *
- * Für die dunkle Darstellung wird die Farbe aufgehellt, nicht einfach
- * übernommen. Der Styleguide macht es genauso: Dort übernimmt Schilf —
- * eine helle Tönung von Moor — im Dunkeln dessen Rolle, weil Moor auf
- * Nacht nur auf 1,9:1 käme.
+ * For dark mode the colour is lightened rather than taken over — a dark
+ * primary would barely stand out against the dark background.
  */
 class BrandPalette
 {
-    /** Grund der dunklen Darstellung, gegen den geprüft wird. */
+    /** Dark mode background the colours are checked against. */
     private const NACHT = '#121512';
 
     private const TEXT = '#141a16';
@@ -32,8 +25,8 @@ class BrandPalette
 
         [$h, $s, $l] = self::toHsl($hex);
 
-        // Gedrückt: etwas dunkler, bei schon sehr dunklen Farben heller —
-        // sonst wäre der Unterschied nicht zu sehen.
+        // Pressed: a little darker, and lighter for colours that are dark
+        // already — otherwise the difference would be invisible.
         $hoverL = $l <= 0.18 ? min(1.0, $l + 0.08) : max(0.0, $l - 0.07);
 
         $hell = $hex;
@@ -50,29 +43,20 @@ class BrandPalette
             'dark_primary_hover' => self::fromHsl($h, $s, min(1.0, self::toHsl($dunkel)[2] + 0.07)),
             'dark_on_primary' => $aufDunkel,
 
-            // Mitgeliefert, damit die Oberfläche warnen kann. Manche Farben
-            // tragen schlicht keine lesbare Schrift: Ein mittelheller Ton wie
-            // #338899 kommt weder mit Weiss noch mit Dunkel über 4,5:1. Dann
-            // ist die Farbe das Problem, nicht die Ableitung — und das soll
-            // ein Administrator erfahren, statt dass wir seine Markenfarbe
-            // stillschweigend verbiegen.
+            // Shipped along so the interface can warn: some colours carry
+            // no readable text at all. A mid-bright tone like #338899 stays
+            // below 4.5:1 with both white and dark text.
             'contrast' => round(self::kontrast($aufHell, $hell), 2),
             'dark_contrast' => round(self::kontrast($aufDunkel, $dunkel), 2),
         ];
     }
 
     /**
-     * Hellt auf, bis die Farbe zwei Bedingungen zugleich erfüllt: Sie muss
-     * sich auf Nacht abheben **und** Schrift tragen können.
+     * Lightens the colour until it meets two conditions at once: it has to
+     * stand out against the dark background and it has to carry text.
      *
-     * Beides zu prüfen ist nötig. Ein dunkles Blau erreicht die 4,5:1 gegen
-     * Nacht schon bei einer Helligkeit, bei der weder Weiss noch Dunkel
-     * darauf ausreichend liest — die Fläche wäre sichtbar, ihre Beschriftung
-     * aber nicht.
-     *
-     * Schrittweise statt mit einer festen Helligkeit, weil stark vom Farbton
-     * abhängt, wie hell eine Farbe wirkt: Ein Gelb ist dort viel früher als
-     * ein Blau.
+     * Checked step by step rather than with a fixed lightness, because how
+     * bright a colour looks depends heavily on its hue.
      */
     private static function aufhellenBisLesbar(float $h, float $s, float $l): string
     {
@@ -97,7 +81,7 @@ class BrandPalette
         return self::fromHsl($h, $s, 0.97);
     }
 
-    /** Weiss oder Dunkel — je nachdem, was auf der Fläche besser liest. */
+    /** White or dark, whichever reads better on the given background. */
     private static function lesbarAuf(string $hintergrund): string
     {
         return self::kontrast('#ffffff', $hintergrund) >= self::kontrast(self::TEXT, $hintergrund)
@@ -106,15 +90,13 @@ class BrandPalette
     }
 
     /**
-     * Die abgeleiteten Werte als CSS, zum Einsetzen in den Seitenkopf.
+     * The derived values as CSS for the document head.
      *
-     * Bewusst im Kopf des Dokuments und nicht aus dem Frontend heraus: Käme
-     * die Farbe erst, wenn React läuft, zeigte die Seite einen Lidschlag
-     * lang Moor und spränge dann um.
+     * In the head and not from the frontend: a colour that only arrives
+     * once React is running would make the page jump.
      *
-     * Überschrieben wird nur die Primärfarbe. Flächen, Linien und
-     * Statusfarben bleiben, wie der Styleguide sie festlegt — sonst
-     * entstünde aus einer unglücklichen Wahl eine unbrauchbare Oberfläche.
+     * Only the primary colour is overridden. Surfaces, lines and status
+     * colours stay as the style guide defines them.
      */
     public static function cssFor(?string $hex): string
     {
@@ -126,11 +108,10 @@ class BrandPalette
 
         $p = self::fromPrimary($farbe);
 
-        // Doppelte Selektoren mit Absicht: Dieser Block steht im Kopf des
-        // Dokuments und damit **vor** der Stilvorlage von Vite. Bei gleicher
-        // Spezifität gewänne die spätere Regel, und die eigene Farbe käme
-        // nie an. ":root:root" wiegt schwerer und ist von der Reihenfolge
-        // unabhängig.
+        // The doubled selectors are deliberate: this block sits in the
+        // document head and therefore before the Vite stylesheet. At equal
+        // specificity the later rule would win; ":root:root" weighs more
+        // and does not depend on the order.
         return sprintf(
             ':root:root{--ps-primary:%s;--ps-primary-hover:%s;--ps-on-primary:%s;--ps-logo:%s;--ps-accent:%s}'
             .'.dark.dark{--ps-primary:%s;--ps-primary-hover:%s;--ps-on-primary:%s;--ps-accent:%s}',

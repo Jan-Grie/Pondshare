@@ -2,26 +2,26 @@
 set -e
 
 # -----------------------------------------------------------------------------
-# Welche Rolle übernimmt dieser Container?
+# Which role does this container take?
 #
-# Ein Image für alles — das Kommando entscheidet. Dadurch gibt es nur ein
-# Image zu bauen, zu veröffentlichen und zu aktualisieren, und es kann
-# zwischen den Rollen keine Versionsabweichung geben.
+# One image for everything, decided by the command. That leaves a single
+# image to build, publish and update, and no version can drift between the
+# roles.
 # -----------------------------------------------------------------------------
 
 ROLE="${1:-web}"
 
 case "$ROLE" in
     web)
-        echo "[role] Webserver (nginx + php-fpm)"
+        echo "[role] web server (nginx + php-fpm)"
         exec supervisord -c /etc/supervisord.conf
         ;;
 
     queue)
-        echo "[role] Warteschlangen-Arbeiter"
-        # --max-time sorgt für einen regelmässigen Neustart: Lange laufende
-        # PHP-Prozesse sammeln Speicher an, und nach einem Update läuft sonst
-        # weiter der alte Code.
+        echo "[role] queue worker"
+        # --max-time restarts the worker regularly: long-running PHP
+        # processes accumulate memory, and after an update the old code
+        # would otherwise keep running.
         exec php artisan queue:work \
             --sleep=3 \
             --tries=3 \
@@ -35,14 +35,14 @@ case "$ROLE" in
         ;;
 
     scheduler)
-        echo "[role] Zeitplaner"
-        # schedule:work bleibt im Vordergrund und ruft jede Minute die
-        # fälligen Aufgaben auf — kein cron im Container nötig.
+        echo "[role] scheduler"
+        # schedule:work stays in the foreground and calls the due tasks
+        # every minute — no cron needed in the container.
         exec php artisan schedule:work
         ;;
 
     *)
-        echo "[role] Unbekannte Rolle '$ROLE'. Erlaubt: web, queue, reverb, scheduler" >&2
+        echo "[role] unknown role '$ROLE'. Allowed: web, queue, reverb, scheduler" >&2
         exit 1
         ;;
 esac

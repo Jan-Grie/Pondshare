@@ -4,38 +4,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Standard-Speicherkontingent
+    | Default storage quota
     |--------------------------------------------------------------------------
     |
-    | Wert in Gigabyte, den ein neu angelegter Nutzer bekommt.
+    | Value in gigabytes that a newly created user receives.
     |
-    |   0  = unbegrenzt — für alle, die keinen eigenen Wert gesetzt haben
-    |   50 = 50 GB pro Nutzer
+    |   0  = unlimited
+    |   50 = 50 GB per user
     |
-    | Über die Umgebung steuerbar, damit beim Anlegen eines Stacks in
-    | Portainer kein Eingriff in der Anwendung nötig ist.
+    | Set through the environment so a stack can be preconfigured without
+    | touching the application.
     |
-    | Ein pro Nutzer gesetztes Kontingent hat Vorrang. Unbegrenzt wird in der
-    | Datenbank als NULL abgebildet, nicht als 0 — 0 bedeutet dort „gar
-    | nichts erlaubt".
+    | A quota set per user wins. Unlimited is stored as NULL in the
+    | database, not as 0 — 0 means "nothing allowed" there.
     |
     */
 
     /*
     |--------------------------------------------------------------------------
-    | Dürfen Nutzer ihr Konto selbst löschen?
+    | May users delete their own account?
     |--------------------------------------------------------------------------
     |
-    | Steht das auf false, verschwindet der Abschnitt „Konto löschen" aus den
-    | Einstellungen, und die Route weist den Versuch ab. Das Löschen bleibt
-    | dann der Nutzerverwaltung vorbehalten.
+    | With this set to false, the "delete account" section disappears from
+    | the settings and the route rejects the attempt. Deleting is then left
+    | to the user management.
     |
-    | Gedacht für Installationen, in denen das Konto nicht dem Nutzer gehört,
-    | sondern der Organisation — wer dort geht, soll nicht im Vorbeigehen
-    | seine Ponds mitnehmen können.
-    |
-    | Vorgabe true: Das war das bisherige Verhalten, und eine Aktualisierung
-    | soll niemandem stillschweigend etwas wegnehmen.
+    | Meant for installations where the account belongs to the organisation
+    | rather than to the user.
     |
     */
 
@@ -46,21 +41,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Ersten Zugang über SSO aufbauen
+    | Bootstrap the first access through SSO
     |--------------------------------------------------------------------------
     |
-    | Normalerweise legt die Einrichtung einen Admin mit Passwort an, damit
-    | man überhaupt hineinkommt. Wer die Installation ausschliesslich über
-    | Google oder Microsoft betreibt, will diesen Zugang gar nicht.
+    | Normally the setup creates an admin with a password so there is a way
+    | in at all. An installation run purely through Google or Microsoft does
+    | not want that account.
     |
-    | Steht das auf true, erzeugt der Seeder keinen Admin. Stattdessen wird
-    | die erste Person, die sich über SSO anmeldet, zum Administrator —
-    | aber nur, solange es überhaupt keinen Nutzer gibt. Danach bekommt jede
-    | weitere die normale Nutzerrolle.
+    | With this set to true the seeder creates no admin. Instead the first
+    | person signing in through SSO becomes administrator, but only while
+    | there is no user at all; everybody after that gets the normal role.
     |
-    | Das Zeitfenster steht jedem offen, der die Adresse kennt. Dasselbe gilt
-    | für den vorgegebenen Admin mit Passwort; sicherer wird es erst, wenn
-    | die Anmeldung auf erlaubte Domains eingeschränkt ist.
+    | That window is open to anybody who knows the address, just like the
+    | preset admin with a password. It becomes safe once sign-in is
+    | restricted to allowed domains.
     |
     */
 
@@ -70,36 +64,32 @@ return [
     ),
 
     /**
-     * Sprache für neue Konten und für Besuch ohne Anmeldung.
+     * Language for new accounts and for visitors without an account.
      *
-     * Bewusst nicht `app.locale`: Den Schlüssel setzt die Middleware
-     * SetLocale bei jeder Anfrage auf die Sprache der anfragenden Person
-     * um. Als dauerhafte Vorgabe wäre er nach der ersten Middleware
-     * wertlos — man würde einen Wert speichern, der nie zur Geltung kommt.
+     * Not `app.locale`: the SetLocale middleware overwrites that key on
+     * every request with the language of the person asking, so a value
+     * stored there would never apply.
      */
     'default_locale' => env('APP_LOCALE', 'en'),
 
     'default_user_quota_gb' => (int) env('DEFAULT_USER_QUOTA_GB', 0),
 
-    /**
-     * Derselbe Wert in Bytes, oder null bei unbegrenzt.
-     */
+    /** The same value in bytes, or null for unlimited. */
     'default_user_quota_bytes' => ((int) env('DEFAULT_USER_QUOTA_GB', 0)) > 0
         ? ((int) env('DEFAULT_USER_QUOTA_GB', 0)) * 1024 ** 3
         : null,
 
     /*
     |--------------------------------------------------------------------------
-    | Ablageort der Dateien
+    | Where files are stored
     |--------------------------------------------------------------------------
     |
-    | Standard ist die lokale Platte im storage-Volume.
+    | The default is the local disk in the storage volume.
     |
-    | ACHTUNG: Auf 's3' umzustellen genügt derzeit NICHT. Neun Stellen
-    | brauchen einen echten Dateipfad — das Zusammensetzen der Upload-Stücke,
-    | die ZIP-Erzeugung und der Virenscan. Für S3 müssten diese Dateien erst
-    | temporär heruntergeladen werden. Der Schalter liegt hier vorbereitet,
-    | die Umsetzung steht aus.
+    | NOTE: switching to 's3' is not enough today. Nine places need a real
+    | file path — assembling the upload chunks, creating ZIPs and the virus
+    | scan. For S3 those files would have to be downloaded first. The
+    | switch is prepared here, the implementation is not.
     |
     */
 
@@ -107,18 +97,53 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Virenscan
+    | Virus scanning
     |--------------------------------------------------------------------------
     |
-    | Die Einstellungen liegen in config/clamav.php — hier stand eine Dublette,
-    | die nie jemand gelesen hat.
+    | The settings live in config/clamav.php.
     |
-    | Zum Verhalten ohne Scanner: Ist CLAMAV_ENABLED nicht gesetzt, bekommen
-    | Dateien den Zustand "skipped" statt "failed". Der Unterschied ist nicht
-    | kosmetisch — "failed" meldet in der Oberfläche einen Defekt, obwohl nur
-    | kein Scanner eingerichtet ist. Wird später einer nachgerüstet, holt
-    | `php artisan clamav:rescan-failed` die übersprungenen Dateien nach.
+    | On the behaviour without a scanner: with CLAMAV_ENABLED unset, files
+    | end up as "skipped" rather than "failed". The difference is not
+    | cosmetic — "failed" reports a defect in the interface although only a
+    | scanner is missing. If one is added later,
+    | `php artisan clamav:rescan-failed` catches up on the skipped files.
     |
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update check
+    |--------------------------------------------------------------------------
+    |
+    | The system page compares APP_VERSION against the latest release on
+    | GitHub. The answer is cached, and the request is only made for
+    | administrators looking at that page. Set UPDATE_CHECK_ENABLED=false to
+    | keep the installation from talking to github.com at all.
+    |
+    */
+
+    'update_check' => [
+
+        'enabled' => filter_var(
+            env('UPDATE_CHECK_ENABLED', true),
+            FILTER_VALIDATE_BOOLEAN
+        ),
+
+        'api_url' => env(
+            'UPDATE_CHECK_API_URL',
+            'https://api.github.com/repos/Jan-Grie/Pondshare/releases/latest'
+        ),
+
+        'tags_url' => env(
+            'UPDATE_CHECK_TAGS_URL',
+            'https://api.github.com/repos/Jan-Grie/Pondshare/tags'
+        ),
+
+        'releases_url' => env(
+            'UPDATE_CHECK_RELEASES_URL',
+            'https://github.com/Jan-Grie/Pondshare/releases'
+        ),
+
+    ],
 
 ];

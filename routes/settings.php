@@ -38,11 +38,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('settings/system', [SystemManagementController::class, 'updateSettings'])->name('system.settings.update');
     Route::patch('settings/system/link-settings', [SystemManagementController::class, 'updateLinkSettings'])->name('system.link-settings.update');
 
-    // Ein Endpunkt fuer alle Bereiche aus config/managed.php — ein neuer
-    // Bereich braucht hier keine Zeile.
+    // One endpoint for every group from config/managed.php — a new group
+    // needs no line here.
     Route::patch('settings/system/managed/{gruppe}', [ManagedSettingsController::class, 'update'])->name('system.managed.update');
-    // POST statt PATCH: Hier werden Dateien mitgeschickt, und PHP liest
-    // multipart-Koerper nur bei POST aus.
+    // POST rather than PATCH: files are sent along here, and PHP only
+    // reads multipart bodies on POST.
     Route::post('settings/system/branding', [SystemManagementController::class, 'updateBranding'])->name('system.branding.update');
     Route::post('settings/system/test-mail', [SystemManagementController::class, 'sendTestMail'])->name('system.test-mail');
     Route::post('settings/system/domains', [SystemManagementController::class, 'storeDomain'])->name('system.domains.store');

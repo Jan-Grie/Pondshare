@@ -13,25 +13,24 @@ return [
     |
     */
 
-    // Rueckfallwert bewusst "Pondshare" statt des Laravel-Standards: Das
-    // Image liefert keine .env mit, und wo APP_NAME im Stack fehlt, stand
-    // sonst ueberall "Laravel" — im Seitentitel, in Mails, im Browser-Tab.
-    // Den Namen im laufenden Betrieb aendert man ueber die Einstellungen,
-    // die haben Vorrang (SystemSetting::appName).
+    // Fallback "Pondshare" rather than the Laravel default: the image
+    // ships no .env, and without APP_NAME in the stack everything would
+    // read "Laravel" — page title, mails, browser tab. The name is changed
+    // at runtime through the settings, which take precedence
+    // (SystemSetting::appName).
     'name' => env('APP_NAME', 'Pondshare'),
 
     /*
     |--------------------------------------------------------------------------
-    | Fassung dieser Installation
+    | Version of this installation
     |--------------------------------------------------------------------------
     |
-    | Der Veröffentlichungslauf legt beides beim Bauen als Umgebungsvariable
-    | ins Image; die Systemverwaltung zeigt es an.
+    | The release run puts both into the image as environment variables
+    | while building; the system management displays them.
     |
-    | Bewusst hier und nicht per env() im Controller: Der Entrypoint ruft
-    | `config:cache` auf, und danach gibt env() ausserhalb der
-    | Konfigurationsdateien nur noch null zurück. Die Fassung stünde dort
-    | also für immer auf "unbekannt".
+    | Here and not through env() in the controller: the entrypoint runs
+    | `config:cache`, after which env() returns null outside the
+    | configuration files.
     |
     */
 
@@ -105,10 +104,10 @@ return [
     'locale' => env('APP_LOCALE', 'en'),
 
     /*
-    | Sprachen, die die Anwendung ausliefert. Massgeblich fuer die
-    | Middleware SetLocale und fuer die Auswahl im Profil. Eine Sprache
-    | gehoert erst hier hinein, wenn lang/<code>/ und die JSON-Dateien
-    | unter resources/js/i18n/resources/<code>/ vollstaendig sind.
+    | Languages the application ships. Used by the SetLocale middleware and
+    | by the choice in the profile. A language belongs here once lang/<code>/
+    | and the JSON files under resources/js/i18n/resources/<code>/ are
+    | complete.
     */
     'supported_locales' => ['en', 'de', 'nl', 'fr'],
 

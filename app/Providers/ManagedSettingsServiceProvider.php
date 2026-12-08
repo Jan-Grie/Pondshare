@@ -6,18 +6,17 @@ use App\Services\ManagedSettings;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Schiebt die in der Datenbank gepflegten Einstellungen in die
- * Konfiguration, bevor irgendjemand sie liest.
+ * Pushes the settings maintained in the database into the configuration
+ * before anybody reads them.
  *
- * Dadurch arbeiten Laravel und alle Pakete unverändert weiter: Der
- * Mailversand fragt nach wie vor config('mail.mailers.smtp.host') und
- * merkt nicht, woher der Wert stammt.
+ * Laravel and every package then carry on unchanged: the mailer still asks
+ * for config('mail.mailers.smtp.host') and does not notice where the value
+ * comes from.
  *
- * Bewusst in boot() und nicht in register(): Was in register() geschieht,
- * landet in der zwischengespeicherten Konfiguration (`config:cache`) und
- * wäre bis zum nächsten Neustart eingefroren. boot() läuft bei jeder
- * Anfrage — und ebenso im Queue-Worker und im Reverb-Prozess, die ihre
- * Mail- und Scannereinstellungen genauso brauchen.
+ * In boot() and not in register(): what happens in register() ends up in
+ * the cached configuration (`config:cache`) and would be frozen until the
+ * next restart. boot() runs on every request, and likewise in the queue
+ * worker and the Reverb process, which need the same settings.
  */
 class ManagedSettingsServiceProvider extends ServiceProvider
 {
@@ -34,16 +33,15 @@ class ManagedSettingsServiceProvider extends ServiceProvider
     }
 
     /**
-     * Die Rückkehradresse der Anbieter aus APP_URL bilden.
+     * Derives the callback address of the providers from APP_URL.
      *
-     * Sie muss exakt auf <APP_URL>/auth/<anbieter>/callback zeigen, und
-     * jede Abweichung beantworten Google und Microsoft mit
-     * `redirect_uri_mismatch` — einer Meldung, die in der Anwendung nicht
-     * ankommt, sondern beim Anbieter stehenbleibt. Das von Hand richtig
-     * einzutippen ist eine Fehlerquelle ohne Gegenwert.
+     * It has to point exactly at <APP_URL>/auth/<provider>/callback, and
+     * Google and Microsoft answer any deviation with
+     * `redirect_uri_mismatch` — a message that never reaches the
+     * application but stays with the provider.
      *
-     * Ein ausdrücklich gesetzter Wert hat Vorrang: Hinter manchen
-     * Reverse Proxies weicht die öffentliche Adresse ab.
+     * An explicitly set value wins: behind some reverse proxies the public
+     * address differs.
      */
     private function rueckkehradressenAbleiten(): void
     {

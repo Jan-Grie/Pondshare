@@ -1,40 +1,31 @@
 # syntax=docker/dockerfile:1
 
 # =============================================================================
-# Pondshare — ein Image für alle Rollen
+# Pondshare — one image for every role
 #
-# Früher waren es zwei Images (PHP-FPM und Apache), und der Anwendungscode lag
-# in einem gemeinsamen Volume. Das brachte zwei Probleme mit sich:
+# The code sits immutably in the image, and only `storage` lives in a
+# volume. Which role a container takes is decided by its command:
 #
-#   - Beim Update wurden neue Dateien über die alten kopiert, aber gelöschte
-#     Dateien blieben für immer liegen — entfernte Views, alte Routen,
-#     verwaiste Klassen.
-#   - Für einen Stack mussten zwei Images gepflegt und veröffentlicht werden.
-#
-# Jetzt steckt der Code unveränderlich im Image, und nur `storage` liegt im
-# Volume. Welche Rolle ein Container übernimmt, entscheidet sein Kommando:
-#
-#   (ohne)   Webserver — nginx und PHP-FPM über supervisord
-#   queue    Warteschlangen-Arbeiter
-#   reverb   WebSocket-Server
-#   scheduler  Zeitplaner
+#   (none)     web server — nginx and PHP-FPM through supervisord
+#   queue      queue worker
+#   reverb     WebSocket server
+#   scheduler  scheduler
 # =============================================================================
 
 
-# --- Abhängigkeiten ----------------------------------------------------------
+# --- Dependencies ------------------------------------------------------------
 FROM composer:2 AS vendor
 
 WORKDIR /app
 
 COPY composer.json composer.lock ./
 
-# --no-scripts: artisan braucht den vollständigen Code, den wir hier noch
-# nicht haben. Die Skripte laufen später im finalen Abbild.
+# --no-scripts: artisan needs the complete code, which is not here yet. The
+# scripts run later in the final image.
 #
-# ext-sockets übergehen: Die ClamAV-Anbindung (xenolope/quahog) verlangt die
-# Erweiterung, das composer-Image bringt sie nicht mit. Hier wird nichts
-# ausgeführt, nur heruntergeladen — und das Laufzeit-Abbild weiter unten
-# installiert sie. Ohne diese Ausnahme liesse sich das Image gar nicht bauen.
+# Skipping ext-sockets: the ClamAV binding (xenolope/quahog) requires the
+# extension and the composer image does not ship it. Nothing is executed
+# here, only downloaded, and the runtime image below installs it.
 RUN composer install \
     --no-dev \
     --no-interaction \
@@ -45,14 +36,13 @@ RUN composer install \
     --ignore-platform-req=ext-sockets
 
 
-# --- Frontend bauen ----------------------------------------------------------
+# --- Build the frontend ------------------------------------------------------
 #
-# PHP statt node als Grundlage, und das aus einem Grund: Der Wayfinder-Plugin
-# in vite.config.ts ruft während des Builds `php artisan wayfinder:generate`
-# auf und erzeugt daraus die Routen-Helfer unter resources/js/actions und
-# resources/js/routes. Diese Dateien sind in .gitignore aufgeführt, liegen
-# also nicht im Repository — ein reines node-Image hätte hier keine Chance,
-# und der Build bräche ab, sobald Vite die Importe auflösen will.
+# PHP rather than node as the base, for one reason: the Wayfinder plugin in
+# vite.config.ts calls `php artisan wayfinder:generate` during the build and
+# generates the route helpers under resources/js/actions and
+# resources/js/routes. Those files are gitignored, so a pure node image
+# would fail as soon as Vite tries to resolve the imports.
 FROM php:8.3-cli-alpine AS frontend
 
 RUN apk add --no-cache nodejs npm
@@ -65,21 +55,19 @@ RUN npm ci --no-audit --fund=false
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
 
-# artisan startet die Anwendung. Ohne Schlüssel bricht sie beim Aufbau ab;
-# gebraucht wird er hier für nichts, er muss nur vorhanden sein.
+# artisan boots the application, which aborts without a key. It is needed
+# for nothing here, it only has to exist.
 #
-# Nur für diesen einen Befehl gesetzt, nicht per ENV: Ein ENV landet in den
-# Metadaten des Images und wäre für jeden auslesbar, der es herunterlädt.
-# Hier wäre das harmlos — aber ein Platzhalter, der aussieht wie ein
-# Schlüssel, lädt zum Nachahmen an der falschen Stelle ein.
+# Set for this one command, not through ENV: an ENV ends up in the metadata
+# of the image and could be read by anybody who pulls it.
 RUN APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= npm run build
 
 
-# --- Laufzeit ----------------------------------------------------------------
+# --- Runtime -----------------------------------------------------------------
 FROM php:8.3-fpm-alpine
 
-# PHP 8.3: von Laravel 12 unterstützt und zugleich die Mindestversion für
-# Laravel 13 — damit steht dem späteren Upgrade nichts im Weg.
+# PHP 8.3: supported by Laravel 12 and at the same time the minimum version
+# for Laravel 13.
 
 RUN apk add --no-cache \
         bash \
@@ -109,8 +97,8 @@ RUN apk add --no-cache \
         sockets \
     && apk del .build-deps
 
-# Upload-Limits. Ohne diese Datei gelten die PHP-Vorgaben (2M/8M) und
-# Uploads scheitern mit einer wenig hilfreichen Meldung.
+# Upload limits. Without this file the PHP defaults (2M/8M) apply and
+# uploads fail with an unhelpful message.
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/99-uploads.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/99-opcache.ini
 COPY docker/php/fpm-pool.conf /usr/local/etc/php-fpm.d/zz-pondshare.conf
@@ -124,13 +112,12 @@ COPY --chown=www-data:www-data . .
 COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 
-# Jetzt ist der Code vollständig. Der Autoloader aus der vendor-Stufe kennt
-# nur die Pakete — dort lag das Verzeichnis app/ noch gar nicht vor. Erst hier
-# lässt sich eine Klassenliste erzeugen, die auch die eigenen Klassen enthält.
+# Now the code is complete. The autoloader from the vendor stage only knows
+# the packages — the app/ directory did not exist there yet. Only here can a
+# class map be generated that contains the project's own classes.
 #
-# composer wird dafür nur kurz gebraucht und direkt wieder entfernt: Ein
-# Paketverwalter im Laufzeit-Abbild ist ein Werkzeug, das dort niemand
-# aufrufen soll.
+# composer is needed briefly for that and removed right away: a package
+# manager is not a tool anybody should call in the runtime image.
 COPY --from=vendor /usr/bin/composer /usr/local/bin/composer
 
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
@@ -148,10 +135,9 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY docker/role.sh /usr/local/bin/role.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/role.sh
 
-# Welcher Stand laeuft hier? Ohne diese Angabe bleibt bei einer Stoerung
-# nur Raten — die Systemverwaltung zeigt sie deshalb an. Den Wert setzt der
-# Veroeffentlichungslauf; ohne ihn steht dort schlicht "unbekannt".
-ARG APP_VERSION=unbekannt
+# Which version is running? The system management displays it. The value is
+# set by the release run; without it, it simply reads "dev".
+ARG APP_VERSION=dev
 ARG APP_COMMIT=
 ENV APP_VERSION=${APP_VERSION} \
     APP_COMMIT=${APP_COMMIT}

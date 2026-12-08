@@ -44,14 +44,14 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
-    /* Eckradien laut Styleguide: 6 Badges innen, 10 Buttons und Felder,
-       12 kleine Karten (--ps-radius-md), 16 Karten und Dialoge. */
+    /* Corner radii from the style guide: 6 inside badges, 10 buttons and
+       fields, 12 small cards (--ps-radius-md), 16 cards and dialogs. */
     --radius-sm: var(--ps-radius-sm);
     --radius-md: var(--ps-radius);
     --radius-lg: var(--ps-radius-lg);
     --radius-xl: var(--ps-radius-lg);
 
-    /* Schriftskala */
+    /* Type scale */
     --text-display: 3rem; /* 48 */
     --text-display--line-height: 1.05;
     --text-display--font-weight: 600;
@@ -80,7 +80,7 @@
     --text-label--font-weight: 500;
     --text-label--letter-spacing: 0.02em;
 
-    /* Markenfarben als Utilities: bg-moor, text-sekundaer, border-linie ... */
+    /* Brand colours as utilities: bg-moor, text-sekundaer, border-linie … */
     --color-moor: #2f4a3a;
     --color-moor-dunkel: #243a2d;
     --color-moorgrund: #1b201c;
@@ -91,9 +91,8 @@
     --color-linie: #e2e7e2;
     --color-sekundaer: #5b6760;
 
-    /* text-erfolg usw. nehmen die Textfassung, die in der dunklen
-       Darstellung aufgehellt ist. Die -flaeche-Varianten bleiben die
-       hellen Chip-Hintergruende. */
+    /* text-erfolg and friends take the text variant, which is lightened in
+       dark mode. The -flaeche variants stay the light chip backgrounds. */
     --color-erfolg: var(--ps-success-text);
     --color-erfolg-flaeche: var(--ps-success-bg);
     --color-warnung: var(--ps-warning-text);
@@ -175,8 +174,8 @@
     --ps-info: #2f5e8c;
     --ps-info-bg: #e8f0f8;
 
-    /* Statusfarbe als Textfarbe auf dem Seitengrund.
-       Im Hellen dasselbe wie oben; im Dunkeln nicht, siehe .dark. */
+    /* Status colour as text colour on the page background. The same as
+       above in light mode, not in dark mode — see .dark. */
     --ps-success-text: var(--ps-success);
     --ps-warning-text: var(--ps-warning);
     --ps-danger-text: var(--ps-danger);
@@ -190,17 +189,17 @@
     --ps-focus-ring: 0 0 0 3px var(--ps-accent);
     --ps-font: 'Instrument Sans', system-ui, sans-serif;
 
-    /* Dateisymbole, siehe .ps-dateisymbol weiter unten. Die mitgelieferten
-       SVGs bringen je Dateiart eine eigene Buntfarbe mit; hier werden alle
-       auf die Primaerfarbe gezogen, damit sie der Marke folgen - auch dann,
-       wenn ein Administrator eine eigene Primaerfarbe hinterlegt. */
+    /* File icons, see .ps-dateisymbol further down. The shipped SVGs bring
+       a colour of their own per file type; they are all pulled towards the
+       primary colour here so they follow the brand, including a custom
+       primary colour set by an administrator. */
     --ps-icon-paper: color-mix(in oklab, var(--ps-primary) 10%, #ffffff);
     --ps-icon-fold: color-mix(in oklab, var(--ps-primary) 32%, #ffffff);
     --ps-icon-fold-shadow: color-mix(in oklab, var(--ps-primary) 20%, #ffffff);
     --ps-icon-band: var(--ps-primary);
     --ps-icon-letter: var(--ps-on-primary);
 
-    /* Anbindung der Oberflaechen-Tokens an die Marke */
+    /* Wiring the interface tokens to the brand */
     --background: var(--ps-bg);
     --foreground: var(--ps-text);
     --card: var(--ps-bg);
@@ -221,9 +220,9 @@
     --input: var(--ps-line);
     --ring: var(--ps-accent);
 
-    /* Diagramme. Der Styleguide gibt dafuer keine Palette vor - abgeleitet
-       aus den Markentoenen, nach Helligkeit gestaffelt, ohne Statusfarben
-       (die bleiben Rueckmeldungen vorbehalten). */
+    /* Charts. The style guide gives no palette for these — derived from
+       the brand tones, graded by lightness, without status colours (those
+       stay reserved for feedback). */
     --chart-1: #2f4a3a;
     --chart-2: #a9c1a0;
     --chart-3: #5b6760;
@@ -241,8 +240,8 @@
     --sidebar-ring: var(--ps-accent);
 }
 
-/* Dunkle Darstellung ueberschreibt nur, was sich aendert.
-   Im Dunkeln uebernimmt Schilf die Rolle von Moor, das Logo wird weiss. */
+/* Dark mode only overrides what changes. In the dark the lighter brand
+   tone takes the role of the darker one, and the logo turns white. */
 .dark {
     --ps-primary: #a9c1a0; /* Schilf */
     --ps-primary-hover: #c2d4bb; /* Schilf hell */
@@ -261,14 +260,14 @@
     --accent: var(--ps-line);
     --accent-foreground: var(--ps-text);
 
-    /* Die Statusfarben der Flaechen bleiben wie im Hellen: ein Chip ist
-       dunkler Text auf heller Flaeche und liest sich auf jedem Grund.
-       Als Textfarbe auf Nacht oder Moorgrund taugen sie dagegen nicht —
-       Erfolg kaeme dort auf 3,1:1, Warnung auf 2,3:1. Dafuer gibt es
-       aufgehellte Entsprechungen, alle ueber 7:1.
+    /* The status colours of the surfaces stay as in light mode: a chip is
+       dark text on a light surface and reads on any background. As a text
+       colour on the dark background they do not work — success would come
+       to 3.1:1, warning to 2.3:1. Lightened counterparts, all above 7:1,
+       exist for that.
 
-       Der Styleguide gibt fuer die dunkle Darstellung keine Statusfarben
-       vor; diese vier sind abgeleitet. */
+       The style guide gives no status colours for dark mode; these four
+       are derived. */
     --ps-success-text: #6fc48d;
     --ps-warning-text: #e0ae62;
     --ps-danger-text: #f0948b;
@@ -276,8 +275,8 @@
 
     --destructive-foreground: var(--ps-danger-text);
 
-    /* Dateisymbole mischen im Dunkeln gegen den Kartengrund statt gegen
-       Weiss - sonst leuchtet das Blatt heller als die Karte darunter. */
+    /* In the dark, file icons mix against the card background instead of
+       white — otherwise the sheet shines brighter than the card. */
     --ps-icon-paper: color-mix(
         in oklab,
         var(--ps-primary) 16%,
@@ -308,7 +307,7 @@
     }
 }
 
-/* Tabellenziffern fuer Groessen, Daten und Uhrzeiten. */
+/* Tabular figures for sizes, dates and times. */
 @utility ps-zahlen {
     font-variant-numeric: tabular-nums;
     font-weight: 500;
@@ -338,9 +337,9 @@ html[data-brand-bg] .ps-outer-surface {
     background-color: transparent;
 }
 
-/* Die Bildebene liegt auf einer negativen Ebene, damit der Inhalt darüber
-   zeichnet. Dort läge sie aber auch hinter dem Hintergrund von html und
-   body — beide müssen deshalb durchsichtig werden. */
+/* The image layer sits on a negative layer so the content paints above it.
+   There it would also sit behind the background of html and body, so both
+   have to turn transparent. */
 html[data-brand-bg],
 html[data-brand-bg] body {
     background-color: transparent;
@@ -496,8 +495,8 @@ input[data-slot='input'] {
     color: var(--ps-info);
 }
 
-/* Marken-Pille fuer Einordnungen ohne Wertung: "Team", "Privat",
-   "Passwort". Helle Markenflaeche, Schrift in der Primaerfarbe. */
+/* Brand pill for labels without judgement: "team", "private",
+   "password". Light brand surface, text in the primary colour. */
 .ps-status-marke {
     border-radius: 9999px;
     border-color: transparent;
@@ -505,7 +504,7 @@ input[data-slot='input'] {
     color: var(--ps-primary);
 }
 
-/* Fuer Zustaende ohne Wertung: "Passwortgeschuetzt", "Abgelaufen". */
+/* For states without judgement: "password protected", "expired". */
 .ps-status-neutral {
     border-radius: 9999px;
     border-color: transparent;
@@ -548,8 +547,8 @@ input[data-slot='input'] {
     --normal-border: color-mix(in oklab, var(--ps-info) 30%, transparent);
 }
 
-/* Die Beschreibungszeile erbt die Statusfarbe, nur etwas zurueckgenommen —
-   sonst stuende dort das Grau aus der Vorlage auf farbiger Flaeche. */
+/* The description line inherits the status colour, a little toned down —
+   otherwise the grey from the template would sit on a coloured surface. */
 [data-sonner-toast][data-type] [data-description] {
     color: color-mix(in oklab, currentColor 75%, transparent);
 }

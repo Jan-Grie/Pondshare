@@ -56,9 +56,9 @@ interface Props {
     canWrite?: boolean;
     onDeleteFile: (id: number) => void;
     onPreview: (file: FileItem) => void;
-    /** Meldet den geöffneten Ordner nach aussen — der Upload nutzt ihn als Ziel. */
+    /** Reports the open folder outwards — the upload uses it as target. */
     onPathChange?: (path: string) => void;
-    /** Ansichtswechsel und "Als ZIP" aus der Pond-Seite. */
+    /** View switch and "as ZIP" from the pond page. */
     toolbar?: React.ReactNode;
 }
 
@@ -73,7 +73,7 @@ export default function PondFilesBrowser({
 }: Props) {
     const { t } = useTranslation();
 
-    // "" ist die Wurzel des Ponds.
+    // "" is the root of the pond.
     const [path, setPath] = React.useState('');
 
     React.useEffect(() => {
@@ -87,9 +87,9 @@ export default function PondFilesBrowser({
 
     useResetMissingPath(files, path, setPath);
 
-    // Das Kontextmenü kann nicht selbst einen AlertDialog öffnen — Radix
-    // schliesst das Menü beim Klick und nimmt den Dialog mit. Deshalb merkt
-    // sich die Komponente die Datei und zeigt den Dialog ausserhalb.
+    // The context menu cannot open an AlertDialog itself — Radix closes
+    // the menu on click and takes the dialog with it. The component
+    // therefore remembers the file and shows the dialog outside.
     const [pendingDelete, setPendingDelete] = React.useState<FileItem | null>(
         null,
     );
@@ -99,13 +99,13 @@ export default function PondFilesBrowser({
         [filesHere],
     );
 
-    /** Ordner als ZIP — packt auch alle Unterordner mit. */
+    /** Folder as a ZIP — packs every subfolder as well. */
     const downloadFolder = (folderPath: string) => {
         window.location.href = `/ponds/${pondId}/download-zip?folder=${encodeURIComponent(folderPath)}`;
     };
 
-    // Pille mit Wort statt blossem Schild - dieselbe Sprache wie in der
-    // Listenansicht.
+    // Pill with a word rather than a bare shield — the same language as in
+    // the list view.
     const scanBadge = (status: string) => {
         const [Zeichen, klasse] =
             status === 'clean'
@@ -129,7 +129,7 @@ export default function PondFilesBrowser({
 
     return (
         <Card className="gap-0 overflow-hidden py-0">
-            {/* Werkzeugleiste: Pfad links, Ansicht und ZIP rechts */}
+            {/* Toolbar: path on the left, view and ZIP on the right */}
             <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 flex-wrap items-center gap-1 text-body">
                     <button
@@ -175,7 +175,7 @@ export default function PondFilesBrowser({
             )}
 
             <div className="divide-y divide-border border-t border-border">
-                {/* Eine Ebene höher — die vertraute ".."-Zeile aus Dateimanagern. */}
+                {/* One level up — the familiar ".." row from file managers. */}
                 {parentPath !== null && (
                     <button
                         type="button"
@@ -189,7 +189,7 @@ export default function PondFilesBrowser({
                     </button>
                 )}
 
-                {/* Ordner zuerst */}
+                {/* Folders first */}
                 {subfolders.map((folder) => (
                     <ContextMenu key={folder.name}>
                         <ContextMenuTrigger asChild>
@@ -232,7 +232,7 @@ export default function PondFilesBrowser({
                     </ContextMenu>
                 ))}
 
-                {/* Dann Dateien */}
+                {/* Then files */}
                 {sortedFiles.map((file) => (
                     <ContextMenu key={file.id}>
                         <ContextMenuTrigger asChild>
@@ -371,8 +371,8 @@ export default function PondFilesBrowser({
                 ))}
             </div>
 
-            {/* Löschen aus dem Kontextmenü — ausserhalb, damit Radix den Dialog
-          nicht zusammen mit dem Menü schliesst. */}
+            {/* Delete from the context menu — outside, so Radix does not
+          close the dialog together with the menu. */}
             <AlertDialog
                 open={pendingDelete !== null}
                 onOpenChange={(open) => !open && setPendingDelete(null)}

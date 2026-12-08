@@ -9,12 +9,11 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Ein Link auf einen Pond.
+ * A link to a pond.
  *
- * Ersetzt ShareLink und ExternalUploadLink, die bis auf den Zähler identisch
- * waren. Was ein Link darf, steht in can_download / can_upload — damit ist
- * auch die Kombination möglich, die vorher zwei getrennte Links brauchte:
- * herunterladen UND hochladen über dieselbe Adresse.
+ * What a link may do is stored in can_download / can_upload, which also
+ * allows the combination that used to need two separate links: downloading
+ * AND uploading through the same address.
  */
 class Link extends Model
 {
@@ -65,16 +64,14 @@ class Link extends Model
         return $this->hasMany(LinkRecipient::class);
     }
 
-    /**
-     * Empfänger, deren Zugang nicht gesperrt ist.
-     */
+    /** Recipients whose access is not revoked. */
     public function activeRecipients()
     {
         return $this->hasMany(LinkRecipient::class)->whereNull('revoked_at');
     }
 
     // ------------------------------------------------------------------
-    // Fähigkeiten
+    // Capabilities
     // ------------------------------------------------------------------
 
     public function allowsDownload(): bool
@@ -87,17 +84,13 @@ class Link extends Model
         return (bool) $this->can_upload;
     }
 
-    /**
-     * Erlaubt der Link beides? Dann braucht er die kombinierte Ansicht.
-     */
+    /** Does the link allow both? Then it needs the combined view. */
     public function allowsBoth(): bool
     {
         return $this->allowsDownload() && $this->allowsUpload();
     }
 
-    /**
-     * Kurzform für Anzeige und Tests.
-     */
+    /** Short form for display and tests. */
     public function capabilities(): array
     {
         return array_values(array_filter([
@@ -107,7 +100,7 @@ class Link extends Model
     }
 
     // ------------------------------------------------------------------
-    // Gültigkeit
+    // Validity
     // ------------------------------------------------------------------
 
     public function isExpired(): bool
@@ -115,9 +108,7 @@ class Link extends Model
         return $this->expires_at !== null && $this->expires_at->isPast();
     }
 
-    /**
-     * Nutzbar heißt: nicht abgelaufen und mindestens eine Fähigkeit.
-     */
+    /** Usable means: not expired and at least one capability. */
     public function isUsable(): bool
     {
         return ! $this->isExpired()
@@ -142,7 +133,7 @@ class Link extends Model
     }
 
     // ------------------------------------------------------------------
-    // Zähler
+    // Counters
     // ------------------------------------------------------------------
 
     public function incrementDownloadCount(): void
@@ -156,7 +147,7 @@ class Link extends Model
     }
 
     // ------------------------------------------------------------------
-    // Passwort
+    // Password
     // ------------------------------------------------------------------
 
     public function isPasswordProtected(): bool
@@ -203,18 +194,15 @@ class Link extends Model
     }
 
     /**
-     * Schlüssel, unter dem die bestandene Passwortprüfung in der Session
-     * hinterlegt wird. Bewusst an den Token gebunden, damit das Entsperren
-     * eines Links nicht für einen anderen gilt.
+     * Key under which a passed password check is stored in the session.
+     * Bound to the token so unlocking one link does not count for another.
      */
     public function sessionUnlockKey(): string
     {
         return 'link_unlocked_'.$this->token;
     }
 
-    /**
-     * Schlüssel für den Namen, den ein externer Uploader angegeben hat.
-     */
+    /** Key for the name an external uploader gave. */
     public function sessionUploaderKey(): string
     {
         return 'link_uploader_'.$this->token;

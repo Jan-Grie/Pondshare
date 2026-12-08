@@ -8,12 +8,12 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * Testnachricht zur Prüfung der Mail-Einstellungen.
+ * Test message for checking the mail settings.
  *
- * Bewusst **ohne** ShouldQueue: Der Administrator soll sofort sehen, ob der
- * Versand klappt. Über die Queue käme nur „in Warteschlange gestellt"
- * zurück, und ein SMTP-Fehler landete still im Log — genau das, was diese
- * Funktion verhindern soll.
+ * Deliberately **without** ShouldQueue: the administrator should see right
+ * away whether sending works. Through the queue only "queued" would come
+ * back and an SMTP error would land quietly in the log — exactly what this
+ * function is meant to prevent.
  */
 class MailConfigurationTest extends Mailable
 {

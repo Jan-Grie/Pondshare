@@ -1,21 +1,20 @@
 /**
- * Stückweiser Upload einer Datei.
+ * Chunked upload of a file.
  *
- * Die Datei wird in Stücke geschnitten und nacheinander übertragen. Bricht
- * die Verbindung ab, fragt der Client den Server, wie viel angekommen ist,
- * und setzt dort fort — statt von vorne zu beginnen.
+ * The file is cut into chunks and transferred one after another. If the
+ * connection breaks, the client asks the server how much arrived and
+ * continues there instead of starting over.
  *
- * Der Server ist die maßgebliche Quelle für den Offset. Antwortet er mit
- * 409, hat der Client einen falschen Stand und übernimmt den genannten
- * Wert. Damit sind Wiederholungen unkritisch: Ein Stück, das angekommen
- * ist, aber dessen Bestätigung verloren ging, wird nicht doppelt
- * geschrieben.
+ * The server is the authority on the offset. When it answers with 409 the
+ * client is out of sync and takes over the value it names, which makes
+ * retries harmless: a chunk that arrived but whose confirmation was lost is
+ * not written twice.
  */
 
 export interface ChunkedUploadEndpoints {
-    /** Eröffnet die Sitzung, liefert Token und Stückgrösse. */
+    /** Opens the session, returns token and chunk size. */
     begin: string;
-    /** `{token}` wird ersetzt. */
+    /** `{token}` is replaced. */
     chunk: string;
     status: string;
     complete: string;
@@ -25,22 +24,21 @@ export interface ChunkedUploadEndpoints {
 export interface ChunkedUploadOptions {
     file: File;
     endpoints: ChunkedUploadEndpoints;
-    /** Ordner innerhalb des Ponds. */
+    /** Folder inside the pond. */
     relativePath?: string;
     onProgress?: (sent: number, total: number) => void;
-    /** Wird bei jedem Wiederaufsetzen nach einem Fehler gerufen. */
+    /** Called on every resume after an error. */
     onRetry?: (attempt: number, offset: number) => void;
     /**
-     * Alle Stuecke sind uebertragen, der Server setzt die Datei zusammen.
+     * All chunks are transferred, the server is assembling the file.
      *
-     * Dieser Abschnitt kann bei grossen Dateien spuerbar dauern. Ohne eigene
-     * Rueckmeldung stand der Balken auf 100 % und die Restzeit auf 00:00 —
-     * es sah fertig aus, war es aber nicht, und wer dann wegnavigierte, bekam
-     * zu Recht die Warnung vor dem laufenden Upload.
+     * With large files this can take a noticeable while. Without feedback
+     * of its own the bar would sit at 100 % and the remaining time at
+     * 00:00 and look finished although it is not.
      */
     onFinalizing?: () => void;
     signal?: AbortSignal;
-    /** Wie oft ein Stück wiederholt wird, bevor aufgegeben wird. */
+    /** How often a chunk is retried before giving up. */
     maxRetries?: number;
 }
 
@@ -81,19 +79,18 @@ async function postJson(url: string, body: unknown, signal?: AbortSignal) {
 const fill = (template: string, token: string) =>
     template.replace('{token}', token);
 
-/** Kurze, wachsende Pause zwischen Wiederholungen. */
+/** Short, growing pause between retries. */
 const backoff = (attempt: number) =>
     new Promise((resolve) =>
         setTimeout(resolve, Math.min(1000 * 2 ** attempt, 8000)),
     );
 
 /**
- * Wartet, bis der Browser wieder online meldet.
+ * Waits until the browser reports being online again.
  *
- * Ein echter Netzausfall dauert länger als ein paar Wiederholungen mit
- * Backoff. Statt die Versuche zu verbrennen und aufzugeben, wird hier
- * schlicht gewartet — der Upload bleibt am Leben, der Nutzer sieht den
- * Stand und muss nichts neu beginnen.
+ * A real network outage lasts longer than a few retries with backoff.
+ * Instead of burning the attempts and giving up, this simply waits: the
+ * upload stays alive and nothing has to be started again.
  */
 function waitForOnline(signal?: AbortSignal): Promise<void> {
     if (navigator.onLine) return Promise.resolve();
@@ -115,11 +112,11 @@ function waitForOnline(signal?: AbortSignal): Promise<void> {
 }
 
 /**
- * Offset beim Server erfragen, hartnäckig.
+ * Asks the server for the offset, persistently.
  *
- * Darf nicht aufgeben, solange der Upload noch leben soll — scheitert diese
- * Abfrage, weiss der Client nicht mehr, wo er steht, und müsste von vorne
- * anfangen. Genau das soll die stückweise Übertragung ja verhindern.
+ * This must not give up while the upload is supposed to live on — without
+ * an answer the client no longer knows where it stands and would have to
+ * start over, which is exactly what chunked transfer avoids.
  */
 async function fetchOffsetPersistently(
     endpoints: ChunkedUploadEndpoints,
@@ -154,7 +151,7 @@ export async function uploadFileInChunks({
     signal,
     maxRetries = 10,
 }: ChunkedUploadOptions): Promise<UploadedFileInfo> {
-    // 1. Sitzung eröffnen
+    // 1. Open the session
     const begun = await postJson(
         endpoints.begin,
         {
@@ -177,12 +174,12 @@ export async function uploadFileInChunks({
     const chunkSize: number = begun.data.chunk_size;
     let offset: number = begun.data.offset ?? 0;
 
-    // 2. Stücke übertragen
+    // 2. Transfer the chunks
     let attempt = 0;
 
     while (offset < file.size) {
         if (signal?.aborted) {
-            // Serverseitig aufräumen, damit keine Teildatei zurückbleibt.
+            // Clean up on the server so no part file is left behind.
             void fetch(fill(endpoints.abort, token), {
                 method: 'DELETE',
                 headers: {
@@ -217,29 +214,29 @@ export async function uploadFileInChunks({
         } catch (error: any) {
             if (signal?.aborted || error?.name === 'AbortError') throw error;
 
-            // Netzfehler. Erst warten, bis der Browser wieder online ist —
-            // ein Ausfall dauert typischerweise länger als der Backoff.
+            // Network error. Wait for the browser to be online again
+            // first — an outage usually lasts longer than the backoff.
             if (++attempt > maxRetries) throw error;
 
             onRetry?.(attempt, offset);
             await backoff(attempt);
 
-            // Danach den Serverstand holen. Diese Abfrage darf nicht
-            // aufgeben, sonst wäre der ganze bisherige Upload verloren.
+            // Then fetch the server's offset. That request must not give
+            // up, or the whole upload so far would be lost.
             offset = await fetchOffsetPersistently(
                 endpoints,
                 token,
                 signal,
                 onRetry,
-                // Deutlich geduldiger als die Stück-Versuche: Hier geht es
-                // nur darum, die Verbindung wiederzufinden.
+                // Far more patient than the chunk attempts: this is only
+                // about finding the connection again.
                 maxRetries * 10,
             );
             continue;
         }
 
         if (response.status === 409) {
-            // Stand auseinandergelaufen — der Server nennt den richtigen Offset.
+            // Out of sync — the server names the correct offset.
             const data = await response.json().catch(() => ({}));
             offset =
                 data.offset ??
@@ -268,7 +265,7 @@ export async function uploadFileInChunks({
         onProgress?.(offset, file.size);
     }
 
-    // 3. Abschliessen — der Server fuegt die Stuecke zur Datei zusammen.
+    // 3. Finish — the server assembles the chunks into the file.
     onFinalizing?.();
 
     const finished = await postJson(

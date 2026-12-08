@@ -15,13 +15,12 @@ export default function AuthCardLayout({
     title?: string;
     description?: string;
 }>) {
-    // Hell: Nebel als Flaeche, weisse Karte darauf.
-    // Dunkel: Nacht als Grund, die Karte uebernimmt Moorgrund.
+    // Light: a muted surface with a white card on top.
+    // Dark: a dark background, the card takes the deeper tone.
     //
-    // Aufbau wie auf den Freigabeseiten des App-Designs: Zeichen, Titel und
-    // Satz mittig in der Karte, darunter das Formular. Die Absende-Schaltfläche
-    // steht dort auf 40 px — einmal hier gesetzt, statt in jedem der zehn
-    // Anmeldeformulare dieselbe Klasse zu wiederholen.
+    // Mark, title and sentence centred in the card, the form below. The
+    // submit button is sized here once instead of repeating the class in
+    // every sign-in form.
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
             <BrandBackground />

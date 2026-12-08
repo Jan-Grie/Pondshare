@@ -23,7 +23,7 @@ class PondFactory extends Factory
         ];
     }
 
-    /** Dem ganzen Team offen, mit Schreibrecht. */
+    /** Open to the whole team, with write permission. */
     public function team(): static
     {
         return $this->state(fn () => [
@@ -32,7 +32,7 @@ class PondFactory extends Factory
         ]);
     }
 
-    /** Dem ganzen Team offen, aber nur lesend. */
+    /** Open to the whole team, read-only. */
     public function teamReadOnly(): static
     {
         return $this->state(fn () => [

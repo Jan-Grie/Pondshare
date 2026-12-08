@@ -6,15 +6,16 @@ use App\Models\Pond;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Oeffentliche Links.
+ * Public links.
  *
- * Hier gibt die Anwendung Dateizugriff heraus, ohne dass jemand ein Konto
- * braucht. Jede Regel, die das eingrenzt — Ablauf, Passwort, was der Link
- * ueberhaupt darf — muss halten, auch wenn man die Adresse direkt aufruft.
+ * This is where the application hands out access to files without anybody
+ * needing an account. Every rule that narrows it down — expiry, password,
+ * what the link may do at all — has to hold when the address is called
+ * directly.
  */
 
 // -----------------------------------------------------------------------
-// Ablauf
+// Expiry
 // -----------------------------------------------------------------------
 
 test('a live link opens its file list', function () {
@@ -30,7 +31,7 @@ test('an expired link gives nothing away', function () {
     $antwort = $this->get(route('shares.show', $link->token));
 
     $antwort->assertOk();
-    // Die Seite kommt, aber es ist die Absage — nicht die Dateiliste.
+    // The page arrives, but it is the refusal, not the file list.
     expect($antwort->viewData('page')['component'])
         ->toBe('public/share-expired');
 });
@@ -48,7 +49,7 @@ test('an unknown token is simply not there', function () {
 });
 
 // -----------------------------------------------------------------------
-// Passwort
+// Password
 // -----------------------------------------------------------------------
 
 test('a protected link asks before it shows anything', function () {
@@ -59,7 +60,7 @@ test('a protected link asks before it shows anything', function () {
     expect($antwort->viewData('page')['component'])
         ->toBe('public/share-password');
 
-    // Der Pond-Name darf auf der Passwortseite stehen, die Dateien nicht.
+    // The pond name may appear on the password page, the files may not.
     expect($antwort->viewData('page')['props'])->not->toHaveKey('files');
 });
 
@@ -88,9 +89,9 @@ test('the right password opens the list', function () {
 test('the archive stays shut without the password', function () {
     $link = Link::factory()->withPassword()->create();
 
-    // Nicht 403, sondern zurueck zur Passwortabfrage — wer die Adresse des
-    // Archivs raet, soll die Eingabe sehen, nicht eine Fehlermeldung.
-    // Entscheidend ist, dass keine Datei herauskommt.
+    // Not 403 but back to the password prompt — whoever guesses the
+    // address of the archive should see the input, not an error. What
+    // matters is that no file comes out.
     $this->get(route('shares.downloadZip', $link->token))
         ->assertRedirect(route('shares.show', $link->token));
 });
@@ -110,9 +111,8 @@ test('the archive opens once the password is in', function () {
         ->assertHeader('content-type', 'application/zip');
 });
 
-// Hier stand bis Dezember 2026 ein 500er: ZipArchive schreibt ein Archiv
-// ohne Eintraege gar nicht erst, der Download lief danach gegen eine Datei,
-// die es nicht gibt.
+// ZipArchive does not write an archive without entries, so the download
+// would run against a file that does not exist.
 test('an empty pond does not blow up the archive download', function () {
     Storage::fake('local');
 
@@ -123,14 +123,14 @@ test('an empty pond does not blow up the archive download', function () {
 });
 
 // -----------------------------------------------------------------------
-// Was der Link darf
+// What the link may do
 // -----------------------------------------------------------------------
 
 test('an upload-only link does not hand out files', function () {
     $link = Link::factory()->uploadOnly()->create();
 
-    // /shares auf einen reinen Upload-Link leitet auf die Upload-Ansicht —
-    // die Dateiliste gibt es dort nicht.
+    // /shares on an upload-only link redirects to the upload view, which
+    // has no file list.
     expect($this->get(route('shares.show', $link->token))
         ->viewData('page')['component'])->not->toBe('public/show');
 });
@@ -150,7 +150,7 @@ test('a download-only link refuses uploads', function () {
 });
 
 // -----------------------------------------------------------------------
-// Ein Link gilt nur fuer seinen eigenen Pond
+// A link only counts for its own pond
 // -----------------------------------------------------------------------
 
 test('a link cannot reach into another pond', function () {

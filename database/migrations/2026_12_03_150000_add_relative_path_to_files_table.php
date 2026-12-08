@@ -5,19 +5,19 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Logischer Ordnerpfad einer Datei.
+ * Logical folder path of a file.
  *
- * Wichtig: Dies ist NICHT der Speicherort. Der bleibt flach unter
- * ponds/{id}/{hash} — damit bleiben Dateisystem-Eigenheiten (Pfadlängen,
- * Sonderzeichen, Gross-/Kleinschreibung) aus dem Spiel.
+ * This is NOT the storage location. That stays flat under
+ * ponds/{id}/{hash}, which keeps file system peculiarities (path lengths,
+ * special characters, case sensitivity) out of the picture.
  *
- * relative_path hält nur die Struktur fest, die der Hochladende hatte:
- * "assets/logos/" für eine Datei, die in diesem Unterordner lag. Leer oder
- * null heisst: liegt direkt im Pond.
+ * relative_path only records the structure the uploader had:
+ * "assets/logos/" for a file that sat in that subfolder. Empty or null
+ * means it sits directly in the pond.
  *
- * Verwendet für die Gruppierung in der Oberfläche und als Eintragsname beim
- * ZIP-Download. Der Wert kommt vom Client und wird deshalb serverseitig
- * bereinigt (siehe File::sanitizeRelativePath).
+ * Used for grouping in the interface and as the entry name in a ZIP
+ * download. The value comes from the client and is sanitised on the server
+ * (see File::sanitizeRelativePath).
  */
 return new class extends Migration
 {

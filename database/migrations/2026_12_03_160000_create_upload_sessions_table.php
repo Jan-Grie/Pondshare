@@ -5,15 +5,15 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Eine Upload-Sitzung hält den Zustand zwischen den einzelnen Stücken.
+ * An upload session holds the state between the single chunks.
  *
- * Dateien werden nicht mehr in einem Request übertragen, sondern in Stücken.
- * Reisst die Verbindung ab, fragt der Client, wie viele Bytes angekommen
- * sind, und setzt dort fort — statt von vorne zu beginnen.
+ * Files are no longer transferred in one request but in chunks. If the
+ * connection breaks, the client asks how many bytes arrived and continues
+ * there instead of starting over.
  *
- * Angenehmer Nebeneffekt: Weil jede Anfrage nur noch wenige Megabyte trägt,
- * spielen upload_max_filesize, post_max_size und die Body-Limits von Apache
- * und Reverse Proxy für die Gesamtgrösse keine Rolle mehr.
+ * A welcome side effect: because every request only carries a few
+ * megabytes, upload_max_filesize, post_max_size and the body limits of the
+ * web server and reverse proxy no longer matter for the total size.
  */
 return new class extends Migration
 {
@@ -22,14 +22,14 @@ return new class extends Migration
         Schema::create('upload_sessions', function (Blueprint $table) {
             $table->id();
 
-            // Vom Client genutzte Kennung. Unvorhersagbar, damit niemand in
-            // eine fremde Sitzung schreiben kann.
+            // Identifier used by the client. Unpredictable, so nobody can
+            // write into somebody else's session.
             $table->string('token', 64)->unique();
 
             $table->foreignId('pond_id')->constrained()->cascadeOnDelete();
 
-            // Interner Upload: user_id gesetzt. Externer Upload über einen
-            // Link: link_id gesetzt. Genau eines von beiden.
+            // Internal upload: user_id set. External upload through a link:
+            // link_id set. Exactly one of the two.
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('link_id')->nullable()->constrained('links')->cascadeOnDelete();
             $table->string('uploaded_by')->nullable();
@@ -38,15 +38,15 @@ return new class extends Migration
             $table->string('relative_path', 1024)->nullable();
             $table->string('mime_type')->nullable();
 
-            // Vom Client behauptete Gesamtgrösse. Beim Abschluss wird gegen
-            // die tatsächliche Grösse der zusammengesetzten Datei geprüft —
-            // sonst liesse sich die Quota durch eine falsche Angabe umgehen.
+            // Total size announced by the client. On completion it is
+            // checked against the actual size of the assembled file —
+            // otherwise the quota could be bypassed with a wrong figure.
             $table->unsignedBigInteger('expected_size');
             $table->unsignedBigInteger('received_bytes')->default(0);
 
             $table->string('status', 16)->default('pending');
 
-            // Grundlage für das Aufräumen verwaister Teildateien.
+            // Basis for clearing orphaned part files.
             $table->timestamp('expires_at')->index();
 
             $table->timestamps();

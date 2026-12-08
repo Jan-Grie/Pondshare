@@ -5,15 +5,14 @@ use App\Models\Pond;
 use App\Models\User;
 
 /**
- * Kontingent und Papierkorb.
+ * Quota and bin.
  *
- * Beides rechnet mit Groessen, und beides faellt still aus, wenn sich die
- * Rechnung verschiebt: Ein Kontingent, das zu viel durchlaesst, merkt man
- * erst, wenn die Platte voll ist.
+ * Both work with sizes, and both fail quietly when the arithmetic shifts:
+ * a quota that lets through too much is noticed when the disk is full.
  */
 
 // -----------------------------------------------------------------------
-// Kontingent
+// Quota
 // -----------------------------------------------------------------------
 
 test('without a limit everything fits', function () {
@@ -37,8 +36,8 @@ test('a limit counts what is already there', function () {
     expect($user->canStore(401))->toBeFalse();
 });
 
-// Der Papierkorb belegt weiter Platz — sonst waere Loeschen eine
-// Moeglichkeit, das Kontingent zu umgehen, ohne etwas freizugeben.
+// The bin keeps taking up space — otherwise deleting would be a way to
+// get around the quota without freeing anything.
 test('files in the bin still count against the quota', function () {
     $user = User::factory()->create(['quota_bytes' => 1000]);
     $pond = Pond::factory()->for($user)->create();
@@ -58,13 +57,13 @@ test('files in the bin still count against the quota', function () {
 test('the percentage survives a quota of zero', function () {
     $user = User::factory()->create(['quota_bytes' => 0]);
 
-    // Keine Division durch null — 0 heisst hier nicht "unbegrenzt", sondern
-    // "nichts erlaubt", und die Anzeige muss trotzdem eine Zahl liefern.
+    // No division by zero — 0 does not mean "unlimited" here but "nothing
+    // allowed", and the display still has to produce a number.
     expect($user->quotaPercent())->toBe(0.0);
 });
 
 // -----------------------------------------------------------------------
-// Papierkorb
+// Bin
 // -----------------------------------------------------------------------
 
 test('a deleted pond is restorable and then gone again', function () {

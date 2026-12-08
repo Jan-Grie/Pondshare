@@ -5,12 +5,12 @@ use App\Models\User;
 use App\Services\ManagedSettings;
 
 /**
- * Welche Sprache bekommt wer?
+ * Who gets which language?
  *
- * Drei Quellen in fester Reihenfolge, und die mittlere ist die heikle:
- * Symfonys getPreferredLanguage() liefert bei *keiner* Uebereinstimmung
- * nicht null, sondern die erste uebergebene Sprache. Jede Absage saehe
- * damit wie ein Treffer aus.
+ * Three sources in a fixed order, and the middle one is the tricky part:
+ * with *no* match at all, Symfony's getPreferredLanguage() returns the
+ * first language passed in rather than null, so every rejection would look
+ * like a hit.
  */
 function sprache(): string
 {
@@ -25,7 +25,7 @@ test('a signed-in person gets their own setting', function () {
     expect(sprache())->toBe('fr');
 });
 
-// Wer ueber einen Freigabe-Link kommt, hat kein Konto.
+// Whoever arrives through a share link has no account.
 test('a visitor gets the language of their browser', function () {
     $link = Link::factory()->create();
 
@@ -35,7 +35,7 @@ test('a visitor gets the language of their browser', function () {
     expect(sprache())->toBe('fr');
 });
 
-// de-AT ist kein eigener Eintrag in supported_locales, soll aber zaehlen.
+// de-AT is no entry of its own in supported_locales but should count.
 test('a regional variant counts for its base language', function () {
     $link = Link::factory()->create();
 
@@ -45,8 +45,7 @@ test('a regional variant counts for its base language', function () {
     expect(sprache())->toBe('de');
 });
 
-// Der eigentliche Fund: Vorher kam hier Englisch heraus, weil es in
-// supported_locales an erster Stelle steht — nicht die Hauseinstellung.
+// The house setting has to win over the first entry in supported_locales.
 test('an unknown browser language falls back to the house setting', function () {
     app(ManagedSettings::class)->speichern('locale', ['default_locale' => 'nl']);
     app(ManagedSettings::class)->anwenden();
@@ -69,8 +68,7 @@ test('an account beats the browser', function () {
     expect(sprache())->toBe('de');
 });
 
-// Die Oberflaeche las die Sprache aus auth.user.locale. Gaeste haben kein
-// Konto — sie bekamen deshalb immer Englisch, egal was ihr Browser sagte.
+// Guests have no account, so the page itself has to carry the language.
 test('the page tells the browser which language the server chose', function () {
     $link = Link::factory()->create();
 

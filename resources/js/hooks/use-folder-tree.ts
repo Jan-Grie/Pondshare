@@ -1,33 +1,32 @@
 import * as React from 'react';
 
 /**
- * Das Minimum, das eine Datei mitbringen muss, um im Ordnerbaum
- * einsortiert zu werden.
+ * The minimum a file has to carry to be sorted into the folder tree.
  */
 export interface FolderAwareFile {
     id: number;
-    /** Ordner innerhalb des Ponds, leer = direkt in der Wurzel. */
+    /** Folder inside the pond; empty means the root. */
     folder?: string;
 }
 
 export interface Subfolder {
     name: string;
-    /** Anzahl Dateien darin, inklusive aller Unterordner. */
+    /** Number of files in it, subfolders included. */
     count: number;
 }
 
-/** Kein führender oder abschliessender Schrägstrich. */
+/** No leading or trailing slash. */
 export function normalizeFolder(file: FolderAwareFile): string {
     return (file.folder ?? '').replace(/^\/+|\/+$/g, '');
 }
 
 /**
- * Leitet aus der flachen Dateiliste die Sicht auf einen Ordner ab.
+ * Derives the view on one folder from the flat file list.
  *
- * Die Dateien tragen ihren Pfad als String (`relative_path`), es gibt keine
- * Ordner-Entitäten. Was ein "Ordner" ist, ergibt sich hier zur Laufzeit —
- * deshalb liegt diese Ableitung an einer Stelle und nicht zweimal in der
- * internen und der öffentlichen Ansicht.
+ * The files carry their path as a string (`relative_path`); there are no
+ * folder entities. What a "folder" is follows at runtime, which is why
+ * this derivation lives in one place instead of twice in the internal and
+ * the public view.
  */
 export function useFolderTree<T extends FolderAwareFile>(
     files: T[],
@@ -35,7 +34,7 @@ export function useFolderTree<T extends FolderAwareFile>(
 ) {
     const prefix = path === '' ? '' : path + '/';
 
-    /** Unterordner direkt unter dem aktuellen Pfad. */
+    /** Subfolders directly below the current path. */
     const subfolders = React.useMemo<Subfolder[]>(() => {
         const counts = new Map<string, number>();
 
@@ -56,13 +55,13 @@ export function useFolderTree<T extends FolderAwareFile>(
             .sort((a, b) => a.name.localeCompare(b.name));
     }, [files, path, prefix]);
 
-    /** Dateien, die direkt in diesem Ordner liegen. */
+    /** Files that sit directly in this folder. */
     const filesHere = React.useMemo(
         () => files.filter((f) => normalizeFolder(f) === path),
         [files, path],
     );
 
-    /** Alle Dateien unterhalb des Pfades, inklusive Unterordner. */
+    /** Every file below the path, subfolders included. */
     const filesBelow = React.useMemo(
         () =>
             files.filter((f) => {
@@ -74,7 +73,7 @@ export function useFolderTree<T extends FolderAwareFile>(
         [files, path, prefix],
     );
 
-    /** Übergeordneter Ordner, oder null in der Wurzel. */
+    /** Parent folder, or null in the root. */
     const parentPath = React.useMemo(() => {
         if (path === '') return null;
         const parts = path.split('/');
@@ -88,8 +87,8 @@ export function useFolderTree<T extends FolderAwareFile>(
 }
 
 /**
- * Setzt den Pfad zurück, wenn der geöffnete Ordner verschwindet — etwa
- * nachdem die letzte Datei darin gelöscht wurde.
+ * Resets the path when the open folder disappears — for instance after
+ * the last file in it was deleted.
  */
 export function useResetMissingPath<T extends FolderAwareFile>(
     files: T[],

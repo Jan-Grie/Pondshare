@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * Die grossen Flaechen des App-Designs: eine Karte mit Ueberschrift, davor
- * ein kleines Zeichen, rechts eine weiterfuehrende Verknuepfung, darunter
- * eine Linie und dann der Inhalt.
+ * The large surfaces of the design: a card with a heading, a small icon
+ * in front of it, a link to more on the right, then a line and the
+ * content.
  */
 export function Panel({
     title,

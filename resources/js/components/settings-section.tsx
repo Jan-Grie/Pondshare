@@ -3,12 +3,8 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * Ein Abschnitt der Einstellungen.
- *
- * Die Einstellungen sahen bis Dezember 2026 anders aus als der Rest der
- * App: Ueberschrift, Satz und Formular standen frei auf dem Seitengrund,
- * getrennt nur durch Trennlinien. Hier bekommen sie dieselbe Form wie
- * ueberall sonst — Ueberschrift darueber, Inhalt in einer Karte.
+ * One section of the settings: heading above, content in a card, like
+ * everywhere else in the application.
  */
 export function SettingsSection({
     title,
@@ -20,7 +16,7 @@ export function SettingsSection({
 }: {
     title: ReactNode;
     description?: ReactNode;
-    /** Steht rechts neben der Ueberschrift, etwa "Nutzer anlegen". */
+    /** Sits right of the heading, for instance "create user". */
     actions?: ReactNode;
     children: ReactNode;
     className?: string;
@@ -51,8 +47,8 @@ export function SettingsSection({
 }
 
 /**
- * Eine Zeile "Bezeichnung — Wert" innerhalb einer Karte, wie sie die
- * Sicherheitsuebersicht und die Systemverwaltung brauchen.
+ * A "label — value" row inside a card, as the security overview and the
+ * system management need it.
  */
 export function SettingsRow({
     label,

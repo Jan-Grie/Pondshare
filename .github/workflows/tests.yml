@@ -17,7 +17,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          # Pest 3.8 zieht paratest, und das vertraegt kein PHP 8.5.
+          # Pest 3.8 pulls in paratest, which does not work with PHP 8.5.
           php-version: '8.4'
           tools: composer:v2
           coverage: xdebug

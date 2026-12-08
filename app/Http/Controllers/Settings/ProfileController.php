@@ -49,9 +49,8 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        // Die Oberflaeche blendet den Abschnitt aus — hier wird es
-        // durchgesetzt. Ein ausgeblendeter Knopf ist keine Sperre; die
-        // Adresse laesst sich auch ohne ihn aufrufen.
+        // The interface hides the section; this enforces it. A hidden
+        // button is no barrier — the address can be called without it.
         abort_unless(config('pondshare.allow_account_deletion'), 403);
 
         $user = $request->user();
@@ -84,7 +83,7 @@ class ProfileController extends Controller
     {
         $user = auth()->user();
 
-        // Existenz prüfen
+        // Does it exist?
         if (! Storage::exists($user->avatar_url)) {
             abort(404);
         }
@@ -107,15 +106,15 @@ class ProfileController extends Controller
 
         return Inertia::render('settings/security', [
             'clamavEnabled' => $clamavEnabled,
-            // Fragt notfalls selbst bei clamd nach, statt auf den
-            // Hintergrunddienst zu warten — sonst stünde hier bis zum
-            // nächsten Lauf nur ein Strich.
+            // Asks clamd itself if need be, instead of waiting for the
+            // background job — otherwise this would show a dash until the
+            // next run.
             'clamav' => ClamAVService::cachedSignatureInfo(),
-            // Wohin Pondshare sich verbindet. Steht hier, weil eine nicht
-            // erreichbare Prüfung fast immer an dieser Adresse liegt.
+            // Where Pondshare connects to. Shown because an unreachable
+            // scanner is almost always down to this address.
             'socket' => config('clamav.socket'),
-            // Was die Prüfung bisher ergeben hat. Die Einzelfälle stehen
-            // unter Datei-Sicherheit; hier nur die Bilanz.
+            // What the scans found so far. The single cases are listed
+            // under file security; this is the summary.
             'tally' => [
                 'total' => File::count(),
                 'clean' => File::where('scan_status', 'clean')->count(),
@@ -128,11 +127,10 @@ class ProfileController extends Controller
     }
 
     /**
-     * Signaturstand jetzt neu abfragen.
+     * Asks for the signature state right now.
      *
-     * Der Zeitplaner fragt alle sechs Stunden nach. Wer gerade freshclam
-     * laufen sah, will nicht so lange warten — und wer eine Störung behoben
-     * hat, will sofort sehen, ob es wieder geht.
+     * The scheduler asks every six hours. Whoever just watched freshclam
+     * run, or fixed a problem, does not want to wait that long.
      */
     public function refreshClamav(): RedirectResponse
     {

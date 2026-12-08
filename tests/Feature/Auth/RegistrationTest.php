@@ -10,8 +10,8 @@ test('registration screen can be rendered', function () {
 
 test('new users can register when registration is open', function () {
     einstellung('registration_enabled', '1');
-    // Die Vorgabe schraenkt zusaetzlich auf eingetragene Domains ein, und
-    // eingetragen ist zunaechst keine.
+    // The default also restricts to listed domains, and none is listed to
+    // begin with.
     einstellung('restrict_registration_to_domains', '0');
 
     $response = $this->post(route('register.store'), [
@@ -25,12 +25,10 @@ test('new users can register when registration is open', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
-// Vorgabe ist "zu". Vorher ging der Test davon aus, dass sich jeder
-// anmelden darf — das stimmt seit den Rahmeneinstellungen nicht mehr.
+// The default is closed.
 test('registration is refused while it is switched off', function () {
-    // CreateNewUser bricht mit 404 ab, nicht mit einem Validierungsfehler:
-    // wer nicht eingeladen ist, soll nicht einmal erfahren, dass es den
-    // Weg gibt.
+    // CreateNewUser stops with 404 rather than a validation error: whoever
+    // is not invited should not even learn that the path exists.
     $this->post(route('register.store'), [
         'name' => 'Test User',
         'email' => 'test@example.com',

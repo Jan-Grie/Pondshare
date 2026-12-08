@@ -11,17 +11,13 @@ class PondPolicy
 {
     use HandlesAuthorization;
 
-    /**
-     * Ist der Nutzer Eigentümer des Ponds?
-     */
+    /** Does the pond belong to this user? */
     private function isOwner(User $user, Pond $pond): bool
     {
         return $pond->user_id === $user->id;
     }
 
-    /**
-     * Ist der Nutzer als Collaborator eingetragen — unabhängig vom Recht?
-     */
+    /** Is the user listed as a collaborator, whatever the permission? */
     private function isCollaborator(User $user, Pond $pond): bool
     {
         return PondCollaborator::where('pond_id', $pond->id)
@@ -29,9 +25,7 @@ class PondPolicy
             ->exists();
     }
 
-    /**
-     * Hat der Nutzer Schreibrecht auf dem Pond?
-     */
+    /** Does the user have write permission on the pond? */
     private function canWrite(User $user, Pond $pond): bool
     {
         return PondCollaborator::where('pond_id', $pond->id)
@@ -41,8 +35,8 @@ class PondPolicy
     }
 
     /**
-     * Lesender Zugriff: Eigentümer, eingetragener Collaborator — oder jeder
-     * Nutzer, wenn der Pond dem ganzen Team offensteht.
+     * Read access: owner, listed collaborator, or anybody when the pond is
+     * open to the whole team.
      */
     private function hasReadAccess(User $user, Pond $pond): bool
     {
@@ -54,12 +48,10 @@ class PondPolicy
     }
 
     /**
-     * Schreibender Zugriff: Eigentümer, Collaborator mit "write" — oder jeder
-     * Nutzer, wenn der Pond dem Team mit Schreibrecht offensteht.
+     * Write access: owner, collaborator with "write", or anybody when the
+     * pond is open to the team with write permission.
      *
-     * Ein ausdrücklich eingetragenes Collaborator-Recht sticht dabei das
-     * Team-Recht: Wer auf einem nur lesenden Team-Pond als "write" eingetragen
-     * ist, darf schreiben.
+     * An explicit collaborator permission beats the team permission.
      */
     private function hasWriteAccess(User $user, Pond $pond): bool
     {
@@ -70,98 +62,73 @@ class PondPolicy
         return $this->isOwner($user, $pond) || $this->canWrite($user, $pond);
     }
 
-    /**
-     * Jeder angemeldete Nutzer darf seine Pond-Übersicht sehen.
-     */
+    /** Every signed-in user may see their pond overview. */
     public function viewAny(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Pond ansehen — Eigentümer oder Collaborator.
-     */
+    /** Viewing a pond: owner or collaborator. */
     public function view(User $user, Pond $pond): bool
     {
         return $this->hasReadAccess($user, $pond);
     }
 
     /**
-     * Pond anlegen — jeder angemeldete Nutzer.
-     *
-     * Eine Installation ist ein Tenant; wer ein Konto hat, darf mitarbeiten.
+     * Creating a pond: every signed-in user. One installation is one
+     * tenant; whoever has an account may take part.
      */
     public function create(User $user): bool
     {
         return true;
     }
 
-    /**
-     * Pond umbenennen — Schreibrecht genügt.
-     *
-     * Umbenennen ist kosmetisch und reversibel; die Oberfläche gibt den Button
-     * ohnehin für Write-Collaborators frei. Löschen bleibt davon unberührt
-     * beim Eigentümer.
-     */
+    /** Renaming a pond: write permission is enough. */
     public function update(User $user, Pond $pond): bool
     {
         return $this->hasWriteAccess($user, $pond);
     }
 
-    /**
-     * Pond in den Papierkorb legen — nur der Eigentümer.
-     */
+    /** Moving a pond to the bin: the owner only. */
     public function delete(User $user, Pond $pond): bool
     {
         return $this->isOwner($user, $pond);
     }
 
-    /**
-     * Pond wiederherstellen — nur der Eigentümer.
-     */
+    /** Restoring a pond: the owner only. */
     public function restore(User $user, Pond $pond): bool
     {
         return $this->isOwner($user, $pond);
     }
 
-    /**
-     * Pond endgültig löschen — nur der Eigentümer.
-     */
+    /** Deleting a pond for good: the owner only. */
     public function forceDelete(User $user, Pond $pond): bool
     {
         return $this->isOwner($user, $pond);
     }
 
-    /**
-     * ZIP-Download des gesamten Ponds — Leserecht genügt.
-     */
+    /** Downloading the whole pond as a ZIP: read permission is enough. */
     public function download(User $user, Pond $pond): bool
     {
         return $this->hasReadAccess($user, $pond);
     }
 
-    /**
-     * Dateien in den Pond hochladen — Schreibrecht nötig.
-     */
+    /** Uploading files into the pond: write permission needed. */
     public function uploadFiles(User $user, Pond $pond): bool
     {
         return $this->hasWriteAccess($user, $pond);
     }
 
     /**
-     * Share- und Upload-Links anlegen, ändern, löschen — Schreibrecht nötig.
-     *
-     * Bewusste Entscheidung: Wer Dateien in den Pond legen darf, darf sie auch
-     * nach außen teilen. Soll das strenger sein, hier auf isOwner() umstellen.
+     * Creating, changing and deleting links: write permission needed.
+     * Whoever may put files into the pond may also share them.
      */
     public function manageLinks(User $user, Pond $pond): bool
     {
         return $this->hasWriteAccess($user, $pond);
     }
 
-    /**
-     * Mitglieder verwalten — nur der Eigentümer.
-     */
+    /** Managing members: the owner only. */
     public function manageCollaborators(User $user, Pond $pond): bool
     {
         return $this->isOwner($user, $pond);

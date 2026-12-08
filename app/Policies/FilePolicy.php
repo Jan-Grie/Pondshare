@@ -31,25 +31,19 @@ class FilePolicy
             ->exists();
     }
 
-    /**
-     * Steht der Pond der Datei dem ganzen Team offen?
-     */
+    /** Is the pond of this file open to the whole team? */
     private function isTeamVisible(File $file): bool
     {
         return (bool) $file->pond?->isTeamVisible();
     }
 
-    /**
-     * Darf das Team auf diesem Pond schreiben?
-     */
+    /** May the team write on this pond? */
     private function teamMayWrite(File $file): bool
     {
         return $this->isTeamVisible($file) && $file->pond->teamPermission() === 'write';
     }
 
-    /**
-     * Einzeldatei herunterladen oder Vorschau ansehen — Leserecht genügt.
-     */
+    /** Downloading or previewing a file: read permission is enough. */
     public function download(User $user, File $file): bool
     {
         return $this->isTeamVisible($file)
@@ -57,9 +51,7 @@ class FilePolicy
             || $this->isCollaborator($user, $file);
     }
 
-    /**
-     * Datei in den Papierkorb legen — Schreibrecht nötig.
-     */
+    /** Moving a file to the bin: write permission needed. */
     public function delete(User $user, File $file): bool
     {
         return $this->teamMayWrite($file)
@@ -68,10 +60,10 @@ class FilePolicy
     }
 
     /**
-     * Datei wiederherstellen — Schreibrecht nötig.
+     * Restoring a file: write permission needed.
      *
-     * Spiegelt bewusst delete(): Wer eine Datei löschen darf, muss das auch
-     * rückgängig machen können.
+     * Mirrors delete(): whoever may delete a file has to be able to undo
+     * that as well.
      */
     public function restore(User $user, File $file): bool
     {
@@ -81,9 +73,9 @@ class FilePolicy
     }
 
     /**
-     * Endgültig löschen — nur der Eigentümer des Ponds.
+     * Deleting for good: the owner of the pond only.
      *
-     * Bewusst strenger als delete(): unwiderruflich.
+     * Stricter than delete() on purpose: this cannot be undone.
      */
     public function forceDelete(User $user, File $file): bool
     {

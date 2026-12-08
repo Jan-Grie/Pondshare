@@ -10,9 +10,9 @@ import { useTranslation } from 'react-i18next';
 
 interface UploadUploaderProps {
     token: string;
-    /** Vorschlag aus dem persönlichen Link, falls vorhanden. */
+    /** Suggestion from the personal link, if there is one. */
     suggested?: string | null;
-    /** Adresse, an die der Link ging — für den Hinweistext. */
+    /** Address the link went to — for the hint text. */
     recipient?: string | null;
 }
 

@@ -34,10 +34,10 @@ export default function Login({
 }: LoginProps) {
     const { t } = useTranslation('auth');
 
-    // Scheitert eine Anmeldung über Google oder Entra, kommt die Begründung
-    // als Fehler unter dem Namen des Anbieters zurück — nicht unter `email`
-    // oder `password`. Ohne diese Zeilen landete man wortlos wieder hier und
-    // sah nur, dass nichts passiert war.
+    // When a sign-in through Google or Entra fails, the reason comes back
+    // as an error under the name of the provider, not under `email` or
+    // `password`. Without these lines one would land back here without a
+    // word.
     const geteilteFehler = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -135,9 +135,9 @@ export default function Login({
                                 {t('login.submit')}
                             </Button>
 
-                            {/* Die Trennlinie gehoert zu den Knoepfen
-                                darunter — ohne einen von beiden stuende sie
-                                allein am Ende des Formulars. */}
+                            {/* The divider belongs to the buttons below —
+                                without either of them it would stand alone
+                                at the end of the form. */}
                             {(socialProviders.azure ||
                                 socialProviders.google) && (
                                 <div className="relative">

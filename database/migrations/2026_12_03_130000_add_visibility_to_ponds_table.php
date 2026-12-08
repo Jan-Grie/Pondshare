@@ -5,19 +5,19 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Sichtbarkeit eines Ponds.
+ * Visibility of a pond.
  *
- * private — nur der Eigentümer und ausdrücklich eingetragene Personen
- *           (pond_collaborators). Das ist der Standard und deckt sowohl
- *           "nur für mich" als auch "für bestimmte Personen" ab: beides ist
- *           derselbe Mechanismus, nur mit null oder mehr Mitgliedern.
+ * private — the owner and explicitly listed people only
+ *           (pond_collaborators). This is the default and covers both
+ *           "just for me" and "for certain people": the same mechanism,
+ *           with zero or more members.
  *
- * team    — jeder Nutzer dieser Installation hat Zugriff, mit dem in
- *           team_permission hinterlegten Recht. Eine Installation ist ein
- *           Tenant; wer ein Konto hat, gehört zum Team.
+ * team    — every user of this installation has access, with the
+ *           permission stored in team_permission. One installation is one
+ *           tenant; whoever has an account belongs to the team.
  *
- * Bewusst string statt enum: auf Postgres wird enum zu einem
- * CHECK-Constraint, der sich nur umständlich erweitern lässt.
+ * string rather than enum: on Postgres an enum becomes a CHECK constraint
+ * that is awkward to extend.
  */
 return new class extends Migration
 {
@@ -28,8 +28,8 @@ return new class extends Migration
             $table->string('team_permission', 16)->default('write')->after('visibility');
         });
 
-        // Bestandsponds bleiben privat — niemand soll durch das Update
-        // ungewollt Zugriff auf etwas bekommen.
+        // Existing ponds stay private — nobody should gain access through
+        // an update.
         Schema::table('ponds', function (Blueprint $table) {
             $table->index('visibility');
         });

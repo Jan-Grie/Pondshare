@@ -1,14 +1,14 @@
-"""Erzeugt die Pondshare-Markenassets nach der Konstruktion aus dem Styleguide.
+"""Generates the Pondshare brand assets as described in the style guide.
 
-Raster 64 x 64, Eckradius Teich 17, Ufer 6,5 (bleibt rundum geschlossen),
-Mittelpunkt 25/39, Tropfen Radius 6, Wellenringe Radius 15 und 27, Staerke 5,5.
+Grid 64 x 64, corner radius pond 17, shore 6.5 (stays closed all round),
+centre 25/39, drop radius 6, wave rings radius 15 and 27, width 5.5.
 """
 import json
 import os
 
 from PIL import Image, ImageDraw
 
-# Relativ zum Projekt, nicht zum Rechner, auf dem es zufaellig einmal lief.
+# Relative to the project, not to the machine it happened to run on.
 WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 OUT = os.path.join(WURZEL, "public")
@@ -23,9 +23,9 @@ TILE_R = 17.0
 SHORE = 6.5
 CX, CY = 25.0, 39.0
 
-# Hauptfassung: Tropfen + zwei Wellenringe
+# Main variant: drop plus two wave rings
 MAIN = dict(drop=6.0, rings=[15.0, 27.0], width=5.5)
-# Kleinfassung ab 32 px: ein Ring statt zwei, kraeftigere Formen
+# Small variant from 32 px down: one ring instead of two, stronger shapes
 SMALL = dict(drop=7.0, rings=[18.0], width=7.0)
 
 
@@ -33,7 +33,7 @@ SMALL = dict(drop=7.0, rings=[18.0], width=7.0)
 # SVG
 # --------------------------------------------------------------------------
 def water_svg(spec, color, indent="    "):
-    """Die weggenommenen Wasserformen - Tropfen und Ringe."""
+    """The water shapes that are cut out — drop and rings."""
     p = [
         f'{indent}<circle cx="{CX:g}" cy="{CY:g}" r="{spec["drop"]:g}" fill="{color}"/>'
     ]
@@ -46,7 +46,7 @@ def water_svg(spec, color, indent="    "):
 
 
 def mark_svg(spec, uid, fill="currentColor", size=None, extra_head=""):
-    """Bildzeichen als reine Silhouette: Teich in einer Farbe, Wasser ausgespart."""
+    """The mark as a pure silhouette: pond in one colour, water cut out."""
     inner_r = TILE_R - SHORE
     side = G - 2 * SHORE
     dims = f'width="{size}" height="{size}" ' if size else ""
@@ -68,7 +68,7 @@ def mark_svg(spec, uid, fill="currentColor", size=None, extra_head=""):
 
 
 def app_icon_svg(spec, uid, pad_ratio=0.6):
-    """App-Icon: weisses Bildzeichen auf Moor, 60 % der Flaeche."""
+    """App icon: white mark on the brand colour, 60 % of the area."""
     inner = 1024 * pad_ratio
     off = (1024 - inner) / 2
     s = inner / G
@@ -95,13 +95,13 @@ def app_icon_svg(spec, uid, pad_ratio=0.6):
 
 
 # --------------------------------------------------------------------------
-# Lockup: Bildzeichen + Schriftzug
+# Lockup: mark plus wordmark
 # --------------------------------------------------------------------------
 def build_lockup(fill="currentColor"):
-    """Lockup nach den Massen aus dem Styleguide (Seite 2).
+    """Lockup with the measurements from the style guide (page 2).
 
-    Bildzeichenhoehe 1,25 em, mittig auf die Versalhoehe gestellt;
-    Abstand zum Schriftzug 0,35 der Bildzeichenhoehe.
+    Mark height 1.25 em, centred on the cap height; distance to the
+    wordmark 0.35 of the mark height.
     """
     wm = json.load(open("wordmark.json"))
     upem = wm["upem"]
@@ -110,13 +110,13 @@ def build_lockup(fill="currentColor"):
     mark_h = 1.25 * upem
     gap = 0.35 * mark_h
 
-    # Oberkante Bildzeichen ueber der Grundlinie; SVG rechnet nach unten.
+    # Top edge of the mark above the baseline; SVG counts downwards.
     baseline = cap / 2 + mark_h / 2
 
     ink_w = wm["inkX1"] - wm["inkX0"]
 
     mark_scale = mark_h / G
-    text_x = mark_h + gap - wm["inkX0"]  # Tinte des P beginnt nach der Luecke
+    text_x = mark_h + gap - wm["inkX0"]  # the ink of the P starts after the gap
     total_w = mark_h + gap + ink_w
     total_h = mark_h
 
@@ -159,7 +159,7 @@ def _rr(draw, box, r, fill):
 
 
 def render_mark(size, spec, color, bg=None, inset=1.0):
-    """Bildzeichen rastern. bg=None -> Wasser transparent (Silhouette)."""
+    """Rasterises the mark. bg=None keeps the water transparent."""
     s = size * SS
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
 
@@ -170,24 +170,24 @@ def render_mark(size, spec, color, bg=None, inset=1.0):
     def P(v):
         return off + v * k
 
-    # Grundflaeche (bei App-Icon der Moor-Grund, sonst durchsichtig)
+    # Base surface (the brand colour for the app icon, transparent otherwise)
     if bg is not None:
         d = ImageDraw.Draw(img)
         _rr(d, (0, 0, s - 1, s - 1), int(round(TILE_R * s / G)), bg)
 
-    # Teich
+    # Pond
     tile = Image.new("L", (s, s), 0)
     _rr(ImageDraw.Draw(tile), (P(0), P(0), P(G) - 1, P(G) - 1), TILE_R * k, 255)
 
-    # Wasser
+    # Water
     water = Image.new("L", (s, s), 0)
     wd = ImageDraw.Draw(water)
     r = spec["drop"] * k
     wd.ellipse((P(CX) - r, P(CY) - r, P(CX) + r, P(CY) + r), fill=255)
     w = spec["width"] * k
     for rr_ in spec["rings"]:
-        # Pillow zieht die Kontur nach innen - deshalb den Radius um die halbe
-        # Staerke aufweiten, damit der Ring wie in SVG mittig auf r sitzt.
+        # Pillow draws the outline inwards, so the radius is widened by
+        # half the width to put the ring on r as SVG does.
         rad = rr_ * k + w / 2
         wd.ellipse(
             (P(CX) - rad, P(CY) - rad, P(CX) + rad, P(CY) + rad),
@@ -195,7 +195,7 @@ def render_mark(size, spec, color, bg=None, inset=1.0):
             width=int(round(w)),
         )
 
-    # Ufer: Wasser auf die eingerueckte Teichform beschneiden
+    # Shore: clip the water to the inset pond shape
     ufer = Image.new("L", (s, s), 0)
     _rr(
         ImageDraw.Draw(ufer),
@@ -220,7 +220,7 @@ def hexrgb(h, a=255):
 
 # --------------------------------------------------------------------------
 if __name__ == "__main__":
-    # SVG-Dateien
+    # SVG files
     open(os.path.join(BRAND, "mark.svg"), "w").write(mark_svg(MAIN, "ps-mark"))
     open(os.path.join(BRAND, "mark-small.svg"), "w").write(
         mark_svg(SMALL, "ps-mark-sm")
@@ -232,7 +232,7 @@ if __name__ == "__main__":
     open(os.path.join(BRAND, "logo-moor.svg"), "w").write(build_lockup(MOOR))
     open(os.path.join(BRAND, "logo-weiss.svg"), "w").write(build_lockup(WHITE))
 
-    # Favicon-SVG: folgt der Darstellung des Betriebssystems
+    # Favicon SVG: follows the appearance of the operating system
     fav = mark_svg(
         SMALL,
         "ps-fav",
@@ -245,7 +245,7 @@ if __name__ == "__main__":
     open(os.path.join(BRAND, "favicon.svg"), "w").write(fav)
     open(os.path.join(OUT, "favicon.svg"), "w").write(fav)
 
-    # PNG mit Transparenz - Bildzeichen pur in Moor
+    # PNG with transparency — the mark alone in the brand colour
     for n in (512, 192, 32, 16):
         spec = SMALL if n <= 32 else MAIN
         render_mark(n, spec, hexrgb(MOOR)).save(
@@ -256,7 +256,7 @@ if __name__ == "__main__":
             os.path.join(BRAND, f"mark-weiss-{n}.png")
         )
 
-    # App-Icon: weisses Bildzeichen auf Moor, 60 % der Flaeche
+    # App icon: white mark on the brand colour, 60 % of the area
     for n in (512, 192, 180):
         img = render_mark(n, MAIN, hexrgb(WHITE), bg=hexrgb(MOOR), inset=0.6)
         img.save(os.path.join(BRAND, f"app-icon-{n}.png"))
@@ -264,12 +264,12 @@ if __name__ == "__main__":
         os.path.join(OUT, "apple-touch-icon.png")
     )
 
-    # favicon.ico - Kleinfassung in Moor
+    # favicon.ico — small variant in the brand colour
     ico = render_mark(64, SMALL, hexrgb(MOOR))
     ico.save(
         os.path.join(OUT, "favicon.ico"),
         sizes=[(16, 16), (32, 32), (48, 48), (64, 64)],
     )
 
-    # E-Mail-Kopf: weisser Schriftzug auf Moor als PNG (2x)
+    # Mail header: white wordmark on the brand colour as a PNG (2x)
     print("fertig")

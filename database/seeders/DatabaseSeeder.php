@@ -20,35 +20,28 @@ class DatabaseSeeder extends Seeder
             SystemSettingsSeeder::class,
         ]);
 
-        // Erster Zugang, solange es ueberhaupt keinen Nutzer gibt. Sonst
-        // kaeme man in eine frische Installation gar nicht hinein.
+        // First access, as long as there is no user at all. Without it
+        // there would be no way into a fresh installation.
         //
-        // Wer die Installation ueber Google oder Microsoft betreibt, will
-        // diesen Zugang gar nicht: Dann legt die Einrichtung keinen Admin an,
-        // und die erste Anmeldung ueber SSO bekommt die Rolle (siehe
-        // SocialAuthController).
+        // An installation run through Google or Microsoft does not want
+        // that account: the setup then creates no admin, and the first
+        // sign-in through SSO gets the role (see SocialAuthController).
         if (config('pondshare.sso_bootstrap_admin')) {
             $this->command?->info(
-                'SSO_BOOTSTRAP_ADMIN ist gesetzt — kein Admin angelegt. '
-                .'Die erste Anmeldung ueber Google oder Microsoft wird Administrator.'
+                'SSO_BOOTSTRAP_ADMIN is set — no admin created. '
+                .'The first sign-in through Google or Microsoft becomes administrator.'
             );
 
             return;
         }
 
         if (User::count() === 0) {
-            // Ueber den Namen statt ueber eine feste 1: Die Reihenfolge der
-            // Rollen-IDs ist nichts, worauf man sich verlassen sollte.
+            // By name rather than a fixed 1: the order of the role ids is
+            // nothing to rely on.
             $adminRoleId = Role::where('name', 'admin')->value('id');
 
-            // Ohne gesetztes ADMIN_PASSWORD ein zufaelliges erzeugen und
-            // einmalig ausgeben.
-            //
-            // Hier stand bis Dezember 2026 schlicht "admin". Zwischen erstem
-            // Start und erster Anmeldung stand der Zugang damit jedem offen,
-            // der die Adresse kannte — bei einem bekannten Vorgabewert reicht
-            // dafuer kein Zufall, sondern nur Zeitpunkt. must_change_password
-            // half da nicht: Wer zuerst da ist, setzt das Passwort.
+            // Without ADMIN_PASSWORD, generate a random one and print it
+            // once.
             $gesetztesPasswort = env('ADMIN_PASSWORD');
             $passwort = $gesetztesPasswort ?: Str::password(20);
 
@@ -65,14 +58,14 @@ class DatabaseSeeder extends Seeder
             ]);
 
             if (! $gesetztesPasswort) {
-                // Nur hier zu sehen, im Protokoll des Einrichtungslaufs.
-                // Gespeichert wird es nirgends — beim ersten Anmelden muss
-                // es ohnehin gewechselt werden.
+                // Only visible here, in the log of the setup run. It is
+                // stored nowhere, and has to be changed on the first
+                // sign-in anyway.
                 $this->command?->warn(str_repeat('=', 64));
-                $this->command?->warn('Erster Zugang angelegt. Passwort nur jetzt sichtbar:');
-                $this->command?->warn('  E-Mail:   '.env('ADMIN_EMAIL', 'admin@admin'));
-                $this->command?->warn('  Passwort: '.$passwort);
-                $this->command?->warn('Mit ADMIN_PASSWORD laesst sich stattdessen ein eigenes setzen.');
+                $this->command?->warn('First account created. Password visible only now:');
+                $this->command?->warn('  Email:    '.env('ADMIN_EMAIL', 'admin@admin'));
+                $this->command?->warn('  Password: '.$passwort);
+                $this->command?->warn('Set ADMIN_PASSWORD to choose one yourself.');
                 $this->command?->warn(str_repeat('=', 64));
             }
         }

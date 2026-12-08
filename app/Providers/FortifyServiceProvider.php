@@ -54,8 +54,8 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
             'socialProviders' => [
                 'azure' => config('services.azure.active'),
-                // Kein eigener Schalter: Sind die Zugangsdaten da, gibt es
-                // den Knopf. Siehe config/services.php.
+                // No switch of its own: with the credentials in place the
+                // button is there. See config/services.php.
                 'google' => filled(config('services.google.client_id'))
                     && filled(config('services.google.client_secret'))
                     && filled(config('services.google.redirect')),

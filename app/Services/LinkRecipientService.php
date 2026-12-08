@@ -9,25 +9,24 @@ use App\Models\LinkRecipient;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Empfänger eines Links anlegen und benachrichtigen.
+ * Creates and notifies the recipients of a link.
  *
- * **Zum Zeitpunkt des Versands:** Das Link-Passwort liegt in der Datenbank
- * ausschliesslich als Hash. Versenden lässt es sich deshalb nur in dem
- * Moment, in dem es gesetzt wird — also beim Anlegen oder Ändern des Links.
- * Danach kennt es niemand mehr, auch der Server nicht.
+ * On the timing of the mails: the link password is only stored as a hash.
+ * It can therefore only be sent in the moment it is set — when the link is
+ * created or changed. Afterwards nobody knows it any more, not even the
+ * server.
  *
- * Folge für die Oberfläche: „Passwort nochmal schicken" gibt es nicht, nur
- * „neues Passwort setzen und erneut versenden".
+ * Consequence for the interface: there is no "send the password again",
+ * only "set a new password and send again".
  */
 class LinkRecipientService
 {
     /**
-     * Empfänger an einem Link abgleichen.
+     * Syncs the recipients of a link.
      *
-     * Adressen, die neu dazukommen, werden angelegt. Adressen, die
-     * verschwinden, werden gesperrt statt gelöscht — so bleibt
-     * nachvollziehbar, wer den Link einmal hatte und wann er ihn geöffnet
-     * hat.
+     * Addresses that are added get created. Addresses that disappear are
+     * revoked rather than deleted, so it stays visible who once had the
+     * link and when they opened it.
      *
      * @param  array<int, array{email:string, name?:string|null}>  $recipients
      * @return array{created: LinkRecipient[], revoked: int}
@@ -60,7 +59,7 @@ class LinkRecipientService
                 continue;
             }
 
-            // Wieder aufgenommen: Sperre aufheben, Name auffrischen.
+            // Added back: lift the revocation, refresh the name.
             $current->fill(['name' => $name, 'revoked_at' => null])->save();
         }
 
@@ -77,15 +76,14 @@ class LinkRecipientService
     }
 
     /**
-     * Einladungen verschicken.
+     * Sends the invitations.
      *
-     * Zwei getrennte Nachrichten je Empfänger, wenn ein Passwort gesetzt
-     * wurde: eine mit dem Link, eine mit dem Passwort. Beide laufen über die
-     * Queue — bei zehn Empfängern soll niemand auf zwanzig SMTP-Verbindungen
-     * warten.
+     * Two separate messages per recipient when a password was set: one with
+     * the link, one with the password. Both go through the queue — with ten
+     * recipients nobody should wait for twenty SMTP connections.
      *
      * @param  LinkRecipient[]  $recipients
-     * @param  string|null  $plainPassword  Nur beim Setzen bekannt.
+     * @param  string|null  $plainPassword  Only known while it is being set.
      */
     public function notify(
         array $recipients,
@@ -94,13 +92,12 @@ class LinkRecipientService
         ?string $note = null,
         ?string $locale = null,
     ): int {
-        // Die Sprache des Empfängers kennen wir nicht — er hat kein Konto.
-        // Als bester verfügbarer Anhaltspunkt dient die Sprache dessen, der
-        // teilt: Eine deutsche Agentur schreibt in aller Regel an deutsche
-        // Kunden. Ohne Angabe gilt die Voreinstellung der Installation.
+        // The language of the recipient is unknown — they have no account.
+        // The best available clue is the language of whoever shares. With
+        // nothing given, the default of the installation applies.
         //
-        // Ohne diese Zeile liefe der Versand in der Sprache des
-        // Queue-Workers, die mit niemandem etwas zu tun hat.
+        // Without this line the mails would go out in the language of the
+        // queue worker, which has nothing to do with anybody.
         $locale ??= config('app.locale');
 
         $sent = 0;
@@ -132,10 +129,10 @@ class LinkRecipientService
     }
 
     /**
-     * Persönliche Adresse eines Empfängers.
+     * Personal address of a recipient.
      *
-     * Folgt derselben Regel wie beim Link selbst: Wer herunterladen darf,
-     * bekommt den /shares-Pfad, reine Upload-Links den /uploads-Pfad.
+     * Follows the same rule as the link itself: whoever may download gets
+     * the /shares path, upload-only links the /uploads path.
      */
     public function urlFor(LinkRecipient $recipient): string
     {

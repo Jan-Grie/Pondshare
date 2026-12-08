@@ -1,10 +1,7 @@
 /**
- * Früher wurde hier Echo konfiguriert — mit auskommentierten
- * VITE_REVERB_*-Werten, die beim Bauen ins Bundle gewandert wären.
- *
- * Die Konfiguration liegt jetzt in app.tsx und liest die Werte zur Laufzeit
- * aus meta-Tags, die der Server ausliefert. Damit funktioniert ein und
- * dasselbe Image unter jeder Domain.
+ * Echo is configured in app.tsx and reads its values at runtime from meta
+ * tags the server delivers, so one and the same image works under any
+ * domain.
  */
 
 export {};

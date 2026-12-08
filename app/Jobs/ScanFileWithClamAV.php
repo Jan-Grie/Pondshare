@@ -32,15 +32,15 @@ class ScanFileWithClamAV implements ShouldQueue
         $scan = FileScan::findOrFail($this->scanId);
         $file = File::findOrFail($this->fileId);
 
-        // Kein Scanner eingerichtet.
+        // No scanner set up.
         //
-        // Der Abbruch gehört hierher und nicht an die vier Stellen, die den
-        // Auftrag abschicken: Wird der Scanner später nachgerüstet, holt
-        // `clamav:rescan-failed` die übersprungenen Dateien nach.
+        // Stopping belongs here and not in the four places that dispatch
+        // the job: if a scanner is added later,
+        // `clamav:rescan-failed` catches up on the skipped files.
         //
-        // Ohne diese Abfrage bekäme jede Datei "failed" — die Voreinstellung
-        // liefert keinen ClamAV mit, der Verbindungsversuch scheitert, und
-        // die Oberfläche meldete für jeden Upload einen Fehlschlag.
+        // Without this check every file would end up as "failed" — the
+        // default ships no ClamAV, so the connection attempt fails and the
+        // interface would report an error for every upload.
         if (! config('clamav.enabled')) {
             $scan->update([
                 'status' => 'skipped',

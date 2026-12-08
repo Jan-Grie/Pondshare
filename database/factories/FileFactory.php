@@ -37,10 +37,10 @@ class FileFactory extends Factory
     }
 
     /**
-     * Legt zusätzlich echten Inhalt auf die Platte.
+     * Also puts real content on disk.
      *
-     * Nötig überall dort, wo nicht nur der Datensatz zählt, sondern die
-     * Datei auch gelesen wird — Download, ZIP, Vorschau.
+     * Needed wherever the file is read and not just the record matters —
+     * download, ZIP, preview.
      */
     public function onDisk(string $inhalt = 'Pondshare'): static
     {

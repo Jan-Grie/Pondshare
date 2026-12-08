@@ -17,8 +17,8 @@ export default function AppSidebarLayout({
                 className="ps-app-surface overflow-x-hidden"
             >
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                {/* Dieselben Abstaende wie in der Kopfleisten-Fassung -
-                    die Seiten setzen ihre Raender nicht mehr selbst. */}
+                {/* The same spacing as in the header bar variant — the
+                    pages no longer set their margins themselves. */}
                 <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
                     {children}
                 </div>

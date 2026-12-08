@@ -8,12 +8,11 @@ use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
 /**
- * Wer darf sich ueber Google oder Microsoft anmelden?
+ * Who may sign in through Google or Microsoft?
  *
- * Google ist kein abgeschlossener Mandant: Ohne Regeln koennte sich jedes
- * Konto der Welt anmelden. Die Regeln liegen in findOrCreate, und seit
- * Dezember 2026 laeuft Azure durch denselben Weg — vorher legte es Konten
- * ganz ohne Pruefung an.
+ * Google is not a closed tenant: without rules every account in the world
+ * could sign in. The rules live in findOrCreate, and Azure runs through
+ * the same path.
  */
 function sozialerNutzer(string $email, string $name = 'Test Person'): SocialiteUser
 {
@@ -27,7 +26,7 @@ function sozialerNutzer(string $email, string $name = 'Test Person'): SocialiteU
     return $u;
 }
 
-/** Ruft die geschuetzte Methode auf, ohne einen echten OAuth-Umlauf. */
+/** Calls the protected method without a real OAuth round trip. */
 function anmelden(SocialiteUser $nutzer, string $provider = 'google'): mixed
 {
     $c = new SocialAuthController;
@@ -38,7 +37,7 @@ function anmelden(SocialiteUser $nutzer, string $provider = 'google'): mixed
 }
 
 // -----------------------------------------------------------------------
-// Neue Konten
+// New accounts
 // -----------------------------------------------------------------------
 
 test('no account is created while registration is switched off', function () {
@@ -74,8 +73,7 @@ test('a domain that is not on the list stays out', function () {
         ->toBeInstanceOf(User::class);
 });
 
-// Diese Regel galt fuer Azure vorher nicht — Microsoft-Konten entstanden
-// ohne jede Pruefung.
+// The same rule has to hold for Azure.
 test('the same rules apply to microsoft', function () {
     einstellung('registration_enabled', '0');
 
@@ -84,12 +82,12 @@ test('the same rules apply to microsoft', function () {
 });
 
 // -----------------------------------------------------------------------
-// SSO darf Konten anlegen, ohne die Registrierung zu oeffnen
+// SSO may create accounts without opening registration
 // -----------------------------------------------------------------------
 
-// "Registrierung aus" heisst: niemand legt sich selbst ein Konto mit
-// Passwort an. Ein Identitaetsanbieter ist aber kein offenes Internet.
-// Seit Dezember 2026 sind das zwei Schalter.
+// "Registration off" means nobody creates an account with a password.
+// An identity provider, however, is not the open internet, so these are
+// two switches.
 test('the sso switch creates accounts while registration stays closed', function () {
     einstellung('registration_enabled', '0');
     einstellung('restrict_registration_to_domains', '0');
@@ -110,7 +108,7 @@ test('the sso switch works for microsoft too', function () {
         ->toBeInstanceOf(User::class);
 });
 
-// Der Schalter trennt zwei Fragen, er hebelt nicht die dritte aus.
+// The switch separates two questions, it does not override the third.
 test('the sso switch does not override the allowed domains', function () {
     einstellung('registration_enabled', '0');
     einstellung('restrict_registration_to_domains', '1');
@@ -133,7 +131,7 @@ test('without the switch a closed registration still refuses', function () {
 });
 
 // -----------------------------------------------------------------------
-// Bestehende Konten
+// Existing accounts
 // -----------------------------------------------------------------------
 
 test('an existing account signs in even when registration is closed', function () {
@@ -165,7 +163,7 @@ test('a provider is attached to an account that had none', function () {
 });
 
 // -----------------------------------------------------------------------
-// Erster Zugang ueber SSO
+// First access through SSO
 // -----------------------------------------------------------------------
 
 test('with SSO_BOOTSTRAP_ADMIN the first person becomes an administrator', function () {
@@ -201,7 +199,7 @@ test('without the switch nobody becomes an administrator by signing in', functio
 });
 
 // -----------------------------------------------------------------------
-// Der Knopf auf der Anmeldeseite
+// The button on the sign-in page
 // -----------------------------------------------------------------------
 
 test('the google button appears only with credentials', function () {
@@ -228,13 +226,12 @@ test('without credentials the google routes are not there', function () {
 });
 
 // -----------------------------------------------------------------------
-// Die Absage muss ankommen
+// The refusal has to arrive
 // -----------------------------------------------------------------------
 
-// Bis Dezember 2026 landete jede abgelehnte SSO-Anmeldung wortlos wieder
-// auf dem Login: Die Begruendung kommt unter dem Namen des Anbieters
-// zurueck, die Seite zeigte aber nur `email` und `password` an. Man sah
-// nur, dass nichts passiert.
+// The reason comes back under the name of the provider, while the sign-in
+// page only displayed `email` and `password` — a refused sign-in then
+// looked like nothing happening at all.
 test('a refused sign-in says why on the login page', function () {
     config([
         'services.google.client_id' => 'id',
@@ -252,7 +249,7 @@ test('a refused sign-in says why on the login page', function () {
 
     $props = $this->followRedirects($antwort)->viewData('page')['props'];
 
-    // Inertia reicht `errors` als Objekt durch, nicht als Feld.
+    // Inertia passes `errors` through as an object, not as an array.
     expect($props['errors']->google)
         ->toBe(__('auth.social_registration_closed'));
 });

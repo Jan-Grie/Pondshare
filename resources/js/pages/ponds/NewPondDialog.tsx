@@ -22,10 +22,10 @@ import { useTranslation } from 'react-i18next';
 type Sichtbarkeit = 'private' | 'team';
 
 /**
- * Der Dialog "Neuer Pond" nach Seite 03 des App-Designs.
+ * The "new pond" dialog.
  *
- * Steht hier als eigener Baustein, weil ihn zwei Seiten oeffnen: die
- * Pond-Uebersicht und das Dashboard.
+ * A component of its own because two pages open it: the pond overview and
+ * the dashboard.
  */
 export function NewPondDialog({ trigger }: { trigger: ReactNode }) {
     const { t } = useTranslation();

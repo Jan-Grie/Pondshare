@@ -120,9 +120,9 @@ return [
     | Markdown Mail Settings
     |--------------------------------------------------------------------------
     |
-    | Das Theme "pondshare" liegt unter resources/views/vendor/mail/html/themes
-    | und setzt den Styleguide um - Moor-Kopf, Nebel als Flaeche, Linien statt
-    | Schatten.
+    | The "pondshare" theme lives under
+    | resources/views/vendor/mail/html/themes and implements the style
+    | guide.
     |
     */
 

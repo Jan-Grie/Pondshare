@@ -5,23 +5,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Trigram-Indizes für die Volltextsuche in SearchController.
+ * Trigram indexes for the search in SearchController.
  *
- * Die Suche arbeitet mit LIKE/ILIKE '%begriff%'. Ein führendes Prozentzeichen
- * verhindert die Nutzung eines gewöhnlichen B-Tree-Index — jede Suche wäre
- * sonst ein vollständiger Tabellenscan.
+ * The search works with LIKE/ILIKE '%term%'. A leading percent sign
+ * prevents the use of an ordinary B-tree index, so every search would be a
+ * full table scan.
  *
- * pg_trgm zerlegt Textspalten in Trigramme und macht sie über einen
- * GIN-Index durchsuchbar. gin_trgm_ops greift sowohl bei LIKE als auch
- * bei ILIKE.
+ * pg_trgm splits text columns into trigrams and makes them searchable
+ * through a GIN index. gin_trgm_ops works with LIKE as well as ILIKE.
  *
- * Nur für PostgreSQL. Auf anderen Treibern passiert nichts, damit lokale
- * SQLite-Läufe und die Testsuite weiter funktionieren.
+ * PostgreSQL only. Nothing happens on other drivers so local SQLite runs
+ * and the test suite keep working.
  */
 return new class extends Migration
 {
     /**
-     * Spalten, gegen die SearchController sucht.
+     * Columns SearchController searches against.
      *
      * @var array<string, string[]>
      */
@@ -82,7 +81,7 @@ return new class extends Migration
             }
         }
 
-        // pg_trgm bleibt bestehen — die Extension kann von anderen Objekten
-        // genutzt werden und ist für sich harmlos.
+        // pg_trgm stays: the extension can be used by other objects and is
+        // harmless on its own.
     }
 };

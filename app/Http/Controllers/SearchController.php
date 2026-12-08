@@ -13,13 +13,13 @@ use Illuminate\Support\Facades\DB;
 class SearchController extends Controller
 {
     /**
-     * Case-insensitiver LIKE-Operator für den aktiven Treiber.
+     * Case-insensitive LIKE operator for the active driver.
      *
-     * PostgreSQL vergleicht bei LIKE Groß-/Kleinschreibung, MySQL und SQLite
-     * nicht. Ohne ILIKE würde die Suche nach der Umstellung auf Postgres
-     * stillschweigend strenger werden.
+     * PostgreSQL compares case-sensitively with LIKE, MySQL and SQLite do
+     * not. Without ILIKE the search would silently become stricter on
+     * Postgres.
      *
-     * Die Trigram-Indizes (gin_trgm_ops) greifen bei ILIKE ebenso wie bei LIKE.
+     * The trigram indexes (gin_trgm_ops) work with ILIKE as well as LIKE.
      */
     private function likeOperator(): string
     {
@@ -46,9 +46,9 @@ class SearchController extends Controller
 
         $user = auth()->user();
 
-        // Zugriff bedeutet: eigener Pond, Team-Pond oder ausdrücklicher
-        // Collaborator-Eintrag. Dieselbe Regel wie in PondPolicy — hier über
-        // den Scope, damit sie nicht ein weiteres Mal ausgeschrieben wird.
+        // Access means: own pond, team pond or explicit collaborator entry.
+        // The same rule as in PondPolicy, through the scope so it is not
+        // written out a second time.
         $ponds = Pond::query()
             ->accessibleBy($user)
             ->where('name', $like, "%{$query}%")
@@ -69,12 +69,12 @@ class SearchController extends Controller
                 'pond_name' => $file->pond?->name,
             ]);
 
-        // Seit der Zusammenführung gibt es nur noch eine Link-Tabelle. Die
-        // Oberfläche unterscheidet weiterhin zwischen Download- und
-        // Upload-Treffern, deshalb wird nach Fähigkeit aufgeteilt.
+        // There is only one link table. The interface still distinguishes
+        // download from upload hits, so the results are split by
+        // capability.
         //
-        // Links verweisen auf Dateien des Ponds, deshalb genügt Lesezugriff
-        // auf den Pond — wer ihn sehen darf, darf auch seine Links finden.
+        // Links point at files of the pond, so read access to the pond is
+        // enough — whoever may see it may also find its links.
         $allLinks = Link::query()
             ->with('pond:id,name,user_id')
             ->where('name', $like, "%{$query}%")

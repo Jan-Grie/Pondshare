@@ -3,34 +3,33 @@ import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 
 /**
- * Dateisymbol in der Primaerfarbe.
+ * File icon in the primary colour.
  *
- * Die mitgelieferten SVGs unter /icons bringen je Dateiart eine eigene
- * Buntfarbe mit - HTML gruen, XML blau, PDF rot und so fort. Das App-Design
- * kennt aber nur eine Markenfarbe, und eine Installation darf die aendern.
- * Deshalb wird das SVG hier eingebettet statt in ein <img> gehaengt: nur so
- * greifen die Variablen des Dokuments. Beim Einbetten werden die festen
- * Hexwerte durch --ps-icon-* ersetzt, die ihrerseits aus --ps-primary
- * gemischt sind.
+ * The shipped SVGs under /icons bring a colour of their own per file type
+ * — HTML green, XML blue, PDF red and so on. The design knows one brand
+ * colour, and an installation may change it. The SVG is therefore inlined
+ * instead of put into an <img>: only then do the document variables apply.
+ * While inlining, the fixed hex values are replaced by --ps-icon-*, which
+ * are mixed from --ps-primary.
  */
 const FARBEN: Record<string, string> = {
-    // Blatt, Eselsohr und dessen Schatten
+    // Sheet, dog-ear and its shadow
     '#E2E5E7': 'var(--ps-icon-paper)',
     '#B0B7BD': 'var(--ps-icon-fold)',
     '#CAD1D8': 'var(--ps-icon-fold-shadow)',
-    // Das Band mit dem Kuerzel - je Dateiart eine andere Buntfarbe
+    // The band with the abbreviation — a different colour per file type
     '#84BD5A': 'var(--ps-icon-band)',
     '#50BEE8': 'var(--ps-icon-band)',
     '#576D7E': 'var(--ps-icon-band)',
     '#F15642': 'var(--ps-icon-band)',
     '#F7B84E': 'var(--ps-icon-band)',
     '#A066AA': 'var(--ps-icon-band)',
-    // Die Buchstaben auf dem Band
+    // The letters on the band
     '#FFFFFF': 'var(--ps-icon-letter)',
 };
 
-/** Einmal geladene Symbole bleiben im Speicher - die Dateiliste zeigt
- *  dieselbe Dateiart gern hundertfach. */
+/** Icons stay in memory once loaded — a file list often shows the same
+ *  file type many times over. */
 const speicher = new Map<string, Promise<string>>();
 
 function einfaerben(quelltext: string): string {
@@ -40,8 +39,8 @@ function einfaerben(quelltext: string): string {
         svg = svg.replace(new RegExp(`fill:${hex}`, 'gi'), `fill:${variable}`);
     }
 
-    // Die Vorlagen stehen auf 800 px. Die Groesse kommt hier aus der
-    // umgebenden Kachel, deshalb fliegen die festen Masse raus.
+    // The templates are 800 px. The size comes from the surrounding tile
+    // here, so the fixed measurements go out.
     svg = svg.replace(/\s(width|height)="[^"]*"/g, '');
 
     return svg;

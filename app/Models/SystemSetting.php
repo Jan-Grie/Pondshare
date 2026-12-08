@@ -54,20 +54,18 @@ class SystemSetting extends Model
     }
 
     /**
-     * Standard-Kontingent für neue Nutzer, oder null bei unbegrenzt.
+     * Default quota for new users, or null for unlimited.
      *
-     * Zwei Quellen, bewusst in dieser Reihenfolge: Ein im Admin-Bereich
-     * gesetzter Wert hat Vorrang. Ist dort nichts hinterlegt, gilt
-     * DEFAULT_USER_QUOTA_GB aus der Umgebung — so lässt sich eine
-     * Installation per Portainer-Stack vorkonfigurieren, ohne dass jemand
-     * sich erst anmelden muss.
+     * Two sources in this order: a value set in the admin area wins. With
+     * nothing stored there, DEFAULT_USER_QUOTA_GB from the environment
+     * applies, so an installation can be preconfigured from a stack file.
      */
     public static function defaultQuotaBytes(): ?int
     {
         $configured = static::getValue('default_quota_bytes');
 
         if ($configured !== null && $configured !== '') {
-            // 0 im Admin-Bereich heisst hier ebenfalls unbegrenzt.
+            // 0 in the admin area also means unlimited.
             return (int) $configured > 0 ? (int) $configured : null;
         }
 
@@ -85,17 +83,14 @@ class SystemSetting extends Model
     }
 
     /**
-     * Darf eine Anmeldung über Google oder Entra ein Konto anlegen, auch
-     * wenn die offene Registrierung aus ist?
+     * May a sign-in through Google or Entra create an account even when
+     * open registration is off?
      *
-     * Die beiden Dinge sind nicht dasselbe. "Registrierung aus" heisst:
-     * niemand legt sich hier selbst ein Konto mit Passwort an. Ein
-     * Identitätsanbieter ist aber kein offenes Internet, sondern eine Menge,
-     * die vorher jemand bestimmt hat — wer dort ein Konto hat, gehört dazu.
+     * The two are not the same. "Registration off" means nobody creates an
+     * account with a password here. An identity provider is not the open
+     * internet but a set somebody decided on beforehand.
      *
-     * Die erlaubten Domains gelten trotzdem weiter. Dieser Schalter macht
-     * aus SSO keine Hintertür, er trennt nur zwei Fragen, die vorher an
-     * einem Schalter hingen.
+     * The allowed domains still apply.
      */
     public static function isSsoAutoProvisionEnabled(): bool
     {
@@ -123,12 +118,24 @@ class SystemSetting extends Model
         return (string) static::getValue('app_name', config('app.name'));
     }
 
+    /**
+     * Name of the company running this installation.
+     *
+     * Shown on public link pages next to the person who shared the files.
+     */
+    public static function appCompany(): ?string
+    {
+        $wert = trim((string) static::getValue('app_company', ''));
+
+        return $wert !== '' ? $wert : null;
+    }
+
     public static function appLogoUrl(): ?string
     {
         return static::getValue('app_logo', null);
     }
 
-    /** Hintergrundbild der Anmeldeseite und der oeffentlichen Link-Seiten. */
+    /** Background image of the sign-in page and the public link pages. */
     public static function appBackgroundUrl(): ?string
     {
         $wert = static::getValue('app_background', null);
@@ -137,11 +144,10 @@ class SystemSetting extends Model
     }
 
     /**
-     * Liegt ein Schleier ueber dem Hintergrundbild?
+     * Is there a veil over the background image?
      *
-     * Vorgabe ja. Er haelt die Karte lesbar, unabhaengig davon, welches
-     * Bild jemand hochlaedt — nimmt einem gestalteten Bild aber die Wirkung.
-     * Wer weiss, was er tut, schaltet ihn ab.
+     * On by default: it keeps the card readable whatever image somebody
+     * uploads, at the cost of the image's own effect.
      */
     public static function appBackgroundVeil(): bool
     {
@@ -150,18 +156,17 @@ class SystemSetting extends Model
         return $wert === null || $wert === '' ? true : (bool) $wert;
     }
 
-    /** Primaerfarbe der Installation, als Hexwert. */
+    /** Primary colour of the installation, as a hex value. */
     public static function appPrimaryColor(): ?string
     {
         return \App\Support\BrandPalette::normalise(static::getValue('app_primary_color', null));
     }
 
     /**
-     * Traegt diese Installation eine fremde Marke?
+     * Does this installation carry somebody else's brand?
      *
-     * Dann steht auf den oeffentlichen Seiten eine Zeile, die Pondshare
-     * nennt. Absichtlich "oder" statt "und": Wer nur den Namen aendert,
-     * aber kein Logo hinterlegt, hat Pondshare ebenso unsichtbar gemacht.
+     * If so, the public pages carry a line naming Pondshare. "Or" rather
+     * than "and": changing only the name hides Pondshare just as well.
      */
     public static function isWhiteLabelled(): bool
     {
@@ -174,15 +179,12 @@ class SystemSetting extends Model
     }
 
     /**
-     * Grösste zulässige Einzeldatei.
+     * Largest allowed single file.
      *
-     * Seit der Umstellung auf stückweise Übertragung sagen
-     * upload_max_filesize und post_max_size nichts mehr über die mögliche
-     * Dateigrösse aus — sie begrenzen nur noch ein einzelnes Stück. Das
-     * eigentliche Limit gehört deshalb in die Anwendung und ist hier
-     * konfigurierbar.
-     *
-     * Standard: 5 GB.
+     * With chunked transfer, upload_max_filesize and post_max_size say
+     * nothing about the possible file size — they only limit a single
+     * chunk. The real limit belongs to the application and is configured
+     * here. Default: 5 GB.
      */
     public static function maxUploadBytes(): int
     {
@@ -190,11 +192,10 @@ class SystemSetting extends Model
     }
 
     /**
-     * Grösse eines einzelnen Stücks.
+     * Size of a single chunk.
      *
-     * Klein genug, um unter jedem vernünftigen post_max_size und
-     * Proxy-Limit zu bleiben; gross genug, um den Overhead pro Anfrage
-     * nicht dominieren zu lassen.
+     * Small enough to stay below any sensible post_max_size and proxy
+     * limit, large enough not to be dominated by per-request overhead.
      */
     public static function uploadChunkBytes(): int
     {

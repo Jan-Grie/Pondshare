@@ -4,16 +4,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * `virus_scan.enabled` und `virus_scan.action` aufräumen.
+ * Clears out `virus_scan.enabled` and `virus_scan.action`.
  *
- * Beide wurden seit jeher gesät und von niemandem gelesen: Controller,
- * Jobs und Oberfläche fragen durchgehend `config('clamav.enabled')`. Wer
- * sie in der Datenbank fand, musste annehmen, dass sie etwas bewirken —
- * und hätte daran gedreht, ohne dass sich etwas ändert.
+ * Both were seeded from the start and read by nobody: controllers, jobs
+ * and interface all ask for `config('clamav.enabled')`. Finding them in
+ * the database suggested they did something.
  *
- * Löschen ist hier gefahrlos, gerade weil sie niemand liest. Die
- * Virenprüfung ist stattdessen unter `clamav_*` in das Verzeichnis der
- * verwalteten Einstellungen aufgenommen.
+ * Deleting them is safe precisely because nobody reads them. Virus
+ * scanning is part of the managed settings catalogue as `clamav_*`
+ * instead.
  */
 return new class extends Migration
 {
@@ -26,7 +25,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Absichtlich leer: Zeilen wiederherzustellen, die nie gewirkt
-        // haben, stellt nichts her.
+        // Deliberately empty: restoring rows that never had an effect
+        // restores nothing.
     }
 };

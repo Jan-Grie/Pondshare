@@ -18,21 +18,17 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * `php artisan serve` die PHP-Konfiguration sehen lassen.
+     * Lets `php artisan serve` see the PHP configuration.
      *
-     * ServeCommand reicht nur eine Whitelist von Umgebungsvariablen an den
-     * Server-Subprozess weiter; alles andere wird aktiv entfernt. Darunter
-     * auch PHP_INI_SCAN_DIR, über das Herd Lite (und andere Installationen)
-     * den Pfad zu zusätzlichen ini-Dateien setzt.
+     * ServeCommand only passes a whitelist of environment variables on to
+     * the server subprocess and actively removes everything else, among it
+     * PHP_INI_SCAN_DIR, which Herd Lite and other installations use to
+     * point at additional ini files.
      *
-     * Folge ohne diesen Eintrag: Der Entwicklungsserver fällt auf die
-     * einkompilierte Standardkonfiguration zurück und sieht zum Beispiel
-     * upload_max_filesize = 2M, während die CLI 5G meldet. Uploads scheitern
-     * dann mit einer Meldung, die auf ein Limit zeigt, das in keiner
-     * sichtbaren ini-Datei steht.
-     *
-     * Laravels Liste kennt HERD_PHP_81…84_INI_SCAN_DIR, aber weder die
-     * allgemeine Variable noch PHP 8.5.
+     * Without this entry the development server falls back to the compiled
+     * default configuration and sees upload_max_filesize = 2M while the
+     * CLI reports 5G. Uploads then fail with a message pointing at a limit
+     * that is in no visible ini file.
      */
     private function allowPhpIniScanDirDuringServe(): void
     {
@@ -52,18 +48,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Erzwungenes HTTPS richtet sich nach APP_URL, nicht nach der
-        // Umgebung.
+        // Forced HTTPS follows APP_URL, not the environment.
         //
-        // Vorher hing es an APP_ENV=production — und damit bekam jede
-        // Installation ohne TLS sämtliche Links auf https:// umgeschrieben.
-        // Genau das trifft den Normalfall: Wer den Docker-Stack aufsetzt,
-        // ruft ihn zuerst über die nackte Server-Adresse auf, bevor der
-        // Reverse Proxy steht. Die Anwendung war dann schlicht nicht
-        // bedienbar.
-        //
-        // APP_URL weiss es besser: Dort steht, unter welcher Adresse die
-        // Installation erreichbar sein soll.
+        // Tied to APP_ENV=production, every installation without TLS had
+        // all its links rewritten to https://. That hits the normal case:
+        // whoever sets up the Docker stack calls it through the bare server
+        // address first, before the reverse proxy exists.
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }

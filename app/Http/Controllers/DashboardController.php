@@ -23,9 +23,8 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // Dieselbe Menge wie auf der Pond-Übersicht: eigene, Team- und
-        // ausdrücklich geteilte Ponds. Vorher zählte das Dashboard nur die
-        // eigenen und zeigte damit eine andere Zahl als die Liste daneben.
+        // The same set as on the pond overview: own, team and explicitly
+        // shared ponds.
         $accessiblePonds = Pond::accessibleBy($user)
             ->withMax('files', 'created_at')
             ->get();
@@ -38,8 +37,8 @@ class DashboardController extends Controller
 
         $privatePondsCount = $totalPonds - $teamPondsCount;
 
-        // "Zuletzt genutzt" heißt: zuletzt etwas hochgeladen — und wenn noch
-        // nichts drin liegt, zuletzt am Pond selbst etwas geändert.
+        // "Recently used" means: last upload — and with nothing in it yet,
+        // the last change to the pond itself.
         $recentPonds = $accessiblePonds
             ->sortByDesc(fn ($pond) => max(
                 $pond->files_max_created_at ? Carbon::parse($pond->files_max_created_at)->timestamp : 0,
@@ -73,8 +72,8 @@ class DashboardController extends Controller
 
         $userPondIds = Pond::where('user_id', $user->id)->pluck('id');
 
-        // Bald ablaufende Links. Seit der Zusammenführung ist "Share-Link"
-        // kein eigener Typ mehr — der Typ ergibt sich aus den Fähigkeiten.
+        // Links that expire soon. There is no separate "share link" type;
+        // the type follows from the capabilities.
         $expiringShareLinks = Link::whereHas('pond', function ($query) use ($user) {
             $query->where('user_id', $user->id);
         })
@@ -94,9 +93,9 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Gültige Freigabe-Links: alles, was heruntergeladen werden darf und
-        // noch nicht abgelaufen ist. Die Kennzahlkarte zeigt diese Zahl, die
-        // Pille darunter die davon bald ablaufenden.
+        // Valid share links: everything that may be downloaded and has not
+        // expired. The metric card shows this number, the pill below it the
+        // ones expiring soon.
         $activeShareLinksCount = Link::whereIn('pond_id', $userPondIds)
             ->where('can_download', true)
             ->where(function ($q) {
@@ -163,8 +162,8 @@ class DashboardController extends Controller
         $pondIds = $ponds->pluck('id')->all();
         $pondNames = $ponds->pluck('name')->all();
 
-        // Zeitraum des Diagramms: 14 Tage, 30 Tage oder 12 Monate. Die
-        // Oberfläche schaltet um, indem sie ?range= mitschickt.
+        // Range of the chart: 14 days, 30 days or 12 months. The interface
+        // switches by sending ?range=.
         $range = in_array($request->query('range'), ['14', '30', '365'], true)
             ? (int) $request->query('range')
             : 14;
@@ -183,13 +182,13 @@ class DashboardController extends Controller
 
         $downloadCount = Link::whereIn('pond_id', $pondIds)->sum('download_count');
 
-        // Was im Papierkorb liegt, zählt weiter gegen den Speicher — die
-        // Legende im Balken weist es deshalb getrennt aus.
+        // What sits in the bin still counts against the storage, so the
+        // legend in the bar shows it separately.
         $binBytes = (int) File::whereIn('pond_id', $pondIds)
             ->onlyTrashed()
             ->sum('size');
 
-        // Speicher je Pond, absteigend — die Liste neben dem Diagramm.
+        // Storage per pond, descending — the list next to the chart.
         $storageByPond = $ponds
             ->map(fn ($pond) => [
                 'name' => $pond->name,
@@ -251,8 +250,8 @@ class DashboardController extends Controller
                 return $item->pond_id.'_'.Carbon::parse($item->date)->format('Y-m-d');
             });
 
-        // Zwei Sichten auf dieselben Zahlen: je Pond für die Linien, in
-        // Summe für die Balken, die das App-Design zeigt.
+        // Two views on the same numbers: per pond for the lines, summed up
+        // for the bars.
         $downloadChartData = [];
         $downloadsPerDay = [];
         $downloadsInRange = 0;
@@ -263,8 +262,6 @@ class DashboardController extends Controller
 
             foreach ($ponds as $pond) {
                 $key = $pond->id.'_'.$date;
-                // Vorher stand hier $record statt $records — die Abfrage lief,
-                // das Diagramm blieb aber immer auf null stehen.
                 $count = isset($records[$key])
                     ? (int) $records[$key]->first()->download_count
                     : 0;

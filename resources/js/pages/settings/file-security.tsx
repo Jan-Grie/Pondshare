@@ -198,10 +198,9 @@ export default function FileSecurity({
     const uploaderName = (file: SecurityFile) =>
         file.user?.name ?? file.uploaded_by ?? '—';
 
-    // Das Banner traegt die Lage der Installation: rot, sobald etwas
-    // gefunden wurde, gelb, wenn Pruefungen fehlgeschlagen sind, sonst
-    // gruen. Nur auf "infiziert" zu schauen hiesse, 66 misslungene
-    // Pruefungen gruen zu melden.
+    // The banner carries the state of the installation: red as soon as
+    // something was found, yellow when scans failed, green otherwise.
+    // Looking at "infected" alone would report 66 failed scans as green.
     const lage: 'fehler' | 'warnung' | 'erfolg' =
         counts.infected > 0
             ? 'fehler'
@@ -329,7 +328,7 @@ export default function FileSecurity({
                 </Badge>
             </div>
 
-            {/* Kennzahlen */}
+            {/* Metrics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <StatCard
                     label={t('file_security.summary_infected')}
@@ -351,7 +350,7 @@ export default function FileSecurity({
                 />
             </div>
 
-            {/* Tabelle */}
+            {/* Table */}
             <Card className="gap-0 overflow-hidden py-0">
                 <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="inline-flex w-fit items-center rounded-md bg-muted p-1">

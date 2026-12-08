@@ -95,7 +95,7 @@ interface Props {
 
 type Filter = 'aktiv' | 'abgelaufen' | 'alle';
 
-/** "pondshare.example/s/k7Qm…" statt der vollen Adresse mit Schema. */
+/** "pondshare.example/s/k7Qm…" instead of the full address with scheme. */
 function kurzeAdresse(url: string): string {
     const ohneSchema = url.replace(/^https?:\/\//, '');
 
@@ -133,8 +133,8 @@ export default function PondLinksTable({
 
         setGlobalFilter(gesucht);
 
-        // Wird ein bestimmter Link angesteuert, darf ihn der Reiter nicht
-        // verstecken, bloss weil er abgelaufen ist.
+        // When a specific link is addressed, the tab must not hide it just
+        // because it has expired.
         if (gesucht) {
             setFilter('alle');
         }
@@ -544,7 +544,7 @@ export default function PondLinksTable({
                 </div>
             </Card>
 
-            {/* Hinweis aus dem App-Design: Empfaenger brauchen kein Konto. */}
+            {/* A note that recipients need no account. */}
             <div className="flex items-start gap-3 rounded-lg bg-muted p-5">
                 <LinkIcon className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />
                 <div className="space-y-1">

@@ -1,17 +1,16 @@
 /**
- * Dateien aus einem Drop-Event einsammeln — inklusive ganzer Ordner.
+ * Collects the files from a drop event, whole folders included.
  *
- * Warum nicht die Standardimplementierung von react-dropzone?
+ * Why not the default implementation of react-dropzone?
  *
- * Die `DataTransferItem`-Objekte eines Drop-Events sind nur gültig, solange
- * der Event-Handler läuft. react-dropzone ruft `getFilesFromEvent` zwar auf,
- * durchläuft Verzeichnisse danach aber asynchron — bei verschachtelten
- * Ordnern sind die Einträge dann bereits ungültig und es kommt nichts an.
- * Still, ohne Fehler.
+ * The `DataTransferItem` objects of a drop event are only valid while the
+ * event handler runs. react-dropzone does call `getFilesFromEvent`, but
+ * walks directories asynchronously afterwards — with nested folders the
+ * entries are already invalid by then and nothing arrives, silently.
  *
- * Deshalb werden hier die `FileSystemEntry`-Objekte **synchron** eingesammelt,
- * bevor irgendetwas awaited wird. Die Einträge selbst bleiben danach gültig
- * und lassen sich in Ruhe durchlaufen.
+ * The `FileSystemEntry` objects are therefore collected **synchronously**
+ * here, before anything is awaited. The entries themselves stay valid and
+ * can be walked at leisure.
  */
 
 interface FsEntry {
@@ -28,13 +27,13 @@ interface FsEntry {
     };
 }
 
-/** Setzt `path` auf der Datei, damit die aufrufende Seite den Ordner kennt. */
+/** Sets `path` on the file so the caller knows the folder. */
 function withPath(file: File, path: string): File {
     try {
         Object.defineProperty(file, 'path', { value: path, writable: false });
     } catch {
-        // Manche Browser erlauben das nicht — dann bleibt der Pfad leer und
-        // die Datei landet in der Wurzel des Ponds.
+        // Some browsers do not allow this; the path then stays empty and
+        // the file lands in the root of the pond.
     }
     return file;
 }
@@ -50,12 +49,11 @@ function readFile(entry: FsEntry): Promise<File | null> {
 }
 
 /**
- * Ein Verzeichnis vollständig auslesen.
+ * Reads a directory completely.
  *
- * `readEntries` liefert pro Aufruf höchstens 100 Einträge — bei grösseren
- * Ordnern muss so lange nachgefordert werden, bis ein leeres Ergebnis kommt.
- * Das wird regelmässig übersehen und führt zu stillschweigend
- * abgeschnittenen Uploads.
+ * `readEntries` returns at most 100 entries per call, so larger folders
+ * have to be requested again until an empty result comes back. Missing
+ * that leads to silently truncated uploads.
  */
 function readDirectory(entry: FsEntry): Promise<FsEntry[]> {
     return new Promise((resolve) => {
@@ -96,12 +94,12 @@ async function walk(entry: FsEntry, out: File[]): Promise<void> {
 export async function filesFromDropEvent(event: any): Promise<File[]> {
     const dt = event?.dataTransfer;
 
-    // Kein Drop, sondern eine Auswahl über ein <input type="file">
+    // Not a drop but a selection through an <input type="file">
     if (!dt) {
         return Array.from(event?.target?.files ?? []);
     }
 
-    // SYNCHRON einsammeln — danach darf awaited werden.
+    // Collect SYNCHRONOUSLY — awaiting is allowed afterwards.
     const entries: FsEntry[] = [];
 
     if (dt.items) {
@@ -113,7 +111,7 @@ export async function filesFromDropEvent(event: any): Promise<File[]> {
         }
     }
 
-    // Browser ohne Entry-API: wenigstens die flachen Dateien übernehmen.
+    // Browsers without the entry API: at least take the flat files.
     if (entries.length === 0) {
         return Array.from(dt.files ?? []);
     }

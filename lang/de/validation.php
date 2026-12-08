@@ -1,6 +1,6 @@
 <?php
 
-// Erzeugt aus lang/en/validation.php. Siehe tools/i18n/.
+// Generated from lang/en/validation.php. See tools/i18n/.
 
 return [
     'accepted' => ':attribute muss angenommen werden.',

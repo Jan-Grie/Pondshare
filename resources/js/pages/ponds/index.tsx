@@ -277,7 +277,7 @@ export default function MyPonds() {
 
             <Card className="gap-0 overflow-hidden py-0">
                 <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                    {/* Segmentschalter wie im App-Design */}
+                    {/* Segmented switch */}
                     <div className="inline-flex w-fit items-center rounded-md bg-muted p-1">
                         {filterKnoepfe.map((knopf) => (
                             <button

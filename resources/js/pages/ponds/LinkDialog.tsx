@@ -37,7 +37,7 @@ import type { PondLink } from '@/pages/ponds/PondLinksTable';
 
 interface Props {
     pondId: number;
-    /** Ohne link: Anlegen. Mit link: Bearbeiten. */
+    /** Without link: create. With link: edit. */
     link?: PondLink;
     forcePasswordForLinks: boolean;
     forceExpirationDate: boolean;
@@ -47,13 +47,13 @@ interface Props {
 }
 
 /**
- * Erzeugt ein Passwort aus dem Zeichenvorrat.
+ * Generates a password from the alphabet below.
  *
- * Nutzt crypto.getRandomValues statt Math.random — letzteres ist nicht für
- * Sicherheitszwecke gedacht und bei bekanntem Startwert vorhersagbar.
+ * Uses crypto.getRandomValues rather than Math.random, which is not meant
+ * for security purposes.
  *
- * Ohne leicht verwechselbare Zeichen (0/O, 1/l/I), weil das Passwort oft
- * abgetippt oder vorgelesen wird.
+ * Without characters that are easily confused (0/O, 1/l/I), because the
+ * password is often typed off or read out.
  */
 function generatePassword(length = 20): string {
     const alphabet =
@@ -65,11 +65,11 @@ function generatePassword(length = 20): string {
 }
 
 /**
- * Ein Fähigkeits-Schalter.
+ * One capability toggle.
  *
- * Bewusst ausserhalb von LinkDialog definiert: Eine im Rumpf definierte
- * Komponente gilt React bei jedem Render als neuer Typ, der Teilbaum wird
- * dann neu eingehaengt und das Eingabefeld verliert den Fokus.
+ * Defined outside LinkDialog on purpose: a component defined in the body
+ * counts as a new type on every render, so the subtree is remounted and
+ * the input loses focus.
  */
 const CapabilityToggle = ({
     checked,
@@ -131,8 +131,8 @@ export default function LinkDialog({
     const [copied, setCopied] = React.useState(false);
     const [removePassword, setRemovePassword] = React.useState(false);
 
-    // Pflicht nur beim Anlegen, oder wenn der Link noch keines hat. Beim
-    // Bearbeiten heisst leer: unverändert lassen.
+    // Required only when creating, or when the link has none yet. While
+    // editing, empty means leave unchanged.
     const passwordRequired =
         forcePasswordForLinks && !(isEdit && link?.has_password);
 
@@ -153,8 +153,8 @@ export default function LinkDialog({
         link?.expires_at ? String(link.expires_at).slice(0, 10) : '',
     );
 
-    // Empfänger. Bestehende werden übernommen; wer entfernt wird, wird
-    // serverseitig gesperrt statt gelöscht.
+    // Recipients. Existing ones are taken over; whoever is removed is
+    // revoked on the server rather than deleted.
     const [recipients, setRecipients] = React.useState<RecipientDraft[]>(
         (link?.recipients ?? [])
             .filter((r) => !r.revoked)
@@ -187,7 +187,7 @@ export default function LinkDialog({
         if (!o) reset();
     };
 
-    // Mindestens eine Fähigkeit — sonst wäre der Link wirkungslos.
+    // At least one capability — otherwise the link would do nothing.
     const noCapability = !canDownload && !canUpload;
 
     const maxDate = React.useMemo(() => {
@@ -281,7 +281,7 @@ export default function LinkDialog({
                             )}
                         </div>
 
-                        {/* Fähigkeiten */}
+                        {/* Capabilities */}
                         <div className="grid gap-2">
                             <Label>
                                 {t('ponds:details.links.field_capabilities')}
@@ -321,7 +321,7 @@ export default function LinkDialog({
                             )}
                         </div>
 
-                        {/* Passwort */}
+                        {/* Password */}
                         <div className="grid gap-2">
                             <Label htmlFor="link_password">
                                 {t('ponds:details.links.field_password')}
@@ -449,7 +449,7 @@ export default function LinkDialog({
                                 )}
                         </div>
 
-                        {/* Empfänger */}
+                        {/* Recipients */}
                         <LinkRecipientsField
                             value={recipients}
                             onChange={setRecipients}
@@ -463,7 +463,7 @@ export default function LinkDialog({
                             onSendMailsChange={setSendMails}
                         />
 
-                        {/* Ablauf */}
+                        {/* Expiry */}
                         <div className="grid gap-2">
                             <Label htmlFor="link_expires">
                                 {t('ponds:details.links.field_expires')}

@@ -50,26 +50,25 @@ class File extends Model
     }
 
     // ------------------------------------------------------------------
-    // Ordnerstruktur
+    // Folder structure
     // ------------------------------------------------------------------
 
     /**
-     * Bereinigt einen vom Client gelieferten Ordnerpfad.
+     * Sanitises a folder path delivered by the client.
      *
-     * Der Wert landet als Eintragsname im ZIP-Archiv. Ein Eintrag wie
-     * "../../.ssh/authorized_keys" würde beim Entpacken ausserhalb des
-     * Zielordners schreiben — bekannt als Zip Slip. Deshalb:
+     * The value ends up as the entry name in the ZIP archive. An entry like
+     * "../../.ssh/authorized_keys" would write outside the target folder
+     * when unpacked, known as Zip Slip. Hence:
      *
-     *   - Backslashes zu Schrägstrichen (Windows-Clients)
-     *   - Nullbytes und Steuerzeichen raus
-     *   - ".." und "." als Segmente verwerfen
-     *   - führende und doppelte Schrägstriche entfernen
-     *   - Laufwerksbuchstaben (C:) verwerfen
-     *   - Länge begrenzen
+     *   - backslashes to slashes (Windows clients)
+     *   - null bytes and control characters out
+     *   - ".." and "." discarded as segments
+     *   - leading and doubled slashes removed
+     *   - drive letters (C:) discarded
+     *   - length limited
      *
-     * Rückgabe ist entweder null (Datei liegt direkt im Pond) oder ein
-     * Pfad ohne führenden und mit abschliessendem Schrägstrich,
-     * z. B. "assets/logos/".
+     * Returns either null (the file sits directly in the pond) or a path
+     * without a leading and with a trailing slash, e.g. "assets/logos/".
      */
     public static function sanitizeRelativePath(?string $raw): ?string
     {
@@ -77,7 +76,7 @@ class File extends Model
             return null;
         }
 
-        // Steuerzeichen und Nullbytes entfernen, Backslashes vereinheitlichen
+        // Remove control characters and null bytes, unify backslashes.
         $path = str_replace('\\', '/', $raw);
         $path = preg_replace('/[\x00-\x1F\x7F]/u', '', $path) ?? '';
 
@@ -86,14 +85,14 @@ class File extends Model
         foreach (explode('/', $path) as $segment) {
             $segment = trim($segment);
 
-            // Leere Segmente, "." und ".." fallen weg. ".." wird bewusst
-            // NICHT als "eine Ebene hoch" interpretiert, sondern verworfen —
-            // ein hochgeladener Pfad darf den Pond nie verlassen.
+            // Empty segments, "." and ".." fall away. ".." is explicitly
+            // NOT read as "one level up" but discarded — an uploaded path
+            // must never leave the pond.
             if ($segment === '' || $segment === '.' || $segment === '..') {
                 continue;
             }
 
-            // Laufwerksbuchstaben von Windows-Clients ("C:")
+            // Drive letters from Windows clients ("C:")
             if (preg_match('/^[a-zA-Z]:$/', $segment)) {
                 continue;
             }
@@ -107,7 +106,7 @@ class File extends Model
 
         $clean = implode('/', $segments);
 
-        // Spaltenlänge ist 1024; grosszügig darunter bleiben.
+        // The column holds 1024; stay well below that.
         if (mb_strlen($clean) > 900) {
             return null;
         }
@@ -115,17 +114,13 @@ class File extends Model
         return $clean.'/';
     }
 
-    /**
-     * Pfad samt Dateiname — der Eintragsname im ZIP-Archiv.
-     */
+    /** Path including the file name — the entry name in the ZIP archive. */
     public function archivePath(): string
     {
         return ($this->relative_path ?? '').$this->name.'.'.$this->extension;
     }
 
-    /**
-     * Ordner, in dem die Datei liegt. Leerstring heisst: direkt im Pond.
-     */
+    /** Folder the file sits in; an empty string means the pond root. */
     public function folder(): string
     {
         return rtrim($this->relative_path ?? '', '/');

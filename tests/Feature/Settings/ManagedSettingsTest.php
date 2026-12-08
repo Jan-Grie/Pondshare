@@ -6,11 +6,11 @@ use App\Services\ManagedSettings;
 use Illuminate\Support\Facades\Crypt;
 
 /**
- * Einstellungen, die aus der Datenbank kommen duerfen.
+ * Settings that may come from the database.
  *
- * Hier haengt eine Rangfolge dran — Riegel, Datenbank, Umgebung, Vorgabe —
- * und bei Rangfolgen irrt man sich lautlos: Es kommt immer irgendein Wert
- * heraus, nur eben der falsche.
+ * There is an order of precedence behind this — lock, database,
+ * environment, default — and with an order of precedence a mistake stays
+ * quiet: some value always comes out, just the wrong one.
  */
 function dienst(): ManagedSettings
 {
@@ -18,7 +18,7 @@ function dienst(): ManagedSettings
 }
 
 // -----------------------------------------------------------------------
-// Rangfolge
+// Order of precedence
 // -----------------------------------------------------------------------
 
 test('without anything stored the default applies', function () {
@@ -26,8 +26,8 @@ test('without anything stored the default applies', function () {
     expect(dienst()->wert('mail', 'mail_from_name'))->toBe('Pondshare');
 });
 
-// MAIL_MAILER steht in phpunit.xml auf "array", damit im Test nichts
-// hinausgeht. Genau das muss die Rangfolge auch durchreichen.
+// MAIL_MAILER is set to "array" in phpunit.xml so no mail leaves during
+// tests. The order of precedence has to pass exactly that through.
 test('the environment wins when nothing is stored', function () {
     expect(dienst()->wert('mail', 'mail_mailer'))->toBe('array');
 });
@@ -43,8 +43,8 @@ test('an empty field does not overwrite the configuration', function () {
 
     dienst()->anwenden();
 
-    // mail_host ist nirgends gesetzt — die Vorgabe aus der
-    // Konfigurationsdatei muss stehen bleiben, nicht auf null fallen.
+    // mail_host is set nowhere — the default from the configuration file
+    // has to stay instead of falling back to null.
     expect(config('mail.mailers.smtp.host'))->toBe('aus-der-datei.example.com');
 });
 
@@ -61,7 +61,7 @@ test('what is stored lands in the configuration', function () {
 });
 
 // -----------------------------------------------------------------------
-// Der Riegel
+// The lock
 // -----------------------------------------------------------------------
 
 test('a locked area ignores what is stored', function () {
@@ -69,7 +69,7 @@ test('a locked area ignores what is stored', function () {
 
     config(['managed.locked' => ['mail']]);
 
-    // Frischer Dienst, damit nichts aus dem Gedaechtnis kommt.
+    // A fresh service so nothing comes from memory.
     $neu = new ManagedSettings;
 
     expect($neu->gesperrt('mail'))->toBeTrue();
@@ -94,7 +94,7 @@ test('the endpoint refuses a locked area', function () {
 });
 
 // -----------------------------------------------------------------------
-// Geheimnisse
+// Secrets
 // -----------------------------------------------------------------------
 
 test('a secret is stored encrypted', function () {
@@ -108,7 +108,7 @@ test('a secret is stored encrypted', function () {
     expect(dienst()->wert('mail', 'mail_password'))->toBe('offenes-geheimnis');
 });
 
-// Sonst muesste man bei jeder Aenderung am Host das Passwort neu eintippen.
+// Otherwise the password would have to be typed again on every change.
 test('an empty secret keeps the stored one', function () {
     dienst()->speichern('mail', ['mail_password' => 'bleibt-stehen']);
     dienst()->speichern('mail', ['mail_password' => '', 'mail_host' => 'neu.example.com']);
@@ -129,7 +129,7 @@ test('a secret never reaches the browser', function () {
 });
 
 // -----------------------------------------------------------------------
-// Zugang
+// Access
 // -----------------------------------------------------------------------
 
 test('only an administrator may change these', function () {
@@ -154,20 +154,19 @@ test('the settings page carries the area', function () {
 });
 
 // -----------------------------------------------------------------------
-// Die uebrigen Bereiche
+// The remaining groups
 // -----------------------------------------------------------------------
 
-// Genau der Weg, der heute von Hand schiefging: Zugangsdaten eintragen,
-// Knopf erscheint.
+// Credentials go in, the button appears.
 test('google credentials from the database light up the button', function () {
     dienst()->speichern('sso', [
         'google_client_id' => 'id-aus-der-datenbank',
         'google_client_secret' => 'geheim',
     ]);
 
-    // In der Anwendung bootet jede Anfrage die Provider neu, die Werte
-    // greifen also ab dem naechsten Aufruf. Im Test bleibt dieselbe
-    // Anwendung stehen — deshalb hier von Hand.
+    // In the application every request boots the providers again, so the
+    // values apply from the next call. In the test the same application
+    // stays up, hence by hand here.
     dienst()->anwenden();
 
     $props = $this->get(route('login'))->viewData('page')['props'];
@@ -175,11 +174,11 @@ test('google credentials from the database light up the button', function () {
     expect($props['socialProviders']['google'])->toBeTrue();
 });
 
-// Die Rueckkehradresse von Hand einzutippen war die Fehlerquelle — jede
-// Abweichung quittiert Google mit redirect_uri_mismatch.
+// Typing the callback address by hand was the source of errors — any
+// deviation is answered by Google with redirect_uri_mismatch.
 test('the redirect uri comes from the installation address', function () {
-    // Der Provider hat beim Hochfahren schon einmal abgeleitet; fuer die
-    // Probe muss das Feld wieder leer sein.
+    // The provider derived it once while booting; for this check the field
+    // has to be empty again.
     config([
         'app.url' => 'https://share.example.com/',
         'services.google.redirect' => null,
@@ -218,8 +217,7 @@ test('the virus scanner can be switched from the database', function () {
     expect(config('clamav.socket'))->toBe('tcp://scanner.example.com:3310');
 });
 
-// Stand bis Dezember 2026 fest auf 'de', egal wie die Installation
-// eingestellt war.
+// A new account has to follow the language of the installation.
 test('a new account follows the configured language', function () {
     dienst()->speichern('locale', ['default_locale' => 'nl']);
     dienst()->anwenden();
@@ -271,9 +269,9 @@ test('a nonsensical value is refused', function () {
 // Mail-Schema
 // -----------------------------------------------------------------------
 
-// Symfony Mailer kennt fuer den smtp-Transport genau zwei Schemata. Stand
-// hier "tls" — der alte Name aus Laravel 10 —, scheiterte jeder Versand
-// mit: The "tls" scheme is not supported.
+// Symfony Mailer knows exactly two schemes for the smtp transport. With
+// "tls" — the old name from Laravel 10 — every send fails with:
+// The "tls" scheme is not supported.
 test('the offered mail schemes are ones the mailer accepts', function () {
     $erlaubt = ['smtp', 'smtps'];
     $angeboten = config('managed.groups.mail.fields.mail_scheme.options');
@@ -290,7 +288,7 @@ test('what lands in the configuration is a valid scheme', function () {
     expect(config('mail.mailers.smtp.scheme'))->toBeIn(['smtp', 'smtps']);
 });
 
-// Ein alter, gespeicherter Wert darf nicht stehen bleiben.
+// An old stored value must not stay.
 test('a stored tls is migrated to smtp', function () {
     SystemSetting::updateOrCreate(['key' => 'mail_scheme'], ['value' => 'tls']);
 

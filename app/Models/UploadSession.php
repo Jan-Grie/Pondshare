@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Eine laufende, stückweise Übertragung.
+ * A running chunked transfer.
  *
- * Die Stücke werden fortlaufend an eine Teildatei angehängt. Der Client
- * meldet bei jedem Stück, an welchem Offset es ansetzt; weicht der vom
- * Serverstand ab, lehnt der Server ab und nennt den richtigen Offset.
- * Damit sind Wiederholungen und Abbrüche gleichermassen abgedeckt.
+ * The chunks are appended to a part file one after another. With every
+ * chunk the client reports the offset it starts at; if that differs from
+ * the server's state, the server rejects it and names the correct offset.
+ * That covers retries and aborts alike.
  */
 class UploadSession extends Model
 {
@@ -21,7 +21,7 @@ class UploadSession extends Model
 
     public const STATUS_COMPLETED = 'completed';
 
-    /** Teildateien, die so lange nicht angefasst wurden, gelten als verwaist. */
+    /** Part files untouched for this long count as orphaned. */
     public const LIFETIME_HOURS = 24;
 
     protected $fillable = [
@@ -71,10 +71,10 @@ class UploadSession extends Model
     }
 
     /**
-     * Ablageort der Teildatei.
+     * Where the part file is stored.
      *
-     * Liegt bewusst ausserhalb von ponds/, damit halbfertige Übertragungen
-     * nie mit echten Pond-Dateien verwechselt werden.
+     * Outside ponds/ on purpose, so half-finished transfers are never
+     * mistaken for real pond files.
      */
     public function partPath(): string
     {
@@ -87,10 +87,10 @@ class UploadSession extends Model
     }
 
     /**
-     * Tatsächliche Grösse der Teildatei.
+     * Actual size of the part file.
      *
-     * Massgeblich ist diese, nicht received_bytes — der Zähler könnte
-     * theoretisch von der Datei abweichen.
+     * This one decides, not received_bytes — the counter could in theory
+     * differ from the file.
      */
     public function partSize(): int
     {
@@ -109,9 +109,7 @@ class UploadSession extends Model
         return $this->expires_at !== null && $this->expires_at->isPast();
     }
 
-    /**
-     * Teildatei und Sitzung entfernen.
-     */
+    /** Removes part file and session. */
     public function discard(): void
     {
         Storage::disk('local')->delete($this->partPath());

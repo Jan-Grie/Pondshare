@@ -40,9 +40,8 @@ export default function DeleteUser({ user }: DeleteUserProps) {
                 title={t('delete_account.title')}
                 description={t('delete_account.description')}
             />
-            {/* Linie statt Flaeche: die Statusfarbe setzt hier einen Akzent,
-                sie fuellt keinen Block. Satte Flaechen kennt die Palette
-                nur als kleine Pille. */}
+            {/* A line rather than a surface: the status colour sets an
+                accent here, it does not fill a block. */}
             <div className="space-y-4 rounded-lg border border-fehler/40 bg-card p-5">
                 <div className="flex items-start gap-3">
                     <TriangleAlertIcon className="mt-0.5 size-[18px] shrink-0 text-fehler" />

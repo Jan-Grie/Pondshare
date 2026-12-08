@@ -30,9 +30,9 @@ Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(f
     Route::get('/files/{file}/download', [PondFileController::class, 'download'])->name('files.download');
     Route::get('/ponds/{pond}/download-zip', [PondFileController::class, 'downloadZip'])->name('ponds.downloadZip');
 
-    // --- Stueckweiser Upload ---------------------------------------------
-    // Grosse Dateien werden in Stuecken uebertragen; bricht die Verbindung
-    // ab, wird am letzten bestaetigten Offset fortgesetzt.
+    // --- Chunked upload ---------------------------------------------------
+    // Large files are transferred in chunks; if the connection breaks, the
+    // transfer continues at the last confirmed offset.
 
     Route::post('/ponds/{pond}/uploads', [ChunkedUploadController::class, 'beginForPond'])
         ->name('ponds.uploads.begin');
@@ -50,8 +50,8 @@ Route::middleware(['auth', 'verified', 'password.change', 'activated'])->group(f
         ->name('uploads.abort');
 
     // --- Links -----------------------------------------------------------
-    // Seit der Zusammenführung gibt es eine Route-Gruppe statt zweier.
-    // Was ein Link darf, steht in can_download / can_upload.
+    // One route group instead of two. What a link may do is stored in
+    // can_download / can_upload.
 
     Route::post('/ponds/{pond}/links', [LinkController::class, 'store'])
         ->name('ponds.links.store');

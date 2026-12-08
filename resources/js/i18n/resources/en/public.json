@@ -23,6 +23,7 @@
             "download_selected": "Download selected files ({{count}}) as ZIP",
             "download_all": "Download all files as ZIP",
             "from": "From {{name}}",
+            "from_company": "From {{company}} · {{name}}",
             "all_scanned": "All files scanned for viruses",
             "selected_count": "{{count}} of {{total}} selected",
             "download_selection": "Download selection",

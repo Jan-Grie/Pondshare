@@ -115,9 +115,9 @@ export function SearchCommand({ className }: SearchCommandProps) {
 
     return (
         <div className={className}>
-            {/* Auf breiten Schirmen zeigt das App-Design ein Suchfeld mit dem
-                Kuerzel ⌘K, auf schmalen bleibt nur die Lupe. Beides oeffnet
-                denselben Dialog. */}
+            {/* On wide screens a search field with the ⌘K shortcut, on
+                narrow ones only the magnifier. Both open the same
+                dialog. */}
             <button
                 type="button"
                 onClick={() => setOpen(true)}

@@ -13,8 +13,8 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('type', 64);
             $table->string('description');
-            // jsonb statt json: nur jsonb ist auf Postgres mit GIN indizierbar.
-            // Auf MySQL/SQLite bildet Laravel beides identisch ab.
+            // jsonb rather than json: only jsonb can be indexed with GIN on
+            // Postgres. On MySQL/SQLite Laravel maps both the same way.
             $table->jsonb('metadata')->nullable();
             $table->timestamps();
         });

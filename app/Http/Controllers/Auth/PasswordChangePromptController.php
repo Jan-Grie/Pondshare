@@ -20,7 +20,7 @@ class PasswordChangePromptController extends Controller
             ]);
         }
 
-        // Wenn Flag false, weiterleiten
+        // Flag not set: move on.
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

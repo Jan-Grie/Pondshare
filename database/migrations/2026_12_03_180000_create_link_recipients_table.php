@@ -5,16 +5,15 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Empfänger eines Links, jeder mit eigener Adresse.
+ * Recipients of a link, each with an address of their own.
  *
- * Trägt man an einem Link Empfänger ein, bekommt jeder seinen eigenen Token
- * und damit eine eigene URL. Das liefert Zuordnung ohne Formular — wer den
- * Token benutzt, ist bekannt — und erlaubt, einzelne Zugänge zu sperren,
- * ohne die anderen zu brechen.
+ * With recipients listed on a link, everybody gets their own token and
+ * therefore their own URL. That gives attribution without a form — whoever
+ * uses the token is known — and allows single accesses to be revoked
+ * without breaking the others.
  *
- * Der allgemeine Link bleibt daneben gültig (bewusste Entscheidung): Er ist
- * nützlich, wenn dieselben Dateien zusätzlich in einen Chat sollen. Er trägt
- * dann allerdings keine Zuordnung.
+ * The general link stays valid alongside them, which is useful when the
+ * same files should also go into a chat. It carries no attribution.
  */
 return new class extends Migration
 {
@@ -28,22 +27,22 @@ return new class extends Migration
             $table->string('email');
             $table->string('name')->nullable();
 
-            // Eigene, unvorhersagbare Adresse für diesen Empfänger.
+            // Unpredictable address of its own for this recipient.
             $table->string('token', 64)->unique();
 
-            // Wann die Einladung rausging. Null heisst: noch nicht versendet.
+            // When the invitation went out. Null means: not sent yet.
             $table->timestamp('sent_at')->nullable();
 
-            // Wann zuletzt geöffnet — die Sichtbarkeit, um die es geht.
+            // When it was last opened — the visibility this is about.
             $table->timestamp('last_opened_at')->nullable();
             $table->unsignedInteger('open_count')->default(0);
 
-            // Gesperrt: Der Token funktioniert nicht mehr, die anderen schon.
+            // Revoked: this token stops working, the others keep working.
             $table->timestamp('revoked_at')->nullable();
 
             $table->timestamps();
 
-            // Dieselbe Adresse soll an einem Link nur einmal stehen.
+            // The same address should appear only once per link.
             $table->unique(['link_id', 'email']);
         });
     }

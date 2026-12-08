@@ -12,16 +12,16 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Das Passwort — in einer eigenen Nachricht, ohne den Link.
+ * The password, in a message of its own, without the link.
  *
- * Bewusst getrennt von der Einladung, damit keine einzelne Nachricht für
- * sich genommen Zugriff gewährt. Deshalb steht hier auch die Adresse des
- * Links **nicht** drin, nur der Name des Ponds zur Zuordnung.
+ * Separate from the invitation so no single message grants access on its
+ * own. The address of the link is therefore **not** in here, only the name
+ * of the pond for context.
  *
- * Einschränkung, die man kennen sollte: Beide Nachrichten gehen an dieselbe
- * Adresse. Gegen jemanden, der das Postfach kontrolliert, hilft die Trennung
- * nicht — wohl aber gegen versehentliches Weiterleiten und gegen Mitlesen
- * einer einzelnen Nachricht. Ein wirklich getrennter Kanal wäre SMS.
+ * A limitation worth knowing: both messages go to the same address. The
+ * separation does not help against somebody controlling the mailbox, but
+ * it does help against accidental forwarding and against one message being
+ * read along the way.
  */
 class LinkPassword extends Mailable implements ShouldQueue
 {
@@ -30,11 +30,11 @@ class LinkPassword extends Mailable implements ShouldQueue
     public function __construct(
         public readonly LinkRecipient $recipient,
         /**
-         * Im Klartext — und nur hier.
+         * In clear text — and only here.
          *
-         * In der Datenbank liegt ausschliesslich der Hash. Versenden lässt
-         * sich das Passwort deshalb nur in dem Moment, in dem es gesetzt
-         * wird; später kennt es niemand mehr, auch der Server nicht.
+         * The database holds the hash alone. The password can therefore
+         * only be sent in the moment it is set; afterwards nobody knows
+         * it, not even the server.
          */
         public readonly string $password,
         public readonly ?string $senderName = null,

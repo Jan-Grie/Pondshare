@@ -42,11 +42,11 @@ interface Props {
 }
 
 /**
- * Ordner-Ansicht für die öffentliche Freigabeseite.
+ * Folder view for the public share page.
  *
- * Teilt sich die Baum-Ableitung mit der internen Ansicht (useFolderTree),
- * bringt aber eine eigene Darstellung mit: Auswahl-Kästchen statt
- * Lösch-Aktionen, und die öffentlichen Download-Routen.
+ * Shares the tree derivation with the internal view (useFolderTree) but
+ * brings a presentation of its own: checkboxes instead of delete actions,
+ * and the public download routes.
  */
 export default function PublicFilesBrowser({
     token,

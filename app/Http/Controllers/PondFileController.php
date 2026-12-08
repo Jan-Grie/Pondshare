@@ -45,16 +45,16 @@ class PondFileController extends Controller
 
         $maxBytes = min($maxUpload, $postMax);
 
-        // Wenn PHP den Upload selbst verworfen hat (Datei groesser als
-        // upload_max_filesize, POST groesser als post_max_size, mehr Dateien
-        // als max_file_uploads), meldet Laravel nur "failed to upload".
-        // Diese Meldung sagt dem Nutzer nicht, woran es lag — deshalb hier
-        // eine eigene, die das Limit benennt.
+        // When PHP discarded the upload itself (file larger than
+        // upload_max_filesize, POST larger than post_max_size, more files
+        // than max_file_uploads), Laravel only reports "failed to upload",
+        // which does not say what went wrong. Hence a message of our own
+        // that names the limit.
         $request->validate(
             [
                 'files.*' => 'required|file|max:'.(int) ($maxBytes / 1024),
-                // Ordnerpfade kommen parallel zu den Dateien, gleiche
-                // Reihenfolge. Leer bedeutet: Datei liegt direkt im Pond.
+                // Folder paths arrive alongside the files, in the same
+                // order. Empty means the file sits directly in the pond.
                 'paths' => 'sometimes|array',
                 'paths.*' => 'nullable|string|max:1024',
             ],
@@ -70,9 +70,8 @@ class PondFileController extends Controller
             ]
         );
 
-        // Ein leerer POST trotz gesendeter Dateien deutet darauf hin, dass
-        // post_max_size ueberschritten wurde — PHP verwirft dann den
-        // gesamten Rumpf, inklusive aller Felder.
+        // An empty POST despite sent files points at post_max_size being
+        // exceeded — PHP then discards the whole body, fields included.
         if ($request->hasHeader('Content-Length')
             && (int) $request->header('Content-Length') > 0
             && empty($request->file('files'))
@@ -96,8 +95,8 @@ class PondFileController extends Controller
             $newBytes += $file->getSize();
         }
 
-        // Reicht das Kontingent? canStore() kennt den Fall "unbegrenzt"
-        // (quota_bytes === null) und entscheidet an einer Stelle.
+        // Is the quota sufficient? canStore() knows the unlimited case
+        // (quota_bytes === null) and decides in one place.
         if (! $user->canStore($newBytes)) {
             return response()->json([
                 'success' => false,
@@ -107,13 +106,13 @@ class PondFileController extends Controller
 
         $saved = [];
 
-        // Vom Client gelieferte Ordnerpfade, nach Index zugeordnet.
+        // Folder paths delivered by the client, matched up by index.
         $rawPaths = $request->input('paths', []);
 
         // Store each file
         foreach ($uploadFiles as $index => $file) {
-            // Der Speicherort bleibt flach — nur die logische Struktur wird
-            // mitgefuehrt. Der Wert kommt vom Client und wird bereinigt.
+            // Storage stays flat, only the logical structure is carried
+            // along. The value comes from the client and is sanitised.
             $relativePath = File::sanitizeRelativePath($rawPaths[$index] ?? null);
 
             $path = $file->store("ponds/{$pond->id}", 'local');
@@ -204,9 +203,8 @@ class PondFileController extends Controller
     {
         $this->authorize('download', $file);
 
-        // Auch angemeldet nicht: Das ZIP liess Funde schon immer weg, der
-        // Einzeldownload nicht — die Oberflaeche verliess sich darauf, dass
-        // niemand die Adresse direkt aufruft.
+        // Not even when signed in: the interface relies on nobody calling
+        // the address directly.
         abort_if($file->scan_status === 'infected', 403, __('This file is infected.'));
 
         $fullPath = Storage::disk('local')->path($file->path);
@@ -223,15 +221,15 @@ class PondFileController extends Controller
     {
         $this->authorize('download', $pond);
 
-        // Optional nur einen Ordner packen. Der Wert kommt vom Client und
-        // wird deshalb durch dieselbe Bereinigung geschickt wie beim Upload.
+        // Optionally pack a single folder. The value comes from the client
+        // and goes through the same sanitising as on upload.
         $folder = File::sanitizeRelativePath($request->query('folder'));
 
         $query = $pond->files()->where('scan_status', '!=', 'infected');
 
         if ($folder !== null) {
-            // Unterordner gehoeren dazu: "assets/" faengt auch
-            // "assets/logos/" ein.
+            // Subfolders belong to it: "assets/" also catches
+            // "assets/logos/".
             $query->where('relative_path', 'like', $folder.'%');
         }
 
@@ -247,8 +245,8 @@ class PondFileController extends Controller
         foreach ($files as $file) {
             $fullPath = Storage::disk('local')->path($file->path);
             if (file_exists($fullPath)) {
-                // Beim Ordner-Download soll das Archiv den Ordner selbst als
-                // Wurzel haben, nicht den ganzen Pfad ab Pond-Wurzel.
+                // For a folder download the archive should have the folder
+                // itself as its root, not the whole path from the pond.
                 $entry = $folder !== null
                     ? substr($file->archivePath(), strlen($folder))
                     : $file->archivePath();

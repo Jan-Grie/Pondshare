@@ -7,15 +7,15 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Räumt abgebrochene Übertragungen auf.
+ * Clears abandoned transfers.
  *
- * Stückweise Uploads hinterlassen Teildateien unter storage/app/chunks.
- * Wird eine Übertragung nicht abgeschlossen — Browser zu, Netz weg, Nutzer
- * hat es sich anders überlegt —, bleibt die Teildatei sonst für immer
- * liegen und belegt Platz, der niemandem zugerechnet wird.
+ * Chunked uploads leave part files under storage/app/chunks. If a transfer
+ * is never completed — browser closed, network gone, somebody changed
+ * their mind — the part file would stay there forever and take up space
+ * that is attributed to nobody.
  *
- * Zwei Schritte: abgelaufene Sitzungen samt Datei entfernen, und danach
- * Teildateien ohne zugehörige Sitzung.
+ * Two steps: remove expired sessions including their file, then part files
+ * without a session.
  */
 class PruneUploadSessions extends Command
 {
@@ -64,11 +64,10 @@ class PruneUploadSessions extends Command
     }
 
     /**
-     * Teildateien ohne Sitzung.
+     * Part files without a session.
      *
-     * Entstehen, wenn ein Sitzungseintrag entfernt wurde, ohne dass die
-     * Datei mitgelöscht wurde — etwa weil der Pond kaskadiert gelöscht
-     * wurde.
+     * They appear when a session record was removed without its file,
+     * for instance because the pond was deleted in a cascade.
      */
     private function pruneOrphanedParts(bool $dryRun): int
     {

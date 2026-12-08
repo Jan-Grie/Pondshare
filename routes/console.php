@@ -11,15 +11,15 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 /**
- * Herzschlag des Zeitplaners.
+ * Heartbeat of the scheduler.
  *
- * Läuft `schedule:work` nicht, hört alles hier Eingetragene lautlos auf:
- * Der Papierkorb wird nicht mehr geleert, misslungene Virenprüfungen nicht
- * wiederholt, der Signaturstand nicht mehr nachgefragt. Nichts davon
- * schlägt fehl — es passiert einfach nichts mehr, und niemand merkt es.
+ * If `schedule:work` is not running, everything registered here stops
+ * quietly: the bin is no longer emptied, failed virus scans are not
+ * retried, the signature state is no longer asked for. None of it fails —
+ * nothing happens any more, and nobody notices.
  *
- * Deshalb hinterlässt der Zeitplaner jede Minute eine Spur. Die
- * Systemverwaltung zeigt sie an und kann so sagen, ob er überhaupt läuft.
+ * The scheduler therefore leaves a trace every minute. The system
+ * management displays it and can say whether it runs at all.
  */
 Schedule::call(function () {
     Cache::put('system.scheduler_heartbeat', now()->toISOString(), now()->addDay());
@@ -41,9 +41,9 @@ Schedule::command('bin:purge')
     ->withoutOverlapping()
     ->onOneServer();
 
-// Abgebrochene stückweise Uploads hinterlassen Teildateien unter
-// storage/app/chunks. Stündlich aufräumen — die Sitzungen laufen nach
-// 24 Stunden Untätigkeit ab, der Lauf selbst ist billig.
+// Abandoned chunked uploads leave part files under storage/app/chunks.
+// Cleared hourly — the sessions expire after 24 hours of inactivity and
+// the run itself is cheap.
 Schedule::command('uploads:prune')
     ->hourly()
     ->withoutOverlapping()

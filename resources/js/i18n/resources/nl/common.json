@@ -93,5 +93,8 @@
         "error_description": "Het ZIP-bestand kon niet worden aangemaakt. Probeer het later opnieuw.",
         "success": "ZIP-download gestart",
         "success_description": "Je ZIP-bestand wordt gedownload."
+    },
+    "upload": {
+        "leave_warning": "Er loopt nog een upload. Als je deze pagina verlaat, gaat hij verloren."
     }
 }

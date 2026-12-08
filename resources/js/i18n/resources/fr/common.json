@@ -93,5 +93,8 @@
         "error_description": "L’archive ZIP n’a pas pu être créée. Veuillez réessayer plus tard.",
         "success": "Téléchargement ZIP démarré",
         "success_description": "Votre archive ZIP est en cours de téléchargement."
+    },
+    "upload": {
+        "leave_warning": "Un téléversement est encore en cours. Si vous quittez cette page, il sera perdu."
     }
 }

@@ -4,23 +4,23 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Gespeicherte Mail-Schemata von tls/ssl auf smtp/smtps umstellen.
+ * Moves stored mail schemes from tls/ssl to smtp/smtps.
  *
- * Die Auswahl in der Oberfläche bot "tls" und "ssl" an — die Namen aus
- * Laravel 10, wo der Schlüssel MAIL_ENCRYPTION hiess. Seit Laravel 11
- * nennt `scheme` das Schema der Verbindung, und Symfony Mailer kennt
- * dafür genau zwei Werte. Alles andere quittiert es beim ersten
- * Sendeversuch mit:
+ * The choice in the interface offered "tls" and "ssl" — the names from
+ * Laravel 10, where the key was called MAIL_ENCRYPTION. Since Laravel 11
+ * `scheme` names the scheme of the connection, and Symfony Mailer knows
+ * exactly two values for it. Anything else is answered on the first send
+ * attempt with:
  *
  *   The "ssl" scheme is not supported; supported schemes for mailer
  *   "smtp" are: "smtp", "smtps".
  *
- * Wer die Einstellung schon gespeichert hat, trägt den falschen Wert in
- * der Datenbank. Ihn nur in der Auswahl zu korrigieren, würde nichts
- * ändern — die Datenbank schlägt die Vorgabe.
+ * Whoever saved the setting already has the wrong value in the database.
+ * Correcting only the choice would change nothing — the database beats the
+ * default.
  *
- *   tls → smtp   (Klartext-Start, dann STARTTLS, üblich auf Port 587)
- *   ssl → smtps  (von der ersten Zeile an verschlüsselt, Port 465)
+ *   tls → smtp   (plain start, then STARTTLS, usually port 587)
+ *   ssl → smtps  (encrypted from the first line, port 465)
  */
 return new class extends Migration
 {
@@ -44,7 +44,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Absichtlich leer: Zurück hiesse, einen Wert einzutragen, den
-        // der Mailversand nicht annimmt.
+        // Deliberately empty: going back would mean storing a value the
+        // mailer does not accept.
     }
 };

@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * Der Rahmen der aeusseren Seiten nach Seite 09 des App-Designs: eine Karte
- * auf Nebel, das Bildzeichen darueber, Titel und Satz mittig, darunter der
- * Inhalt. Ganz unten die Zeile "Sicher geteilt mit Pondshare".
+ * The frame of the outer pages: a card on a muted surface, the mark above
+ * it, title and sentence centred, the content below. At the very bottom
+ * the "shared securely with Pondshare" line.
  */
 export function PublicShell({
     title,

@@ -12,7 +12,7 @@ return [
     'password' => 'Le mot de passe saisi est incorrect.',
     'throttle' => 'Trop de tentatives de connexion. Réessayez dans :seconds secondes.',
 
-    // Anmeldung ueber Google oder Microsoft.
+    // Signing in through Google or Microsoft.
     'social_failed' => 'La connexion a échoué. Veuillez réessayer.',
     'social_no_email' => 'Le fournisseur n’a transmis aucune adresse e-mail. Sans elle, aucun compte ne peut être associé.',
     'social_inactive' => 'Ce compte est désactivé. Contactez un administrateur.',

@@ -15,31 +15,28 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Stückweise Übertragung grosser Dateien.
+ * Chunked transfer of large files, in three steps:
  *
- * Der Ablauf in drei Schritten:
+ *   1. begin()    — open a session, check the quota against the *announced* size
+ *   2. append()   — add a chunk to the part file, check the offset
+ *   3. finish()   — turn the part file into a real file, check the quota
+ *                   against the *actual* size, start the virus scan
  *
- *   1. begin()    — Sitzung anlegen, Quota gegen die *behauptete* Grösse prüfen
- *   2. append()   — Stück an die Teildatei hängen, Offset prüfen
- *   3. finish()   — Teildatei zur echten Datei machen, Quota gegen die
- *                   *tatsächliche* Grösse prüfen, Virenscan anstossen
+ * Without the second quota check the limit could be bypassed by announcing
+ * a small size and then sending more.
  *
- * Die doppelte Quota-Prüfung ist kein Übereifer: Ohne sie liesse sich das
- * Kontingent umgehen, indem beim Start eine kleine Grösse behauptet und
- * anschliessend mehr geschickt wird.
- *
- * Der Virenscan läuft erst in finish(), nie auf einzelnen Stücken — ein
- * halbes Archiv sagt nichts über seinen Inhalt.
+ * The virus scan only runs in finish(), never on single chunks — half an
+ * archive says nothing about its content.
  */
 class ChunkedUploadService
 {
     /**
-     * Sitzung eröffnen.
+     * Opens a session.
      *
      * @param  array{filename:string, size:int, mime_type?:string, relative_path?:string}  $meta
      *
-     * @throws RuntimeException wenn die Datei zu gross ist oder das
-     *                          Kontingent nicht reicht
+     * @throws RuntimeException if the file is too large or the quota is
+     *                          not sufficient
      */
     public function begin(
         Pond $pond,
@@ -62,9 +59,9 @@ class ChunkedUploadService
             ));
         }
 
-        // Quota gegen die behauptete Grösse. Laufende Übertragungen desselben
-        // Nutzers zählen mit, sonst liessen sich mehrere parallele Uploads
-        // starten, die zusammen das Kontingent sprengen.
+        // Quota against the announced size. Running transfers of the same
+        // user count towards it, otherwise several parallel uploads could
+        // exceed the limit together.
         $this->assertQuotaAllows($pond, $userId, $size);
 
         $session = UploadSession::create([
@@ -82,18 +79,19 @@ class ChunkedUploadService
             'expires_at' => now()->addHours(UploadSession::LIFETIME_HOURS),
         ]);
 
-        // Leere Teildatei anlegen, damit append() immer anhängen kann.
+        // Create an empty part file so append() always has something to
+        // write to.
         Storage::disk('local')->put($session->partPath(), '');
 
         return $session;
     }
 
     /**
-     * Ein Stück anhängen.
+     * Appends one chunk.
      *
-     * @return int neuer Offset
+     * @return int the new offset
      *
-     * @throws RuntimeException bei Offset-Abweichung oder Überlauf
+     * @throws RuntimeException on an offset mismatch or an overflow
      */
     public function append(UploadSession $session, UploadedFile $chunk, int $offset): int
     {
@@ -105,13 +103,13 @@ class ChunkedUploadService
             throw new RuntimeException(__('This upload has expired.'));
         }
 
-        // Massgeblich ist die Datei auf der Platte, nicht der Zähler.
+        // The file on disk decides, not the counter.
         $actual = $session->partSize();
 
         if ($offset !== $actual) {
-            // Der Client ist nicht synchron. Statt stillschweigend etwas
-            // Falsches zu schreiben, bekommt er den richtigen Offset genannt
-            // und kann dort fortsetzen.
+            // The client is out of sync. Instead of silently writing
+            // something wrong, it is told the correct offset and can carry
+            // on from there.
             throw new OffsetMismatch($actual);
         }
 
@@ -146,9 +144,9 @@ class ChunkedUploadService
     }
 
     /**
-     * Übertragung abschliessen und die Datei anlegen.
+     * Completes the transfer and creates the file.
      *
-     * @throws RuntimeException wenn unvollständig oder Quota überschritten
+     * @throws RuntimeException if incomplete or over quota
      */
     public function finish(UploadSession $session): File
     {
@@ -165,8 +163,8 @@ class ChunkedUploadService
             ));
         }
 
-        // Zweite Quota-Prüfung, diesmal gegen die tatsächliche Grösse. Die
-        // laufende Sitzung selbst wird dabei nicht mitgezählt.
+        // Second quota check, this time against the actual size. The
+        // running session itself is not counted.
         $this->assertQuotaAllows(
             $session->pond,
             $session->user_id,
@@ -178,8 +176,8 @@ class ChunkedUploadService
         $extension = pathinfo($session->filename, PATHINFO_EXTENSION);
         $basename = pathinfo($session->filename, PATHINFO_FILENAME);
 
-        // Endgültiger Ablageort — flach, wie bei den Einzel-Uploads. Die
-        // Ordnerstruktur steckt in relative_path, nicht im Dateisystem.
+        // Final location, flat: the folder structure lives in
+        // relative_path, not in the file system.
         $finalPath = 'ponds/'.$pond->id.'/'.Str::random(40)
             .($extension !== '' ? '.'.$extension : '');
 
@@ -207,7 +205,7 @@ class ChunkedUploadService
             $session->user_id ? 'owner' : 'external',
         ))->toOthers();
 
-        // Erst jetzt scannen — auf der vollständigen Datei.
+        // Only now scan, on the complete file.
         $scan = FileScan::create(['file_id' => $file->id, 'status' => 'pending']);
         ScanFileWithClamAV::dispatch($file->id, $scan->id)->delay(now()->addSeconds(2));
 
@@ -215,11 +213,11 @@ class ChunkedUploadService
     }
 
     /**
-     * Reicht das Kontingent des Pond-Eigentümers?
+     * Is the pond owner's quota sufficient?
      *
-     * Bemessen wird immer am Eigentümer des Ponds, nicht am Hochladenden —
-     * sonst könnte ein externer Upload das Kontingent umgehen, weil hinter
-     * ihm kein Konto steht.
+     * Always measured against the owner of the pond, never the uploader —
+     * an external upload has no account behind it and could otherwise
+     * bypass the quota.
      */
     private function assertQuotaAllows(
         Pond $pond,
@@ -233,15 +231,15 @@ class ChunkedUploadService
             return;
         }
 
-        // null heisst unbegrenzt (siehe Phase 6.4). 0 bedeutet "nichts
-        // erlaubt" und wird hier bewusst nicht als unbegrenzt gelesen.
+        // null means unlimited; 0 means "nothing allowed" and is not read
+        // as unlimited here.
         if ($owner->quota_bytes === null) {
             return;
         }
 
         $used = $owner->usedQuota();
 
-        // Bereits reservierte, noch laufende Übertragungen mitzählen.
+        // Count transfers that are reserved and still running.
         $reserved = UploadSession::query()
             ->where('status', UploadSession::STATUS_PENDING)
             ->whereHas('pond', fn ($q) => $q->where('user_id', $owner->id))

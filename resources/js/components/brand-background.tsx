@@ -1,16 +1,16 @@
 import { usePage } from '@inertiajs/react';
 
 /**
- * Hintergrundbild der Installation.
+ * Background image of the installation.
  *
- * Liegt hinter dem Inhalt und nur auf den Seiten, die Externe zu sehen
- * bekommen: Anmeldung und Freigabe-Links. In der angemeldeten Oberfläche
- * bleibt es bewusst weg — dort stehen Tabellen und Dialoge, und der
- * Styleguide hält die Arbeitsfläche überwiegend hell und still.
+ * Sits behind the content and only on the pages external people get to
+ * see: sign-in and share links. The signed-in interface leaves it out —
+ * tables and dialogs live there, and the work surface stays light and
+ * quiet.
  *
- * Über dem Bild liegt auf Wunsch ein Schleier in der Hintergrundfarbe. Er
- * hält die Karte lesbar, unabhängig vom hochgeladenen Bild — nimmt einem
- * gestalteten Bild aber die Wirkung. Abschaltbar in den Einstellungen.
+ * On request a veil in the background colour lies over the image. It keeps
+ * the card readable whatever image was uploaded, at the cost of the
+ * image's own effect, and can be switched off in the settings.
  */
 export default function BrandBackground() {
     const { app_background, app_background_veil } = usePage().props as {
@@ -21,11 +21,10 @@ export default function BrandBackground() {
     if (!app_background) return null;
 
     return (
-        // Negative Ebene, damit der Inhalt darüber liegt: Eine positionierte
-        // Ebene auf z-0 zeichnet nach den nicht positionierten Geschwistern
-        // und verdeckte damit die Karte. Dass die Ebene nicht hinter dem
-        // Seitenhintergrund verschwindet, regelt app.css — dort werden html
-        // und body durchsichtig, sobald ein Bild hinterlegt ist.
+        // Negative layer so the content sits above: a positioned layer on
+        // z-0 paints after its non-positioned siblings and would cover the
+        // card. app.css keeps the layer from disappearing behind the page
+        // background — html and body turn transparent once an image is set.
         <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
             <div
                 className="absolute inset-0 bg-cover bg-center"

@@ -71,15 +71,23 @@ interface Installation {
     };
 }
 
+interface UpdateStatus {
+    state: 'current' | 'outdated' | 'unknown' | 'disabled';
+    installed: string | null;
+    latest: string | null;
+    url: string | null;
+}
+
 interface Props {
     installation: Installation;
+    update?: UpdateStatus;
     settings: {
         registration_enabled: boolean;
         restrict_registration_to_domains: boolean;
         sso_auto_provision: boolean;
     };
-    // Bereiche aus config/managed.php. Die Oberflaeche kennt ihre Felder
-    // nicht, sie baut sie aus dem, was der Server mitschickt.
+    // Groups from config/managed.php. The interface does not know their
+    // fields, it builds them from what the server sends.
     managed: Record<string, ManagedGroup>;
     linkSettings: LinkSettings;
     domains: Domain[];
@@ -98,6 +106,7 @@ interface Props {
 
 interface Branding {
     app_name: string;
+    company: string | null;
     logo: string | null;
     background: string | null;
     background_veil: boolean;
@@ -117,6 +126,7 @@ interface Branding {
 
 export default function SystemManagement({
     installation,
+    update,
     settings,
     managed,
     linkSettings,
@@ -144,12 +154,15 @@ export default function SystemManagement({
                             {t('system_management.description')}
                         </p>
                     </div>
-                    <InstallationSection installation={installation} />
+                    <InstallationSection
+                        installation={installation}
+                        update={update}
+                    />
                     <BrandingSection branding={branding} />
                     <RegistrationSection settings={settings} />
                     <LinkSettingsSection linkSettings={linkSettings} />
-                    {/* Fehlt ein Bereich im Verzeichnis, faellt er hier
-                        einfach weg, statt die Seite mitzunehmen. */}
+                    {/* A group missing from the catalogue simply falls away
+                        here instead of taking the page with it. */}
                     {managed.mail && (
                         <ManagedSettingsSection gruppe={managed.mail} />
                     )}
@@ -174,15 +187,16 @@ export default function SystemManagement({
 }
 
 /**
- * Woran man erkennt, ob die Installation gesund ist.
- *
- * Der Zeitplaner steht ganz oben: Laeuft er nicht, hoert alles Geplante
- * lautlos auf — Papierkorb leeren, misslungene Virenpruefungen wiederholen,
- * den Signaturstand nachfragen. Nichts davon schlaegt fehl, es passiert
- * nur nichts mehr. Darunter steht, welcher Stand ueberhaupt laeuft; ohne
- * diese Angabe bleibt bei einer Stoerung nur Raten.
+ * Health of the installation: is the scheduler working, and which version
+ * is running?
  */
-function InstallationSection({ installation }: { installation: Installation }) {
+function InstallationSection({
+    installation,
+    update,
+}: {
+    installation: Installation;
+    update?: UpdateStatus;
+}) {
     const { t, i18n } = useTranslation('settings');
 
     const zeitplanerLaeuft = installation.scheduler.healthy;
@@ -247,9 +261,14 @@ function InstallationSection({ installation }: { installation: Installation }) {
                 <SettingsRow
                     label={t('system_management.installation_version')}
                 >
-                    <span className="ps-zahlen">
-                        {installation.version ?? '—'}
-                        {installation.commit ? ` · ${installation.commit}` : ''}
+                    <span className="flex flex-wrap items-center justify-end gap-2">
+                        <span className="ps-zahlen">
+                            {installation.version ?? '—'}
+                            {installation.commit
+                                ? ` · ${installation.commit}`
+                                : ''}
+                        </span>
+                        <UpdateBadge update={update} />
                     </span>
                 </SettingsRow>
                 <SettingsRow label="PHP">
@@ -269,11 +288,48 @@ function InstallationSection({ installation }: { installation: Installation }) {
 }
 
 /**
- * Erscheinungsbild der Installation.
+ * Whether the running version is the latest published one.
  *
- * Der Abschnitt schickt ein multipart-Formular, weil Logo und Hintergrund
- * Dateien sind. Inertia braucht dafuer POST — ein PATCH mit Dateien kaeme
- * bei PHP leer an.
+ * The answer arrives after the page, so nothing is shown until it does.
+ * A lookup that failed or was switched off stays silent as well.
+ */
+function UpdateBadge({ update }: { update?: UpdateStatus }) {
+    const { t } = useTranslation('settings');
+
+    if (!update) return null;
+
+    if (update.state === 'current') {
+        return (
+            <Badge className="ps-status-erfolg px-2.5 py-1">
+                {t('system_management.version_current')}
+            </Badge>
+        );
+    }
+
+    if (update.state !== 'outdated') return null;
+
+    const badge = (
+        <Badge className="ps-status-warnung px-2.5 py-1">
+            {t('system_management.version_outdated', {
+                version: update.latest,
+            })}
+        </Badge>
+    );
+
+    if (!update.url) return badge;
+
+    return (
+        <a href={update.url} target="_blank" rel="noreferrer noopener">
+            {badge}
+        </a>
+    );
+}
+
+/**
+ * Appearance of the installation.
+ *
+ * The section sends a multipart form because logo and background are
+ * files; Inertia needs POST for that.
  */
 function BrandingSection({ branding }: { branding: Branding }) {
     const { t } = useTranslation('settings');
@@ -291,6 +347,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
     const { data, setData, post, processing, recentlySuccessful, errors } =
         useForm<{
             app_name: string;
+            app_company: string;
             logo: File | null;
             background: File | null;
             background_veil: boolean;
@@ -300,6 +357,7 @@ function BrandingSection({ branding }: { branding: Branding }) {
             reset_color: boolean;
         }>({
             app_name: branding.app_name,
+            app_company: branding.company ?? '',
             logo: null,
             background: null,
             background_veil: branding.background_veil,
@@ -314,8 +372,8 @@ function BrandingSection({ branding }: { branding: Branding }) {
         post('/settings/system/branding', { forceFormData: true });
     }
 
-    // Die Vorschau rechnet nicht nach, sondern zeigt die Werte, die der
-    // Server zuletzt abgeleitet hat. Nach dem Speichern kommen sie frisch.
+    // The preview does not calculate anything, it shows the values the
+    // server derived last. After saving they arrive fresh.
     const gespeicherteFarbe = branding.palette.primary;
     const kontrast = branding.palette.contrast;
     const kontrastReicht = kontrast >= 4.5;
@@ -340,6 +398,22 @@ function BrandingSection({ branding }: { branding: Branding }) {
                         {t('system_management.branding_name_hint')}
                     </p>
                     <InputError message={errors.app_name} />
+                </div>
+
+                <div className="grid gap-2">
+                    <Label htmlFor="app_company">
+                        {t('system_management.branding_company_label')}
+                    </Label>
+                    <Input
+                        id="app_company"
+                        value={data.app_company}
+                        onChange={(e) => setData('app_company', e.target.value)}
+                        className="max-w-sm"
+                    />
+                    <p className="text-small text-muted-foreground">
+                        {t('system_management.branding_company_hint')}
+                    </p>
+                    <InputError message={errors.app_company} />
                 </div>
 
                 <div className="grid gap-2">
@@ -505,9 +579,9 @@ function BrandingSection({ branding }: { branding: Branding }) {
                     <InputError message={errors.primary_color} />
                 </div>
 
-                {/* Vorschau mit den Werten, die der Server abgeleitet hat.
-                    Zeigt zugleich, ob die Schrift auf der Flaeche liest —
-                    manche Farben koennen das schlicht nicht. */}
+                {/* Preview with the values the server derived. It also
+                    shows whether text reads on the surface — some colours
+                    simply cannot carry any. */}
                 <div className="grid gap-2">
                     <Label>{t('system_management.branding_preview')}</Label>
                     <div className="flex items-center gap-3">
@@ -611,9 +685,9 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
                         {t('system_management.restrict_domains_label')}
                     </Label>
                 </div>
-                {/* Eigener Schalter, weil "Registrierung" und "Anmeldung
-                    ueber einen Identitaetsanbieter" zwei verschiedene Fragen
-                    sind. Die erlaubten Domains gelten hier weiter. */}
+                {/* A switch of its own, because "registration" and "signing
+                    in through an identity provider" are two different
+                    questions. The allowed domains still apply here. */}
                 <div className="flex items-start gap-3">
                     <Checkbox
                         id="sso_auto_provision"
@@ -651,17 +725,17 @@ function RegistrationSection({ settings }: { settings: Props['settings'] }) {
 }
 
 /**
- * Testnachricht verschicken.
+ * Sends a test message.
  *
- * Ohne diese Möglichkeit bleibt eine falsche SMTP-Konfiguration unsichtbar:
- * Einladungen laufen über die Queue und scheitern dort still. Der Betreiber
- * erfährt davon erst, wenn ein Kunde sich meldet, dass nichts angekommen ist.
+ * Invitations go through the queue and fail there quietly, so a wrong SMTP
+ * configuration would otherwise stay invisible until a customer reports
+ * that nothing arrived.
  */
 function MailTestSection() {
     const { t } = useTranslation('settings');
     const page = usePage();
-    // Ausdrücklich als string typisiert — ohne das leitet useForm aus einem
-    // any-Wert einen zu tiefen Typ ab und TypeScript bricht ab.
+    // Typed as string explicitly — without that, useForm infers a type
+    // that is too deep from an any value and TypeScript gives up.
     const ownEmail: string = (page.props as any)?.auth?.user?.email ?? '';
     const flash = (page.props as any)?.flash ?? {};
 
@@ -704,8 +778,8 @@ function MailTestSection() {
                 <p className="text-sm text-erfolg">{flash.success}</p>
             )}
 
-            {/* Die eigentliche Fehlermeldung des Mailservers — der Grund,
-                warum diese Funktion ueberhaupt existiert. */}
+            {/* The actual error message of the mail server — the reason
+                this function exists at all. */}
             {flash.error && (
                 <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     {flash.error}

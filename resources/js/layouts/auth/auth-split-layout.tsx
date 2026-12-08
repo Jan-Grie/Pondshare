@@ -22,7 +22,7 @@ export default function AuthSplitLayout({
             <div className="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex dark:border-r">
                 <div className="absolute inset-0 bg-nacht" />
                 <Link href={home()} className="relative z-20">
-                    {/* Weiss auf Nacht - dunkle Darstellung des Logos. */}
+                    {/* White on the dark panel — the dark variant of the logo. */}
                     <AppLogo className="text-lg text-white" />
                 </Link>
                 {quote && (

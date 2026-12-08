@@ -12,10 +12,10 @@ class Pond extends Model
 
     protected $table = 'ponds';
 
-    /** Nur Eigentümer und ausdrücklich eingetragene Personen. */
+    /** Owner and explicitly listed people only. */
     public const VISIBILITY_PRIVATE = 'private';
 
-    /** Jeder Nutzer dieser Installation. */
+    /** Every user of this installation. */
     public const VISIBILITY_TEAM = 'team';
 
     public const VISIBILITIES = [
@@ -44,12 +44,11 @@ class Pond extends Model
     ];
 
     /**
-     * Ponds, auf die ein Nutzer Zugriff hat.
+     * Ponds a user has access to.
      *
-     * Deckt dieselben drei Fälle ab wie PondPolicy::hasReadAccess — Eigentum,
-     * Team-Sichtbarkeit, ausdrücklicher Collaborator-Eintrag. Gedacht für
-     * Abfragen, die eine Liste zurückgeben; die Policy entscheidet weiterhin
-     * über den Zugriff auf den einzelnen Pond.
+     * Covers the same three cases as PondPolicy::hasReadAccess — ownership,
+     * team visibility, explicit collaborator entry. Meant for queries that
+     * return a list; the policy still decides about the single pond.
      */
     public function scopeAccessibleBy($query, User $user)
     {
@@ -60,18 +59,16 @@ class Pond extends Model
         });
     }
 
-    /**
-     * Steht der Pond dem ganzen Team offen?
-     */
+    /** Is the pond open to the whole team? */
     public function isTeamVisible(): bool
     {
         return $this->visibility === self::VISIBILITY_TEAM;
     }
 
     /**
-     * Recht, das Teammitglieder auf einem Team-Pond haben.
+     * Permission team members have on a team pond.
      *
-     * Bei privaten Ponds bedeutungslos.
+     * Meaningless for private ponds.
      */
     public function teamPermission(): string
     {
@@ -93,21 +90,13 @@ class Pond extends Model
         return $this->hasMany(Link::class);
     }
 
-    /**
-     * Links, die einen Download erlauben.
-     *
-     * Ersetzt die frühere shareLinks()-Beziehung.
-     */
+    /** Links that allow a download. */
     public function downloadLinks()
     {
         return $this->hasMany(Link::class)->where('can_download', true);
     }
 
-    /**
-     * Links, die einen Upload erlauben.
-     *
-     * Ersetzt die frühere externalUploadLinks()-Beziehung.
-     */
+    /** Links that allow an upload. */
     public function uploadLinks()
     {
         return $this->hasMany(Link::class)->where('can_upload', true);

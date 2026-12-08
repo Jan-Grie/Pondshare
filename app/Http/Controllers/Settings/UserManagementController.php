@@ -19,10 +19,10 @@ use Inertia\Response;
 class UserManagementController extends Controller
 {
     /**
-     * Eingabe in Gigabyte zu Bytes, oder null bei unbegrenzt.
+     * Converts an input in gigabytes to bytes, or null for unlimited.
      *
-     * 0 im Formular heisst unbegrenzt — in der Datenbank wird das als NULL
-     * abgelegt, weil 0 dort „gar nichts erlaubt" bedeutet.
+     * 0 in the form means unlimited; the database stores that as NULL,
+     * because 0 means "nothing allowed" there.
      */
     private function quotaFromGigabytes($gigabytes): ?int
     {
@@ -87,9 +87,7 @@ class UserManagementController extends Controller
             'quota_bytes' => $this->quotaFromGigabytes($validated['quota_gb']),
             'active' => $validated['active'] ?? true,
             'email_verified_at' => now(),
-            // Stand bis Dezember 2026 fest auf 'de': Ein Konto, das eine
-            // Administratorin anlegte, war immer deutsch, egal wie die
-            // Installation eingestellt war.
+            // The language follows the installation, not a fixed value.
             'locale' => config('pondshare.default_locale'),
             'must_change_password' => true,
         ]);

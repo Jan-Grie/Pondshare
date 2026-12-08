@@ -7,9 +7,8 @@ return [
     | Messages de validation
     |--------------------------------------------------------------------------
     |
-    | Les clés suivent celles de lang/en/validation.php. Fehlt eine Zeile,
-    | greift die Ersatzsprache aus config/app.php — man sieht dann Englisch
-    | mitten im franzoesischen Formular, nicht einen leeren Platz.
+    | The keys follow those of lang/en/validation.php. With a line missing,
+    | the fallback language from config/app.php applies.
     |
     */
 

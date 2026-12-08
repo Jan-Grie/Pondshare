@@ -7,11 +7,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Infizierte Dateien.
+ * Infected files.
  *
- * Der ganze Sinn der Virenpruefung ist, dass ein Fund nicht mehr
- * herauskommt. Die Oberflaeche graut den Knopf aus — das genuegt nicht,
- * denn die Adresse laesst sich auch ohne Knopf aufrufen.
+ * The whole point of the virus scan is that a find does not get out. The
+ * interface greys out the button, which is not enough — the address can be
+ * called without it.
  */
 test('a public link does not hand out an infected file', function () {
     Storage::fake('local');
@@ -33,8 +33,8 @@ test('a public archive leaves infected files out', function () {
     $antwort = $this->get(route('shares.downloadZip', $link->token));
     $antwort->assertOk();
 
-    // Die Antwort ist eine BinaryFileResponse — das Archiv liegt als Datei
-    // vor, nicht als Strom.
+    // The answer is a BinaryFileResponse — the archive exists as a file,
+    // not as a stream.
     $zip = new ZipArchive;
     $zip->open($antwort->baseResponse->getFile()->getPathname());
     $enthalten = [];

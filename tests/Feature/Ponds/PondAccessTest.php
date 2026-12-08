@@ -5,11 +5,11 @@ use App\Models\PondCollaborator;
 use App\Models\User;
 
 /**
- * Wer darf was mit einem Pond?
+ * Who may do what with a pond?
  *
- * Das ist die Stelle, an der ein Fehler am meisten kostet: Ein Pond, den
- * jemand sehen kann, der ihn nicht sehen soll, ist ein Datenleck — und man
- * merkt es nicht, weil nichts abstürzt.
+ * This is where a mistake costs the most: a pond somebody can see who
+ * should not is a data leak, and it goes unnoticed because nothing
+ * crashes.
  */
 function mitarbeiter(Pond $pond, User $user, string $recht = 'read'): void
 {
@@ -66,14 +66,14 @@ test('a team pond is visible to any signed-in user', function () {
 });
 
 // -----------------------------------------------------------------------
-// Loeschen bleibt beim Eigentuemer
+// Deleting stays with the owner
 // -----------------------------------------------------------------------
 
 test('only the owner may delete a pond', function () {
     $owner = User::factory()->create();
     $pond = Pond::factory()->for($owner)->create();
 
-    // Schreibrecht genuegt dafuer ausdruecklich nicht.
+    // Write permission explicitly is not enough for this.
     $schreiber = User::factory()->create();
     mitarbeiter($pond, $schreiber, 'write');
 
@@ -102,7 +102,7 @@ test('a team pond may not be deleted by just anyone', function () {
 });
 
 // -----------------------------------------------------------------------
-// Die Uebersicht zeigt nur, was man sehen darf
+// The overview only shows what may be seen
 // -----------------------------------------------------------------------
 
 test('the pond list leaks nothing', function () {
@@ -127,7 +127,7 @@ test('the pond list leaks nothing', function () {
 });
 
 // -----------------------------------------------------------------------
-// Gesperrte Konten
+// Deactivated accounts
 // -----------------------------------------------------------------------
 
 test('a deactivated account reaches nothing', function () {

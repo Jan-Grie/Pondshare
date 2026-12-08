@@ -1,10 +1,10 @@
 'use client';
 
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import React, { useCallback, useEffect, useState } from 'react';
 
 import AppLayout from '@/layouts/app-layout';
-import { BreadcrumbItem } from '@/types';
+import { BreadcrumbItem, SharedData } from '@/types';
 
 import { useUnloadWarning } from '@/hooks/use-unload-warning';
 import { uploadFileInChunks } from '@/lib/chunked-upload';
@@ -127,7 +127,7 @@ import PondFilesTableSkeleton from './components/files/PondFilesTableSkeleton';
 interface FileItem {
     id: number;
     name: string;
-    /** Ordner innerhalb des Ponds, Leerstring = direkt im Pond. */
+    /** Folder inside the pond; empty string means the pond root. */
     folder?: string;
     human_size: string;
     uploaded_at: string;
@@ -192,12 +192,11 @@ interface PondDetailProps {
 // -----------------------------------------------------------------------------
 
 /**
- * Ordnerpfad einer hochgeladenen Datei.
+ * Folder path of an uploaded file.
  *
- * react-dropzone setzt bei Ordner-Drops `path` ("/ordner/datei.txt"),
- * ein <input webkitdirectory> setzt `webkitRelativePath`
- * ("ordner/datei.txt"). Beide enthalten den Dateinamen am Ende, der hier
- * abgeschnitten wird. Ohne Ordner bleibt ein Leerstring.
+ * On folder drops react-dropzone sets `path` ("/folder/file.txt"), an
+ * <input webkitdirectory> sets `webkitRelativePath` ("folder/file.txt").
+ * Both end with the file name, which is cut off here.
  */
 function folderPathOf(file: File): string {
     const raw = (file as any).path ?? (file as any).webkitRelativePath ?? '';
@@ -216,8 +215,9 @@ export default function PondDetailedPage(props: PondDetailProps) {
 
     const { t } = useTranslation();
 
-    // Die Dateiansicht wird an zwei Stellen gerendert (mit und ohne Deferred),
-    // deshalb einmal definiert statt zweimal geschrieben.
+    const currentUserId = usePage<SharedData>().props.auth?.user?.id ?? null;
+
+    // The file view is rendered in two places, with and without Deferred.
     const deleteFileHandler = (id: number) =>
         router.delete(destroyFile.url(id), {
             preserveScroll: true,
@@ -239,7 +239,6 @@ export default function PondDetailedPage(props: PondDetailProps) {
     // -------------------------------------------------------------------------
     // Files State
     // -------------------------------------------------------------------------
-    // const [files, setFiles] = useState<FileItem[]>(props.files)
     const lastFilesRef = React.useRef<FileItem[] | null>(null);
     if (props.files !== undefined) {
         lastFilesRef.current = props.files;
@@ -257,8 +256,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
     const totalFiles = files.length;
     const totalSizeBytes = files.reduce((sum, f) => sum + f.size, 0);
 
-    // Flache Liste zum schnellen Finden, Ordner-Ansicht zum Durchklicken.
-    // Die Wahl bleibt pro Browser gespeichert.
+    // Flat list for finding things quickly, folder view for browsing. The
+    // choice is remembered per browser.
     const [fileView, setFileView] = useState<'list' | 'folders'>(() => {
         if (typeof window === 'undefined') return 'list';
         return (
@@ -272,8 +271,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
         window.localStorage.setItem('pondshare:fileView', fileView);
     }, [fileView]);
 
-    // Ordner, in dem die Ordner-Ansicht gerade steht. Uploads landen dort,
-    // nicht in der Wurzel — in der Listenansicht bleibt es die Wurzel.
+    // Folder the folder view currently sits in. Uploads land there, not in
+    // the root; the list view always uses the root.
     const [uploadTarget, setUploadTarget] = useState('');
     const effectiveUploadTarget = fileView === 'folders' ? uploadTarget : '';
 
@@ -284,10 +283,29 @@ export default function PondDetailedPage(props: PondDetailProps) {
     }, [showNewFilesBanner]);
 
     const onReloadFiles = async () => {
-        console.log('Reload files called');
         await router.reload({ only: ['files'] });
         setShowNewFilesBanner(false);
     };
+
+    // A batch of uploads fires one event per file; one reload covers them all.
+    const reloadTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+        null,
+    );
+
+    const reloadFilesSoon = () => {
+        if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+        reloadTimerRef.current = setTimeout(() => {
+            reloadTimerRef.current = null;
+            onReloadFiles();
+        }, 800);
+    };
+
+    useEffect(
+        () => () => {
+            if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+        },
+        [],
+    );
 
     // -------------------------------------------------------------------------
     // Preview Modal
@@ -335,15 +353,12 @@ export default function PondDetailedPage(props: PondDetailProps) {
     const [uploadPercent, setUploadPercent] = useState(0);
     const [uploadSpeed, setUploadSpeed] = useState('0 B/s');
     const [uploadEta, setUploadEta] = useState('00:00');
-    // Alle Stuecke sind oben, der Server setzt noch zusammen.
+    // All chunks are up, the server is still putting them together.
     const [finalizing, setFinalizing] = useState(false);
-    // Abbruch des laufenden Uploads. AbortController statt axios-CancelToken,
-    // weil der Chunk-Uploader mit fetch arbeitet.
+    // Cancels the running upload.
     const abortRef = React.useRef<AbortController | null>(null);
 
-    // Beim Schliessen des Tabs warnen, solange etwas hochgeladen wird —
-    // der Browser vergisst dabei die Datei, fortsetzen geht danach nicht.
-    useUnloadWarning(uploading);
+    useUnloadWarning(uploading, t('common:upload.leave_warning'));
 
     // ETA helper
     const humanTime = (sec: number) => {
@@ -358,8 +373,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
     // -------------------------------------------------------------------------
     const CHUNK_SIZE = 5;
 
-    // onDrop ist memoisiert; ueber eine Ref sieht es trotzdem immer den
-    // aktuell geoeffneten Ordner.
+    // onDrop is memoised; through a ref it still sees the folder that is
+    // open right now.
     const uploadTargetRef = React.useRef('');
     useEffect(() => {
         uploadTargetRef.current = effectiveUploadTarget;
@@ -376,8 +391,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
             setUploadEta('00:00');
             setFinalizing(false);
 
-            // Abbruch über AbortController statt axios — der Chunk-Uploader
-            // arbeitet mit fetch.
+            // AbortController instead of axios: the chunk uploader works
+            // with fetch.
             const controller = new AbortController();
             abortRef.current = controller;
 
@@ -396,9 +411,9 @@ export default function PondDetailedPage(props: PondDetailProps) {
             const errors: string[] = [];
 
             try {
-                // Nacheinander, nicht parallel: Der Fortschrittsbalken bleibt
-                // dadurch ehrlich, und die Quota-Reservierung pro Sitzung kommt
-                // sich nicht in die Quere.
+                // One after another, not in parallel: that keeps the
+                // progress bar honest, and the per-session quota
+                // reservations do not get in each other's way.
                 for (const file of acceptedFiles) {
                     const own = folderPathOf(file);
                     const target = uploadTargetRef.current;
@@ -442,12 +457,12 @@ export default function PondDetailedPage(props: PondDetailProps) {
                         });
                     } catch (err: any) {
                         if (err?.name === 'AbortError') throw err;
-                        // Eine misslungene Datei soll den Rest nicht aufhalten.
+                        // One failed file must not stop the rest.
                         errors.push(`${file.name}: ${err?.message ?? err}`);
                     }
 
-                    // Zuruecksetzen, damit die naechste Datei wieder Tempo und
-                    // Restzeit zeigt statt „wird abgeschlossen".
+                    // Reset so the next file shows speed and remaining time
+                    // again instead of "finishing up".
                     setFinalizing(false);
 
                     doneBytes += file.size;
@@ -490,16 +505,15 @@ export default function PondDetailedPage(props: PondDetailProps) {
         multiple: true,
         disabled: uploading || !canWrite,
         maxSize: 5 * 1024 * 1024 * 1024, // 5 GB
-        // Das App-Design setzt zwei eigene Schaltflaechen in die Ablageflaeche.
-        // Ohne noClick wuerde jeder Klick darauf zusaetzlich die Dateiauswahl
-        // oeffnen — einmal vom Knopf, einmal von der Flaeche.
+        // The drop zone carries its own buttons. Without noClick every
+        // click on them would open the file dialog twice.
         noClick: true,
         noKeyboard: true,
     });
 
-    // Ordner lassen sich in die Dropzone ziehen; fuer die Auswahl per Klick
-    // braucht es ein eigenes Feld mit webkitdirectory — das schliesst die
-    // Einzeldateiauswahl aus und kann deshalb nicht dasselbe Feld sein.
+    // Folders can be dragged into the drop zone; picking them by click
+    // needs a separate input with webkitdirectory, which rules out single
+    // files and can therefore not be the same input.
     const folderInputRef = React.useRef<HTMLInputElement>(null);
 
     const handleFolderPick = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -513,9 +527,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
     const [deletePondOpen, setDeletePondOpen] = useState(false);
     const [errors, setErrors] = useState<Record<string, string[]>>({});
 
-    // Welcher Reiter offen ist. Die Suche und die Pond-Liste steuern mit
-    // ?tab= oder ?share_link= gezielt einen an — sonst stehen die Dateien
-    // vorn, so wie im App-Design.
+    // Which tab is open. Search and pond list address one directly with
+    // ?tab= or ?share_link=; otherwise the files come first.
     const [tab, setTab] = useState('files');
 
     useEffect(() => {
@@ -555,8 +568,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
         const formData = new FormData(e.currentTarget);
         const newName = formData.get('pond_name') as string;
 
-        // Sichtbarkeit darf nur der Eigentümer ändern; das Backend verwirft
-        // die Felder ohnehin, wir schicken sie dann gar nicht erst mit.
+        // Only the owner may change the visibility. The backend discards
+        // the fields anyway, so they are not sent at all.
         const payload: Record<string, string> = { name: newName };
         if (pond.is_owner) {
             payload.visibility =
@@ -596,7 +609,16 @@ export default function PondDetailedPage(props: PondDetailProps) {
         });
     };
 
+    // Own uploads appear by themselves; the button is for files somebody
+    // else put into the pond while this page was open.
     useEcho(`pond.${pond.id}`, '.file.uploaded', (e: any) => {
+        const uploaderId = e?.uploaded_by_user_id ?? null;
+
+        if (currentUserId !== null && uploaderId === currentUserId) {
+            reloadFilesSoon();
+            return;
+        }
+
         setShowNewFilesBanner(true);
     });
 
@@ -618,9 +640,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
     // Render
     // -------------------------------------------------------------------------
 
-    // Ansichtswechsel und "Als ZIP" sitzen im App-Design in derselben Zeile
-    // wie Filter beziehungsweise Pfad - deshalb gehen sie als Werkzeugleiste
-    // in die jeweilige Ansicht hinein.
+    // View switch and "as ZIP" sit in the same row as the filter or the
+    // path, so they go into the respective view as a toolbar.
     const filesToolbar = (
         <>
             <div className="inline-flex items-center rounded-md bg-muted p-1">
@@ -704,7 +725,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={pond.name} />
 
-            {/* Der Pfad steht im App-Design direkt ueber der Ueberschrift. */}
+            {/* The path sits directly above the heading. */}
             <Breadcrumbs breadcrumbs={breadcrumbs} />
 
             {/* -------------------------------------------------------------- */}
@@ -935,8 +956,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
                 </div>
             </div>
 
-            {/* Loeschen liegt ausserhalb des Menues — Radix nimmt den Dialog
-                sonst beim Schliessen des Menues gleich mit. */}
+            {/* Delete sits outside the menu — Radix would otherwise take
+                the dialog down together with the menu. */}
             <AlertDialog open={deletePondOpen} onOpenChange={setDeletePondOpen}>
                 <AlertDialogContent>
                     <AlertDialogHeader className="items-center text-center">
@@ -979,9 +1000,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
             {/* REITER */}
             {/* -------------------------------------------------------------- */}
             <Tabs value={tab} onValueChange={setTab} className="gap-6">
-                {/* Die Reiter sind im App-Design keine Segmente, sondern
-                    Beschriftungen auf einer durchgehenden Linie, die aktive
-                    mit einem Strich darunter. */}
+                {/* The tabs are not segments but labels on a continuous
+                    line, the active one underlined. */}
                 <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none border-b border-border bg-transparent p-0">
                     {(
                         [
@@ -1008,7 +1028,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
                 </TabsList>
 
                 {/* ---------------------------------------------------------- */}
-                {/* DATEIEN */}
+                {/* FILES */}
                 {/* ---------------------------------------------------------- */}
                 <TabsContent value="files" className="space-y-4">
                     {canWrite && (
@@ -1016,8 +1036,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
                             <input
                                 ref={folderInputRef}
                                 type="file"
-                                // @ts-expect-error - nicht im React-Typ, aber von allen
-                                // gaengigen Browsern unterstuetzt
+                                // @ts-expect-error - not in the React types,
+                                // but supported by every common browser
                                 webkitdirectory=""
                                 directory=""
                                 multiple
@@ -1099,10 +1119,10 @@ export default function PondDetailedPage(props: PondDetailProps) {
                             {/* Upload Progress */}
                             {uploading && (
                                 <div className="space-y-2">
-                                    {/* Bewusst die Progress-Komponente statt eines nativen
-                            <progress>: Das native Element nimmt die
-                            Akzentfarbe des Browsers — unter macOS ein
-                            Leuchtgruen, das in der Palette nicht vorkommt. */}
+                                    {/* The Progress component instead of a
+                            native <progress>: the native element takes the
+                            accent colour of the browser, which is not part
+                            of the palette. */}
                                     <div className="flex items-center gap-4">
                                         <Progress
                                             value={uploadPercent}
@@ -1113,10 +1133,10 @@ export default function PondDetailedPage(props: PondDetailProps) {
                                         </p>
                                     </div>
 
-                                    {/* Nach dem letzten Stueck setzt der Server die Datei
-                            zusammen. Das kann dauern — ohne eigenen Hinweis
-                            stuenden hier 100 % und „00:00", und es saehe
-                            fertig aus, obwohl es das nicht ist. */}
+                                    {/* After the last chunk the server puts
+                            the file together, which can take a while.
+                            Without a hint of its own this would read 100 %
+                            and "00:00" and look finished. */}
                                     <p className="text-sm text-muted-foreground">
                                         {finalizing ? (
                                             t('ponds:details.upload_finalizing')
@@ -1136,8 +1156,8 @@ export default function PondDetailedPage(props: PondDetailProps) {
                                         )}
                                     </p>
 
-                                    {/* Beim Zusammensetzen gibt es nichts mehr abzubrechen,
-                            was der Abbruch noch retten wuerde. */}
+                                    {/* While the file is assembled there is
+                            nothing left for a cancel to save. */}
                                     {!finalizing && (
                                         <Button
                                             variant="outline"
@@ -1176,7 +1196,7 @@ export default function PondDetailedPage(props: PondDetailProps) {
                 </TabsContent>
 
                 {/* ---------------------------------------------------------- */}
-                {/* LINKS — Download, Upload oder beides                        */}
+                {/* LINKS — download, upload or both                          */}
                 {/* ---------------------------------------------------------- */}
                 <TabsContent value="links">
                     <PondLinksTable
@@ -1237,12 +1257,12 @@ export default function PondDetailedPage(props: PondDetailProps) {
 }
 
 // -----------------------------------------------------------------------------
-// Aktivitaet
+// Activity
 // -----------------------------------------------------------------------------
 
 /**
- * Was in diesem Pond passiert ist. Dieselbe Darstellung wie die letzten
- * Aktivitaeten auf dem Dashboard, nur auf einen Pond eingegrenzt.
+ * What happened in this pond. Same presentation as the recent activity on
+ * the dashboard, narrowed down to one pond.
  */
 function PondActivity({ activities }: { activities: PondActivityItem[] }) {
     const { t, i18n } = useTranslation();
@@ -1338,8 +1358,8 @@ function CollaboratorsSection({
     const [selectedUserId, setSelectedUserId] = React.useState<number | null>(
         null,
     );
-    // Auf einem Nur-Lesen-Team-Pond bewirkt "read" nichts — dort ist das
-    // Hinzufuegen nur sinnvoll, um Schreibrecht zu geben.
+    // On a read-only team pond "read" changes nothing — adding somebody
+    // there only makes sense to grant write permission.
     const defaultPermission: 'read' | 'write' =
         pond.visibility === 'team' ? 'write' : 'read';
     const [permission, setPermission] = React.useState<'read' | 'write'>(
@@ -1396,10 +1416,9 @@ function CollaboratorsSection({
     const isTeamPond = pond.visibility === 'team';
     const teamMayWrite = isTeamPond && pond.team_permission === 'write';
 
-    // Auf einem Team-Pond mit Schreibrecht hat ohnehin jeder vollen Zugriff —
-    // ein Collaborator-Eintrag gewährt dort nichts Zusätzliches. Die Sektion
-    // würde nur Verwirrung stiften ("No collaborators yet" auf einem Pond,
-    // den das ganze Team bearbeiten darf).
+    // On a team pond with write permission everybody has full access
+    // anyway, so a collaborator entry grants nothing on top and the
+    // section would only confuse.
     if (teamMayWrite) {
         return (
             <Card className="flex-row items-start gap-3 p-5">

@@ -1,7 +1,7 @@
 <?php
 
-// Die Wurzel zeigt seit Dezember 2026 keine Startseite mehr, sondern leitet
-// weiter: angemeldet ins Dashboard, sonst zur Anmeldung.
+// The root shows no landing page but redirects: to the dashboard when
+// signed in, to the sign-in page otherwise.
 test('the root redirects guests to the login page', function () {
     $this->get('/')->assertRedirect(route('login'));
 });

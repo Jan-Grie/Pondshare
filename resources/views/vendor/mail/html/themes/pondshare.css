@@ -1,7 +1,7 @@
-/* Pondshare - Styleguide Colorway Moor.
+/* Pondshare mail theme.
 
-   E-Mail-Clients koennen keine CSS-Variablen, deshalb stehen die Werte hier
-   ausgeschrieben. Sie entsprechen den Tokens in resources/css/app.css. */
+   Mail clients cannot handle CSS variables, so the values are written out
+   here. They match the tokens in resources/css/app.css. */
 
 /* Base */
 
@@ -114,7 +114,7 @@ img {
     width: 100%;
 }
 
-/* Header - Weiss auf Moor, sitzt als Leiste oben auf der Karte */
+/* Header - white on the brand colour, a bar at the top of the card */
 
 .header {
     background-color: #2f4a3a;
@@ -154,7 +154,7 @@ img {
     width: 100%;
 }
 
-/* Linien statt Schatten. Eckradius 16 wie bei Karten und Dialogen. */
+/* Lines instead of shadows. Corner radius 16, as on cards and dialogs. */
 .inner-body {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
@@ -241,7 +241,7 @@ img {
     padding: 32px;
 }
 
-/* Buttons - Mindesthoehe 44 px, pro Ansicht nur ein Primaer-Button */
+/* Buttons - minimum height 44 px, one primary button per view */
 
 .action {
     -premailer-cellpadding: 0;
@@ -292,7 +292,7 @@ img {
     border-top: 12px solid #b3261e;
 }
 
-/* Panels - Nebel als Flaeche, keine Linie noetig */
+/* Panels - muted surface, no line needed */
 
 .panel {
     border-left: #a9c1a0 solid 4px;

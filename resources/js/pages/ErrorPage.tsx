@@ -34,8 +34,8 @@ export default function ErrorPage({ status }: { status: number }) {
         <>
             <Head title={title || 'Error'} />
 
-            {/* Derselbe Rahmen wie die Freigabeseiten: Karte auf Nebel,
-                Bildzeichen darueber. */}
+            {/* The same frame as the share pages: a card on a muted
+                surface, the mark above it. */}
             <div className="flex min-h-svh flex-col items-center justify-center gap-6 ps-outer-surface p-6 md:p-10">
                 <BrandBackground />
 

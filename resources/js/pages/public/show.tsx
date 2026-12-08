@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 import PublicFilesBrowser from '@/pages/public/PublicFilesBrowser';
 import PublicUploadSection from '@/pages/public/PublicUploadSection';
 import { downloadFile, downloadZip, previewFile } from '@/routes/shares';
-import { Head } from '@inertiajs/react';
+import { type SharedData } from '@/types';
+import { Head, usePage } from '@inertiajs/react';
 import {
     Clock,
     Download,
@@ -27,7 +28,7 @@ import { useTranslation } from 'react-i18next';
 interface ShareFile {
     id: number;
     name: string;
-    /** Ordner innerhalb des Ponds, Leerstring = direkt im Pond. */
+    /** Folder inside the pond; empty string means the pond root. */
     folder?: string;
     extension: string;
     mime_type: string;
@@ -46,13 +47,13 @@ interface ShowProps {
         all_scanned?: boolean;
     };
     files: ShareFile[];
-    /** Erlaubt der Link zusätzlich Uploads? Dann erscheint der Upload-Bereich. */
+    /** Does the link allow uploads as well? Then the upload area appears. */
     can_upload?: boolean;
     uploader_name?: string | null;
     link?: { name?: string | null; expires_at?: string | null };
 }
 
-/** So viele Zeilen stehen zuerst da; der Rest kommt auf Klick. */
+/** This many rows are shown first; the rest follows on click. */
 const ERSTE_ZEILEN = 6;
 
 export default function Show({
@@ -66,18 +67,32 @@ export default function Show({
     const { t, i18n } = useTranslation('public');
     const [selectedFiles, setSelectedFiles] = useState<Set<number>>(new Set());
 
-    // Flache Liste zum Überblicken, Ordner-Ansicht zum Durchklicken.
+    // Who shared these files: the company running the installation, if one
+    // is configured, and the person the pond belongs to.
+    const firma = usePage<SharedData>().props.app_company as string | null;
+
+    const herkunft = pond.owner_name
+        ? firma
+            ? t('share.show.from_company', {
+                  company: firma,
+                  name: pond.owner_name,
+              })
+            : t('share.show.from', { name: pond.owner_name })
+        : firma
+          ? t('share.show.from', { name: firma })
+          : null;
+
+    // Flat list for an overview, folder view for browsing.
     const [view, setView] = useState<'list' | 'folders'>('list');
 
-    // Lange Listen fangen klein an — das App-Design zeigt sechs Zeilen und
-    // darunter "Alle 42 Dateien anzeigen".
+    // Long lists start small — six rows and "show all 42 files" below.
     const [alleZeigen, setAlleZeigen] = useState(false);
 
-    // Nur anbieten, wenn es überhaupt Ordner gibt — sonst wäre der Umschalter
-    // ein Knopf ohne Wirkung.
+    // Only offered when there are folders at all, otherwise the switch
+    // would be a button without effect.
     const hasFolders = files.some((f) => (f.folder ?? '') !== '');
 
-    // Vorschau. Die Route gab es schon, die Oberfläche hat sie nie genutzt.
+    // Preview.
     const previewable = files.filter((f) => f.previewable);
     const [previewIndex, setPreviewIndex] = useState(-1);
     const current = previewIndex >= 0 ? previewable[previewIndex] : null;
@@ -128,7 +143,7 @@ export default function Show({
 
             <Card className="w-full max-w-3xl gap-0 py-0">
                 <CardContent className="p-6 sm:p-8">
-                    {/* Kopf */}
+                    {/* Header */}
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="flex min-w-0 items-center gap-4">
                             <AppLogoIcon className="size-12 shrink-0" />
@@ -138,10 +153,7 @@ export default function Show({
                                     {pond.name}
                                 </h1>
                                 <p className="text-body text-muted-foreground">
-                                    {pond.owner_name &&
-                                        `${t('share.show.from', {
-                                            name: pond.owner_name,
-                                        })} · `}
+                                    {herkunft && `${herkunft} · `}
                                     {t('share.show.file', {
                                         count: pond.file_count,
                                     })}{' '}
@@ -185,7 +197,7 @@ export default function Show({
                         )}
                     </div>
 
-                    {/* Zusicherungen */}
+                    {/* Assurances */}
                     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-small text-muted-foreground">
                         {pond.all_scanned && (
                             <span className="flex items-center gap-1.5">
@@ -220,7 +232,7 @@ export default function Show({
 
                     {files.length > 0 && view === 'list' && (
                         <div className="mt-6">
-                            {/* Auswahlleiste */}
+                            {/* Selection bar */}
                             <div
                                 className={cn(
                                     'flex items-center gap-3 rounded-md px-4 py-3 transition-colors',

@@ -1,16 +1,16 @@
 # =============================================================================
-# Pondshare — Stack für Portainer
+# Pondshare — stack for Portainer
 #
-# Zum Loslegen genügt eine einzige Variable: APP_URL. Alles andere hat eine
-# brauchbare Voreinstellung oder wird beim ersten Start erzeugt und im
-# storage-Volume gesichert (APP_KEY, Reverb-Zugangsdaten).
+# One variable is enough to get started: APP_URL. Everything else has a
+# usable default or is generated on the first start and kept in the storage
+# volume (APP_KEY, Reverb credentials).
 #
-# Nach aussen führt genau ein Port: 80 am Dienst `app`. WebSockets laufen
-# über denselben Port — im Reverse Proxy ist also ein einziger Eintrag nötig.
+# Exactly one port faces the outside: 80 on the `app` service. WebSockets
+# run through the same port, so the reverse proxy needs a single entry.
 #
-# Optionale Dienste:
-#   Mailversand   — MAIL_HOST setzen, sonst landen Mails nur im Log
-#   Virenprüfung  — COMPOSE_PROFILES=clamav setzen
+# Optional services:
+#   Mail      — set MAIL_HOST, otherwise mails only go to the log
+#   Virus scan — set COMPOSE_PROFILES=clamav
 # =============================================================================
 
 x-app: &app
@@ -19,15 +19,15 @@ x-app: &app
   environment: &app-env
     APP_ENV: production
     APP_DEBUG: "false"
-    APP_URL: ${APP_URL:?APP_URL muss gesetzt sein, z. B. https://pondshare.example.com}
+    APP_URL: ${APP_URL:?APP_URL must be set, for example https://pondshare.example.com}
 
-    # Name im Seitentitel, im Browser-Tab und als Absender in Mails.
-    # Ein Admin kann ihn spaeter in den Einstellungen ueberschreiben — die
-    # haben Vorrang vor diesem Wert.
+    # Name in the page title, in the browser tab and as the sender of
+    # mails. An admin can override it in the settings later; those take
+    # precedence over this value.
     APP_NAME: ${APP_NAME:-Pondshare}
 
-    # Leer lassen: Der erste Start erzeugt einen Schlüssel und legt ihn im
-    # storage-Volume ab. Ein eigener Wert hat Vorrang.
+    # Leave empty: the first start generates a key and puts it into the
+    # storage volume. Your own value takes precedence.
     APP_KEY: ${APP_KEY:-}
 
     DB_CONNECTION: pgsql
@@ -41,112 +41,113 @@ x-app: &app
     CACHE_STORE: database
     SESSION_DRIVER: database
 
-    # Hinter einem Reverse Proxy kommt die Anfrage per HTTP herein, von aussen
-    # aber per HTTPS. Ohne diesen Hinweis baut Laravel http://-Adressen in
-    # Mails und Freigabe-Links — die Browser blockieren sie dann als
-    # unsichere Inhalte.
+    # Behind a reverse proxy the request arrives over HTTP while the
+    # outside uses HTTPS. Without this hint Laravel builds http:// links
+    # into mails and share links, which browsers then block.
     TRUSTED_PROXIES: "*"
 
-    # Standard-Speicherkontingent je Nutzer in GB. 0 = unbegrenzt.
+    # Default storage quota per user in GB. 0 = unlimited.
     DEFAULT_USER_QUOTA_GB: ${DEFAULT_USER_QUOTA_GB:-0}
 
-    # --- Erster Zugang --------------------------------------------------------
-    # Wird nur angelegt, solange es ueberhaupt keinen Nutzer gibt. Beim ersten
-    # Anmelden verlangt die Anwendung ein neues Passwort.
+    # --- First access ---------------------------------------------------------
+    # Only created while there is no user at all. On the first sign-in the
+    # application asks for a new password.
     #
-    # Duerfen Nutzer ihr eigenes Konto loeschen? Auf false bleibt das
-    # Loeschen der Nutzerverwaltung vorbehalten.
+    # May users delete their own account? With false, deleting is left to
+    # the user management.
     ALLOW_ACCOUNT_DELETION: ${ALLOW_ACCOUNT_DELETION:-true}
 
-    # Ohne gesetztes ADMIN_PASSWORD erzeugt die Einrichtung ein zufaelliges
-    # und gibt es einmalig im Protokoll aus:
+    # Without ADMIN_PASSWORD the setup generates a random one and prints it
+    # once in the log:
     #
     #   docker compose logs app
-    #
-    # Hier stand bis Dezember 2026 "admin" als Vorgabe. Ein bekanntes
-    # Vorgabepasswort braucht keinen Angriff, nur den richtigen Zeitpunkt.
     ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@admin}
     ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
 
-    # --- Mailversand (optional) ---------------------------------------------
-    # Ohne MAIL_HOST schreibt Laravel Mails in die Logdatei, statt sie zu
-    # senden. Einladungen erreichen dann niemanden — für Empfänger-Links
-    # wird der Versand also gebraucht.
+    # --- Mail (optional) ------------------------------------------------------
+    # Without MAIL_HOST, Laravel writes mails to the log file instead of
+    # sending them. Invitations then reach nobody, so recipient links need
+    # a working mailer.
     MAIL_MAILER: ${MAIL_MAILER:-log}
     MAIL_HOST: ${MAIL_HOST:-}
     MAIL_PORT: ${MAIL_PORT:-587}
     MAIL_USERNAME: ${MAIL_USERNAME:-}
     MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-    # smtp = STARTTLS (Port 587), smtps = durchgehend verschluesselt
-    # (Port 465). Nicht tls/ssl — die Namen stammen aus Laravel 10 und
-    # fuehren zu "The \"tls\" scheme is not supported".
+    # smtp = STARTTLS (port 587), smtps = encrypted throughout (port 465).
+    # Not tls/ssl — those names are from Laravel 10 and lead to
+    # "The \"tls\" scheme is not supported".
     MAIL_SCHEME: ${MAIL_SCHEME:-smtp}
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-pondshare@localhost}
     MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Pondshare}
 
-    # --- Live-Aktualisierung -------------------------------------------------
-    # Leer lassen: werden beim ersten Start erzeugt und gesichert.
+    # --- Live updates ---------------------------------------------------------
+    # Leave empty: generated and stored on the first start.
     REVERB_APP_ID: ${REVERB_APP_ID:-}
     REVERB_APP_KEY: ${REVERB_APP_KEY:-}
     REVERB_APP_SECRET: ${REVERB_APP_SECRET:-}
 
-    # Wo die Anwendung Reverb erreicht — innerhalb des Stack-Netzes, per
-    # HTTP und ohne Umweg über den Reverse Proxy.
+    # Where the application reaches Reverb — inside the stack network,
+    # over HTTP and without the detour through the reverse proxy.
     #
-    # Nicht zu verwechseln mit dem Weg des Browsers: Der verbindet sich auf
-    # die öffentliche Adresse aus APP_URL, und der Webserver reicht /app
-    # intern weiter. Beide Wege führen zum selben Dienst, haben aber
-    # verschiedene Adressen — fehlen diese drei Zeilen, baut die Anwendung
-    # die Adresse "https://:443" zusammen und jede Benachrichtigung
-    # scheitert.
+    # Not to be confused with the path the browser takes: it connects to
+    # the public address from APP_URL, and the web server forwards /app
+    # internally. Without these three lines the application builds the
+    # address "https://:443" and every notification fails.
     REVERB_HOST: reverb
     REVERB_PORT: "8080"
     REVERB_SCHEME: http
 
-    # --- Virenprüfung (optional) --------------------------------------------
-    # Ohne Scanner bekommen Dateien den Zustand "nicht geprüft" — der Upload
-    # gelingt trotzdem.
+    # --- Virus scan (optional) ------------------------------------------------
+    # Without a scanner, files end up as "not scanned"; the upload still
+    # succeeds.
     CLAMAV_ENABLED: ${CLAMAV_ENABLED:-false}
     CLAMAV_SOCKET: tcp://clamav:3310
 
-    # --- Anmeldung über Microsoft Entra (optional) ---------------------------
-    # Anders als bei Google genuegen die Zugangsdaten hier nicht: Der Knopf
-    # auf der Anmeldeseite haengt an diesem Schalter.
+    # --- Sign-in through Microsoft Entra (optional) ---------------------------
+    # Unlike Google, the credentials alone are not enough here: the button
+    # on the sign-in page hangs on this switch.
     AZURE_ACTIVE: ${AZURE_ACTIVE:-false}
     AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
     AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:-}
     AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
     AZURE_REDIRECT_URI: ${AZURE_REDIRECT_URI:-}
 
-    # --- Anmeldung über Google Workspace (optional) --------------------------
-    # Der Knopf auf der Anmeldeseite erscheint erst, wenn alle drei Werte
-    # gesetzt sind; die Adressen /auth/google/* antworten sonst mit 404.
+    # --- Sign-in through Google Workspace (optional) --------------------------
+    # The button on the sign-in page only appears once all three values are
+    # set; /auth/google/* answers with 404 otherwise.
     #
-    # GOOGLE_REDIRECT_URI muss auf <APP_URL>/auth/google/callback zeigen und
-    # in der Google Cloud Console Zeichen für Zeichen genauso hinterlegt sein.
+    # GOOGLE_REDIRECT_URI has to point at <APP_URL>/auth/google/callback and
+    # be stored character for character the same way in the Google Cloud
+    # Console.
     GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
 
-    # Begrenzt die Auswahl auf eine Workspace-Domain. Leer lassen heisst:
-    # jedes Google-Konto darf es versuchen — wer tatsaechlich hereinkommt,
-    # entscheiden danach die Registrierungsregeln.
+    # Limits the choice to one Workspace domain. Leaving it empty lets
+    # every Google account try; who actually gets in is decided by the
+    # registration rules afterwards.
     GOOGLE_HOSTED_DOMAIN: ${GOOGLE_HOSTED_DOMAIN:-}
 
-    # Nur-SSO-Betrieb: Es wird kein Vorgabe-Administrator angelegt, und die
-    # erste Person, die sich über Google oder Entra anmeldet, wird es.
+    # SSO-only operation: no default administrator is created, and the
+    # first person signing in through Google or Entra becomes one.
     SSO_BOOTSTRAP_ADMIN: ${SSO_BOOTSTRAP_ADMIN:-false}
 
-    # --- Wer darf was einstellen? -------------------------------------------
-    # Mail, SSO, Virenprüfung und Sprache lassen sich in der Oberfläche
-    # pflegen. Wer das nicht will, zieht einzelne Bereiche hierher zurück:
+    # --- Who may change what? -------------------------------------------------
+    # Mail, SSO, virus scanning and language can be maintained in the
+    # interface. To keep that out, pull single groups back here:
     #
     #   SETTINGS_LOCKED=mail,sso
     #
-    # Gesperrte Bereiche zeigt die Oberfläche nur noch an. Der Riegel liegt
-    # bewusst hier: Läge er in der App, könnte ihn jede Administratorin
-    # selbst öffnen.
+    # Locked groups are only displayed by the interface. The lock lives
+    # here: inside the application every administrator could open it.
     SETTINGS_LOCKED: ${SETTINGS_LOCKED:-}
+
+    # --- Update check ---------------------------------------------------------
+    # The system page compares the running version against the latest
+    # release on GitHub. The answer is cached, and only administrators
+    # looking at that page trigger the request. Set this to false to keep
+    # the installation from talking to github.com at all.
+    UPDATE_CHECK_ENABLED: ${UPDATE_CHECK_ENABLED:-true}
   volumes:
     - storage:/var/www/html/storage
   networks:
@@ -154,11 +155,10 @@ x-app: &app
 
 services:
   # ---------------------------------------------------------------------------
-  # Webserver — nginx und PHP-FPM.
+  # Web server — nginx and PHP-FPM.
   #
-  # Übernimmt zugleich die Migrationen. Die anderen Rollen warten über
-  # depends_on auf seine Bereitschaft, damit sie nicht gegen eine halb
-  # migrierte Datenbank laufen.
+  # Runs the migrations as well. The other roles wait for its readiness
+  # through depends_on so they do not run against a half-migrated database.
   # ---------------------------------------------------------------------------
   app:
     <<: *app
@@ -169,14 +169,14 @@ services:
         condition: service_healthy
 
   # ---------------------------------------------------------------------------
-  # Warteschlange — Mailversand, Virenprüfung, ZIP-Erzeugung
+  # Queue — mail, virus scanning, ZIP creation
   # ---------------------------------------------------------------------------
   queue:
     <<: *app
     command: ["/usr/local/bin/role.sh", "queue"]
-    # Der Healthcheck aus dem Image fragt den Webserver ab — hier läuft
-    # keiner. Ohne diese Abschaltung meldete Portainer den Container
-    # dauerhaft als defekt, obwohl er seine Arbeit tut.
+    # The healthcheck from the image asks the web server, and none runs
+    # here. Without turning it off, the container is reported as broken
+    # although it does its work.
     healthcheck:
       disable: true
     depends_on:
@@ -184,14 +184,14 @@ services:
         condition: service_healthy
 
   # ---------------------------------------------------------------------------
-  # WebSockets. Nicht nach aussen geöffnet — der Webserver reicht /app weiter.
+  # WebSockets. Not exposed — the web server forwards /app.
   # ---------------------------------------------------------------------------
   reverb:
     <<: *app
     command: ["/usr/local/bin/role.sh", "reverb"]
-    # Der Healthcheck aus dem Image fragt den Webserver ab — hier läuft
-    # keiner. Ohne diese Abschaltung meldete Portainer den Container
-    # dauerhaft als defekt, obwohl er seine Arbeit tut.
+    # The healthcheck from the image asks the web server, and none runs
+    # here. Without turning it off, the container is reported as broken
+    # although it does its work.
     healthcheck:
       disable: true
     depends_on:
@@ -199,14 +199,14 @@ services:
         condition: service_healthy
 
   # ---------------------------------------------------------------------------
-  # Zeitplaner — räumt abgebrochene Uploads und abgelaufene Links weg
+  # Scheduler — clears abandoned uploads and expired links
   # ---------------------------------------------------------------------------
   scheduler:
     <<: *app
     command: ["/usr/local/bin/role.sh", "scheduler"]
-    # Der Healthcheck aus dem Image fragt den Webserver ab — hier läuft
-    # keiner. Ohne diese Abschaltung meldete Portainer den Container
-    # dauerhaft als defekt, obwohl er seine Arbeit tut.
+    # The healthcheck from the image asks the web server, and none runs
+    # here. Without turning it off, the container is reported as broken
+    # although it does its work.
     healthcheck:
       disable: true
     depends_on:
@@ -219,15 +219,15 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-pondshare}
       POSTGRES_USER: ${POSTGRES_USER:-pondshare}
-      # Die Datenbank haengt nur am internen Netz, es gibt keinen
-      # ports-Eintrag. Von aussen ist sie damit nicht erreichbar. Setze
-      # POSTGRES_PASSWORD trotzdem, bevor der Stack das erste Mal startet —
-      # spaeter aendert Postgres das Passwort eines bestehenden Volumes
-      # nicht mehr von selbst.
+      # The database only hangs on the internal network and has no ports
+      # entry, so it cannot be reached from outside. Still, set
+      # POSTGRES_PASSWORD before the stack starts for the first time —
+      # afterwards Postgres no longer changes the password of an existing
+      # volume by itself.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pondshare}
     volumes:
       - postgres:/var/lib/postgresql/data
-    # Der Webserver wartet auf diese Prüfung, bevor er migriert.
+    # The web server waits for this check before migrating.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pondshare} -d ${POSTGRES_DB:-pondshare}"]
       interval: 5s
@@ -238,12 +238,13 @@ services:
       - pondshare
 
   # ---------------------------------------------------------------------------
-  # Virenprüfung — abgeschaltet, solange COMPOSE_PROFILES=clamav fehlt.
+  # Virus scanning — off as long as COMPOSE_PROFILES=clamav is missing.
   #
-  # ClamAV belegt rund ein Gigabyte Arbeitsspeicher, allein für die
-  # Signaturen. Das soll niemand zahlen, der es nicht braucht.
+  # ClamAV takes about a gigabyte of memory for the signatures alone,
+  # which nobody who does not need it should pay for.
   #
-  # Kein Port nach aussen: Der Scanner ist nur im Stack-Netz erreichbar.
+  # No port to the outside: the scanner is only reachable inside the stack
+  # network.
   # ---------------------------------------------------------------------------
   clamav:
     image: clamav/clamav:stable

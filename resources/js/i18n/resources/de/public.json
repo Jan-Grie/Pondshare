@@ -23,6 +23,7 @@
             "download_selected": "Ausgewählte Dateien ({{count}}) als ZIP herunterladen",
             "download_all": "Alle Dateien als ZIP herunterladen",
             "from": "Von {{name}}",
+            "from_company": "Von {{company}} · {{name}}",
             "all_scanned": "Alle Dateien auf Viren geprüft",
             "selected_count": "{{count}} von {{total}} ausgewählt",
             "download_selection": "Auswahl herunterladen",

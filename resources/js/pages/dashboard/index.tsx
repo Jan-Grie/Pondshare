@@ -12,8 +12,7 @@ import { dashboard } from '@/routes';
 import { AlertTriangle, Plus } from 'lucide-react';
 
 /**
- * Die Begruessung richtet sich nach der Uhrzeit des Geraets - so wie das
- * App-Design sie zeigt ("Guten Morgen, Jan").
+ * The greeting follows the clock of the device ("good morning, …").
  */
 function tageszeit(): 'morning' | 'day' | 'evening' {
     const stunde = new Date().getHours();
@@ -47,7 +46,7 @@ export default function Dashboard() {
     const almost = Math.ceil(usedPercentage) >= 90 ? '' : t('common:almost');
     const percent = Math.ceil(usedPercentage);
 
-    // Nur der Rufname, wie im App-Design.
+    // The first name only.
     const vorname = (user?.name ?? '').trim().split(/\s+/)[0] ?? '';
 
     return (

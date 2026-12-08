@@ -13,25 +13,24 @@ use Illuminate\Http\Request;
 use RuntimeException;
 
 /**
- * Stückweiser Upload — für angemeldete Nutzer und für öffentliche Links.
+ * Chunked upload, for signed-in users and for public links.
  *
- * Beide Wege teilen sich dieselben Endpunkte für Stück, Status und
- * Abschluss; sie unterscheiden sich nur darin, wie die Sitzung eröffnet
- * und wer dabei geprüft wird.
+ * Both paths share the same endpoints for chunk, status and finish; they
+ * only differ in how the session is opened and who is checked.
  *
- * Eine laufende Sitzung ist allein über ihren Token ansprechbar. Der ist
- * 48 Zeichen lang und zufällig — wer ihn nicht hat, kann nicht in eine
- * fremde Übertragung schreiben.
+ * A running session is addressed through its token alone. That token is 48
+ * random characters — without it nobody can write into somebody else's
+ * transfer.
  */
 class ChunkedUploadController extends Controller
 {
     public function __construct(private readonly ChunkedUploadService $uploads) {}
 
     // ------------------------------------------------------------------
-    // Eröffnen
+    // Opening
     // ------------------------------------------------------------------
 
-    /** Interner Upload in einen Pond. */
+    /** Internal upload into a pond. */
     public function beginForPond(Request $request, Pond $pond): JsonResponse
     {
         $this->authorize('uploadFiles', $pond);
@@ -43,7 +42,7 @@ class ChunkedUploadController extends Controller
         );
     }
 
-    /** Externer Upload über einen Link. */
+    /** External upload through a link. */
     public function beginForLink(Request $request, string $token): JsonResponse
     {
         $link = Link::where('token', $token)->firstOrFail();
@@ -92,7 +91,7 @@ class ChunkedUploadController extends Controller
     }
 
     // ------------------------------------------------------------------
-    // Übertragen
+    // Transferring
     // ------------------------------------------------------------------
 
     public function chunk(Request $request, string $token): JsonResponse
@@ -107,7 +106,7 @@ class ChunkedUploadController extends Controller
         try {
             $offset = $this->uploads->append($session, $request->file('chunk'), (int) $data['offset']);
         } catch (OffsetMismatch $e) {
-            // 409: Der Client setzt neu auf. Kein Fehlerfall für den Nutzer.
+            // 409: the client resumes. Not an error for the user.
             return response()->json([
                 'message' => 'Offset mismatch',
                 'offset' => $e->expectedOffset,
@@ -123,9 +122,9 @@ class ChunkedUploadController extends Controller
     }
 
     /**
-     * Wie viel ist angekommen?
+     * How much has arrived?
      *
-     * Der Client fragt das nach einem Abbruch, bevor er fortsetzt.
+     * The client asks for this after an abort, before continuing.
      */
     public function status(Request $request, string $token): JsonResponse
     {
@@ -173,12 +172,11 @@ class ChunkedUploadController extends Controller
     // ------------------------------------------------------------------
 
     /**
-     * Sitzung laden und prüfen, dass der Aufrufer sie eröffnet hat.
+     * Loads the session and checks that the caller opened it.
      *
-     * Der Token allein genügt nicht: Eine interne Sitzung gehört ihrem
-     * Nutzer, eine externe dem Link, dessen Passwort in dieser Sitzung
-     * eingelöst wurde. Sonst könnte ein abgefangener Token von jedem
-     * weiterbenutzt werden.
+     * The token alone is not enough: an internal session belongs to its
+     * user, an external one to the link whose password was entered in this
+     * session. Otherwise an intercepted token could be used by anybody.
      */
     private function findSession(Request $request, string $token): UploadSession
     {

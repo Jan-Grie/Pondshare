@@ -2,9 +2,9 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * Seitenkopf nach dem App-Design: Titel in H1, darunter ein Satz, der
- * erklaert, was die Seite zeigt, rechts daneben die Handlungen der Seite.
- * Auf schmalen Schirmen rutschen die Handlungen unter den Text.
+ * Page header: title as an H1, below it a sentence explaining what the
+ * page shows, and the actions of the page to its right. On narrow screens
+ * the actions move below the text.
  */
 export function PageHeader({
     title,

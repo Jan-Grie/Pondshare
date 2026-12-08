@@ -1,4 +1,4 @@
-"""Konturen des Schriftzugs "Pondshare" aus Instrument Sans wght=600 ziehen."""
+"""Traces the outlines of the "Pondshare" wordmark from Instrument Sans wght=600."""
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -7,7 +7,7 @@ from fontTools.pens.recordingPen import RecordingPen
 from fontTools.misc.transform import Transform
 import os
 
-# Relativ zum Projekt, nicht zum Rechner, auf dem es zufaellig einmal lief.
+# Relative to the project, not to the machine it happened to run on.
 WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SRC = os.path.join(WURZEL, "public/fonts/instrument-sans-latin.woff2")
@@ -27,7 +27,7 @@ print("upem", upem)
 print("ascender/descender", f["hhea"].ascender, f["hhea"].descender)
 print("capHeight", f["OS/2"].sCapHeight, "xHeight", f["OS/2"].sxHeight)
 
-# Kerning gibt es in Instrument Sans ueber GPOS; wir holen die Paare aus kern/GPOS falls vorhanden.
+# Instrument Sans carries kerning through GPOS; the pairs are read from kern/GPOS if present.
 kern = {}
 if "GPOS" in f:
     from fontTools.feaLib.builder import Builder  # noqa: F401  (nur Verfuegbarkeitstest)
@@ -36,7 +36,7 @@ if "GPOS" in f:
     except Exception:
         pass
 
-# einfacher Weg: ueber harfbuzz haben wir nicht; nutzen GPOS PairPos direkt
+# No harfbuzz here, so GPOS PairPos is read directly.
 def collect_kern(font):
     pairs = {}
     if "GPOS" not in font:
@@ -98,7 +98,7 @@ for i, gname in enumerate(glyphs):
 
 print("advance total:", x)
 
-# Tintenrand des gesamten Schriftzugs bestimmen
+# Determine the ink bounds of the whole wordmark.
 from fontTools.pens.boundsPen import BoundsPen
 
 bx0 = by0 = 1e9
@@ -136,4 +136,4 @@ with open("wordmark.json", "w") as fh:
         },
         fh,
     )
-print("geschrieben: wordmark.json")
+print("written: wordmark.json")

@@ -20,8 +20,8 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
             </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    // "/" trifft sonst auf jede Adresse zu, und das
-                    // Dashboard bliebe ueberall hervorgehoben.
+                    // "/" would otherwise match every address and the
+                    // dashboard would stay highlighted everywhere.
                     const ziel = resolveUrl(item.href);
                     const aktiv =
                         ziel === '/'

@@ -93,5 +93,8 @@
         "error_description": "Die ZIP-Datei konnte nicht erstellt werden. Bitte versuche es später erneut.",
         "success": "ZIP-Download gestartet",
         "success_description": "Dein ZIP-Archiv wird heruntergeladen."
+    },
+    "upload": {
+        "leave_warning": "Es läuft noch ein Upload. Wenn du die Seite verlässt, geht er verloren."
     }
 }

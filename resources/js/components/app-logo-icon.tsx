@@ -4,16 +4,16 @@ import { SVGAttributes, useId } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Das Bildzeichen nach der Konstruktion aus dem Styleguide.
+ * The mark, built as described in the style guide.
  *
- * Raster 64 x 64, Eckradius Teich 17, Ufer 6,5 (bleibt rundum geschlossen),
- * Mittelpunkt 25/39, Tropfen Radius 6, Wellenringe Radius 15 und 27 bei
- * Staerke 5,5. Die Wellen werden auf die um das Ufer eingerueckte Teichform
- * beschnitten - so enden sie am Ufer.
+ * Grid 64 x 64, corner radius pond 17, shore 6.5 (stays closed all round),
+ * centre 25/39, drop radius 6, wave rings radius 15 and 27 at width 5.5.
+ * The waves are clipped to the pond shape inset by the shore, so they end
+ * at the shore.
  *
- * Es ist eine reine Silhouette: der Teich traegt die Farbe, das Wasser ist
- * ausgespart. Damit nimmt das Zeichen jeden Untergrund an und ist nie
- * mehrfarbig.
+ * It is a pure silhouette: the pond carries the colour, the water is cut
+ * out. The mark therefore takes on any background and is never
+ * multicoloured.
  */
 
 const TEICH_RADIUS = 17;
@@ -21,16 +21,16 @@ const UFER = 6.5;
 const MITTE = { x: 25, y: 39 };
 
 const HAUPTFASSUNG = { tropfen: 6, ringe: [15, 27], staerke: 5.5 };
-/** Ab 32 px: ein Ring statt zwei, kraeftigere Formen. */
+/** From 32 px down: one ring instead of two, stronger shapes. */
 const KLEINFASSUNG = { tropfen: 7, ringe: [18], staerke: 7 };
 
 type Props = SVGAttributes<SVGElement> & {
-    /** Kleinfassung erzwingen - sonst ab 32 px und darunter einsetzen. */
+    /** Forces the small variant — otherwise used at 32 px and below. */
     klein?: boolean;
     /**
-     * Immer das Pondshare-Zeichen, auch wenn ein eigenes Logo hinterlegt
-     * ist. Gebraucht fuer die Zeile "Bereitgestellt mit Pondshare": Dort
-     * stuende sonst das Logo der Installation und die Zeile liefe leer.
+     * Always the Pondshare mark, even with a custom logo in place. Needed
+     * for the "provided with Pondshare" line, which would otherwise carry
+     * the logo of the installation and say nothing.
      */
     forceDefault?: boolean;
 };

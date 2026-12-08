@@ -7,11 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * Ein benannter Empfänger eines Links.
+ * A named recipient of a link.
  *
- * Hat eine eigene Adresse, die auf denselben Link zeigt — dadurch ist bei
- * jedem Zugriff bekannt, wer ihn ausgelöst hat, ohne dass jemand ein
- * Formular ausfüllen oder ein Konto anlegen müsste.
+ * Has an address of its own pointing at the same link, so every access is
+ * attributed without anybody filling in a form or creating an account.
  */
 class LinkRecipient extends Model
 {
@@ -60,10 +59,10 @@ class LinkRecipient extends Model
     }
 
     /**
-     * Zugriff festhalten.
+     * Records an access.
      *
-     * Bewusst ohne Aktualisierung von updated_at — das ist eine Beobachtung,
-     * keine Änderung am Empfänger.
+     * Without touching updated_at — this is an observation, not a change
+     * to the recipient.
      */
     public function recordOpen(): void
     {
@@ -77,9 +76,7 @@ class LinkRecipient extends Model
         $this->timestamps = true;
     }
 
-    /**
-     * Anzeigename für Protokolle und die Zuordnung hochgeladener Dateien.
-     */
+    /** Display name for logs and for attributing uploaded files. */
     public function label(): string
     {
         return $this->name

@@ -14,13 +14,13 @@ interface UploadItem {
     name: string;
     size: number;
     progress: number;
-    /** `finalizing`: alles uebertragen, der Server setzt die Datei zusammen. */
+    /** `finalizing`: everything transferred, the server assembles the file. */
     status: 'uploading' | 'finalizing' | 'done' | 'error';
     fileId?: number;
     error?: string;
 }
 
-/** Ordnerpfad einer gezogenen Datei, ohne den Dateinamen. */
+/** Folder path of a dropped file, without the file name. */
 function folderPathOf(file: File): string {
     const raw = (file as any).path ?? (file as any).webkitRelativePath ?? '';
     if (!raw) return '';
@@ -30,19 +30,18 @@ function folderPathOf(file: File): string {
 }
 
 interface Props {
-    /** Token des Links. */
+    /** Token of the link. */
     token: string;
-    /** Pfadpräfix — /shares bei kombinierten Links, /uploads bei reinen Upload-Links. */
+    /** Path prefix — /shares for combined links, /uploads for upload-only links. */
     prefix?: 'shares' | 'uploads';
     uploaderName?: string | null;
 }
 
 /**
- * Upload-Bereich für öffentliche Links.
+ * Upload area for public links.
  *
- * Wird unter der Dateiliste eingeblendet, wenn der Link zusätzlich zum
- * Download auch Uploads erlaubt — die Kombination, die vor der
- * Zusammenführung von Share- und Upload-Links nicht möglich war.
+ * Shown below the file list when the link allows uploads on top of
+ * downloads.
  */
 export default function PublicUploadSection({
     token,
@@ -52,12 +51,12 @@ export default function PublicUploadSection({
     const { t } = useTranslation('public');
     const [items, setItems] = useState<UploadItem[]>([]);
 
-    // Warnen, solange mindestens eine Datei noch unterwegs ist. Das
-    // Zusammensetzen zaehlt dazu: Wer jetzt weggeht, bricht es ab.
+    // Assembling counts as running: leaving now aborts it.
     useUnloadWarning(
         items.some(
             (i) => i.status === 'uploading' || i.status === 'finalizing',
         ),
+        t('common:upload.leave_warning'),
     );
 
     const uploadOne = async (file: File) => {
@@ -74,7 +73,7 @@ export default function PublicUploadSection({
             },
         ]);
 
-        // Dieselben Endpunkte wie intern, nur über das öffentliche Präfix.
+        // The same endpoints as internally, through the public prefix.
         const endpoints = {
             begin: `/${prefix}/${token}/${prefix === 'shares' ? 'uploads' : 'begin-chunked'}`,
             chunk: '/uploads-public/{token}/chunk',
@@ -96,9 +95,9 @@ export default function PublicUploadSection({
                         ),
                     );
                 },
-                // Stuecke sind oben, der Server setzt zusammen. Ohne diesen
-                // Zustand stuende die Datei auf 100 % und saehe fertig aus,
-                // waehrend sie es noch nicht ist.
+                // Chunks are up, the server assembles. Without this state
+                // the file would sit at 100 % and look finished while it
+                // is not.
                 onFinalizing: () =>
                     setItems((prev) =>
                         prev.map((i) =>
@@ -155,7 +154,7 @@ export default function PublicUploadSection({
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop: async (accepted) => {
-            // Nacheinander — der Fortschritt pro Datei bleibt so ehrlich.
+            // One after another — the progress per file stays honest.
             for (const f of accepted) await uploadOne(f);
         },
     });

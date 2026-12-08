@@ -13,10 +13,10 @@
 
 pest()->extend(Tests\TestCase::class)
     ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
-    // Rollen und Rahmeneinstellungen gehoeren zum Grundzustand: Der
-    // Entrypoint laesst beide Seeder bei jedem Start laufen. Ohne sie
-    // testet man gegen eine Datenbank, die es im Betrieb nie gibt — und
-    // ein Konto ohne role_id waere bereits beim Anlegen gescheitert.
+    // Roles and system settings belong to the ground state: the entrypoint
+    // runs both seeders on every start. Without them the tests would run
+    // against a database that never exists in production — and an account
+    // without role_id would already fail on creation.
     ->beforeEach(function () {
         $this->seed([
             Database\Seeders\RolesSeeder::class,
@@ -58,15 +58,15 @@ function something()
 
 /*
 |--------------------------------------------------------------------------
-| Helfer
+| Helpers
 |--------------------------------------------------------------------------
 */
 
 /**
- * Eine Rahmeneinstellung setzen.
+ * Sets a system setting.
  *
- * SystemSetting::setValue ist geschuetzt und soll es bleiben — die Tests
- * schreiben deshalb direkt in die Tabelle, so wie der Seeder es auch tut.
+ * SystemSetting::setValue is protected and should stay that way, so the
+ * tests write into the table directly, just as the seeder does.
  */
 function einstellung(string $schluessel, string $wert): void
 {

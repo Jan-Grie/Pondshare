@@ -41,29 +41,28 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
-            // Flash-Meldungen ans Frontend durchreichen.
+            // Flash messages passed through to the frontend.
             //
-            // Zahlreiche Controller setzen ->with('success', …) beziehungsweise
-            // ->with('error', …); ohne diese Freigabe erreichte davon nichts
-            // die Oberfläche — Fehlermeldungen verschwanden stillschweigend.
+            // Many controllers set ->with('success', …) or
+            // ->with('error', …); without this nothing of it reaches the
+            // interface and error messages disappear quietly.
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            // Die Sprache, auf die sich der Server entschieden hat.
+            // The language the server settled on.
             //
-            // Die Oberflaeche las sie bis Dezember 2026 aus
-            // auth.user.locale — wer ueber einen Freigabe-Link kommt, hat
-            // aber kein Konto und bekam deshalb immer Englisch, egal was
-            // sein Browser sagte. Die Middleware SetLocale entscheidet das
-            // richtig; es fehlte nur der Weg nach vorn.
+            // Not auth.user.locale: whoever arrives through a share link
+            // has no account. The SetLocale middleware decides this
+            // correctly; it only needs a way forward.
             'locale' => fn () => app()->getLocale(),
             'app_name' => SystemSetting::appName(),
+            'app_company' => SystemSetting::appCompany(),
             'app_logo' => SystemSetting::appLogoUrl(),
             'app_background' => SystemSetting::appBackgroundUrl(),
             'app_background_veil' => SystemSetting::appBackgroundVeil(),
-            // Traegt die Installation eine fremde Marke, steht auf den
-            // oeffentlichen Seiten eine Zeile, die Pondshare nennt.
+            // If the installation carries somebody else's brand, the public
+            // pages carry a line naming Pondshare.
             'white_labelled' => SystemSetting::isWhiteLabelled(),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [

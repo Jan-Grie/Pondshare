@@ -59,8 +59,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                // Pdo\Mysql existiert ab PHP 8.4; PDO::MYSQL_* ist seit 8.5 deprecated
-                // und wuerde sonst eine Notice in jede Response schreiben.
+                // Pdo\Mysql exists from PHP 8.4; PDO::MYSQL_* is deprecated
+                // since 8.5 and would write a notice into every response.
                 (class_exists('Pdo\Mysql') ? \Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
@@ -81,8 +81,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                // Pdo\Mysql existiert ab PHP 8.4; PDO::MYSQL_* ist seit 8.5 deprecated
-                // und wuerde sonst eine Notice in jede Response schreiben.
+                // Pdo\Mysql exists from PHP 8.4; PDO::MYSQL_* is deprecated
+                // since 8.5 and would write a notice into every response.
                 (class_exists('Pdo\Mysql') ? \Pdo\Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],

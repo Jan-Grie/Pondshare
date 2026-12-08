@@ -17,12 +17,12 @@ import { LockIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * Ein Bereich aus config/managed.php.
+ * One group from config/managed.php.
  *
- * Bewusst ohne Wissen darüber, welche Felder es gibt: Der Server schickt
- * sie mitsamt Typ, und diese Komponente baut daraus die Eingaben. Ein
- * neuer Bereich ist deshalb ein Eintrag im Verzeichnis und ein paar
- * Übersetzungen — keine neue Komponente.
+ * Without knowing which fields exist: the server sends them along with
+ * their type, and this component builds the inputs from that. A new group
+ * is therefore an entry in the catalogue and a few translations, not a new
+ * component.
  */
 
 export type ManagedFieldType =
@@ -54,8 +54,8 @@ function anfangswerte(felder: ManagedField[]): Werte {
     const werte: Werte = {};
 
     for (const feld of felder) {
-        // Ein Geheimnis kommt nie vom Server — das Feld startet leer, und
-        // leer lassen heisst "nicht ändern".
+        // A secret never comes from the server — the field starts empty,
+        // and leaving it empty means "do not change".
         werte[feld.key] =
             feld.type === 'geheim'
                 ? ''
@@ -181,10 +181,9 @@ function Feld({
                     <SelectContent>
                         {(feld.options ?? []).map((option) => (
                             <SelectItem key={option} value={option}>
-                                {/* Fehlt eine Beschriftung, steht der
-                                    Wert selbst da — besser als eine
-                                    leere Zeile oder ein roher
-                                    Uebersetzungsschluessel. */}
+                                {/* Without a label the value itself is
+                                    shown — better than an empty line or a
+                                    raw translation key. */}
                                 {t(`${basis}.options.${feld.key}.${option}`, {
                                     defaultValue: option,
                                 })}
@@ -209,9 +208,9 @@ function Feld({
                     autoComplete={
                         feld.type === 'geheim' ? 'new-password' : 'off'
                     }
-                    // Ein hinterlegtes Geheimnis bleibt hier leer. Der
-                    // Platzhalter sagt, dass eines da ist — den Wert selbst
-                    // bekommt der Browser nicht.
+                    // A stored secret stays empty here. The placeholder
+                    // says that one exists; the browser never gets the
+                    // value itself.
                     placeholder={
                         feld.type === 'geheim' && feld.is_set
                             ? '••••••••'

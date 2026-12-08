@@ -7,13 +7,10 @@ use App\Http\Controllers\Settings\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Die Wurzel leitet weiter, statt eine eigene Seite zu zeigen.
+ * The root redirects instead of showing a page of its own.
  *
- * Hier stand bis Dezember 2026 die Startseite des Laravel-Geruests —
- * englisch, mit Links zur Laravel-Dokumentation und einem "Deploy
- * now"-Knopf. Pondshare braucht keine Begruessungsseite: Wer ein Konto
- * hat, will ins Dashboard; wer keines hat, soll sich anmelden. Empfaenger
- * einer Freigabe kommen ohnehin ueber ihren Link und nie hier vorbei.
+ * Whoever has an account wants the dashboard; whoever has none should sign
+ * in. Recipients of a share arrive through their link and never pass here.
  */
 Route::get('/', function () {
     return redirect()->route(auth()->check() ? 'dashboard' : 'login');
@@ -47,7 +44,7 @@ Route::get('/auth/azure/redirect', [SocialAuthController::class, 'redirectAzure'
 Route::get('/auth/azure/callback', [SocialAuthController::class, 'callbackAzure'])
     ->name('auth.azure.callback');
 
-// Ohne hinterlegte Zugangsdaten antworten beide mit 404 — siehe Controller.
+// Without credentials both answer with 404 — see the controller.
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectGoogle'])
     ->name('auth.google.redirect');
 

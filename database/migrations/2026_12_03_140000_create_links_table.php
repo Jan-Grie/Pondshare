@@ -6,16 +6,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Führt share_links und external_upload_links zu einer Tabelle zusammen.
+ * Merges share_links and external_upload_links into one table.
  *
- * Beide Tabellen waren bis auf ein Feld identisch (download_count gegen
- * upload_count) — dieselbe Entität, zweimal gebaut. Der eigentliche Gewinn
- * ist nicht das Aufräumen, sondern eine Kombination, die vorher unmöglich
- * war: ein Link, der Download UND Upload erlaubt.
+ * Both tables were identical except for one field (download_count against
+ * upload_count). The real gain is a combination that was impossible
+ * before: a link that allows downloading AND uploading.
  *
- * WICHTIG: Tokens werden unverändert übernommen. Bereits verschickte Links
- * müssen weiter funktionieren — die öffentlichen Routen /shares/{token} und
- * /uploads/{token} bleiben deshalb beide bestehen.
+ * Tokens are taken over unchanged. Links that are already out have to keep
+ * working, so the public routes /shares/{token} and /uploads/{token} both
+ * remain.
  */
 return new class extends Migration
 {
@@ -31,9 +30,9 @@ return new class extends Migration
             $table->string('password_hash')->nullable();
             $table->timestamp('expires_at')->nullable();
 
-            // Was der Link darf. Mindestens eines muss gesetzt sein —
-            // durchgesetzt in der Request-Validierung, nicht als DB-Constraint,
-            // damit sich die Regel später ohne Migration ändern lässt.
+            // What the link may do. At least one has to be set, enforced in
+            // the request validation rather than as a database constraint,
+            // so the rule can change without a migration.
             $table->boolean('can_download')->default(true);
             $table->boolean('can_upload')->default(false);
 
@@ -48,7 +47,7 @@ return new class extends Migration
 
         $this->migrateExistingLinks();
 
-        // Trigram-Index für SearchController, analog zu den alten Tabellen.
+        // Trigram index for SearchController, as on the old tables.
         if (DB::connection()->getDriverName() === 'pgsql') {
             DB::statement('CREATE EXTENSION IF NOT EXISTS pg_trgm');
             DB::statement(
@@ -60,9 +59,7 @@ return new class extends Migration
         Schema::dropIfExists('external_upload_links');
     }
 
-    /**
-     * Übernimmt alle Zeilen aus beiden Alt-Tabellen.
-     */
+    /** Takes over every row from both old tables. */
     private function migrateExistingLinks(): void
     {
         $this->copyTable('share_links', canDownload: true, canUpload: false, counter: 'download_count');
@@ -79,10 +76,10 @@ return new class extends Migration
             $payload = [];
 
             foreach ($rows as $row) {
-                // Token-Kollision zwischen beiden Alt-Tabellen ist bei
-                // Zufalls-Tokens praktisch ausgeschlossen, würde hier aber
-                // am Unique-Index scheitern. Lieber laut abbrechen als
-                // stillschweigend einen Link verlieren.
+                // A token collision between the two old tables is as good
+                // as impossible with random tokens, but would fail on the
+                // unique index here. Better to stop loudly than to lose a
+                // link quietly.
                 if (DB::table('links')->where('token', $row->token)->exists()) {
                     throw new RuntimeException(
                         "Token-Kollision beim Zusammenführen: '{$row->token}' aus {$from} existiert bereits. "
@@ -138,9 +135,9 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Links mit beiden Fähigkeiten lassen sich nicht verlustfrei
-        // zurückspalten — sie landen in beiden Tabellen, mit demselben Token.
-        // Da der Token in beiden Tabellen unique ist, ist das zulässig.
+        // Links with both capabilities cannot be split back without loss —
+        // they land in both tables with the same token, which is allowed
+        // because the token is unique per table.
         foreach (DB::table('links')->orderBy('id')->cursor() as $link) {
             $base = [
                 'pond_id' => $link->pond_id,

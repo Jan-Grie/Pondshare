@@ -50,9 +50,8 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  // command.tsx stammt aus einem neueren shadcn-Stand und reicht dieses
-  // Merkmal durch; dialog.tsx kannte es nicht. Das war der TypeScript-
-  // Fehler, der in jedem Durchlauf stand.
+  // command.tsx comes from a newer shadcn version and passes this prop
+  // through; dialog.tsx did not know it.
   showCloseButton?: boolean
 }) {
   return (

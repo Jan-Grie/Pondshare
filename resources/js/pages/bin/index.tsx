@@ -194,7 +194,7 @@ export default function TrashPage() {
     const datum = (wert: string) =>
         new Date(wert).toLocaleDateString(i18n.language);
 
-    /** Die Pille mit dem Tag, an dem der Eintrag endgueltig verschwindet. */
+    /** The pill with the day the entry disappears for good. */
     const ablaufPille = (deletedAt: string) => (
         <Badge className="ps-status-neutral gap-1 px-2.5 py-1">
             <Clock className="size-3" />
@@ -269,7 +269,7 @@ export default function TrashPage() {
                 }
             />
 
-            {/* Hinweis, wie lange etwas liegen bleibt */}
+            {/* A note on how long things stay */}
             <div className="flex items-start gap-3 rounded-lg bg-muted p-5">
                 <Clock className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" />
                 <p className="text-body text-muted-foreground">
@@ -590,7 +590,7 @@ export default function TrashPage() {
     );
 }
 
-/** Leerer Zustand mitten in der Tabelle, so wie im App-Design gezeigt. */
+/** Empty state in the middle of the table. */
 function EmptyState({ title, text }: { title: string; text: string }) {
     return (
         <div className="flex flex-col items-center gap-3 py-12 text-center">

@@ -75,12 +75,12 @@ class BinController extends Controller
     }
 
     /**
-     * Leert den Papierkorb: alle gelöschten Ponds und Dateien des
-     * angemeldeten Nutzers werden endgültig entfernt.
+     * Empties the bin: every deleted pond and file of the signed-in user
+     * is removed for good.
      *
-     * Die Oberfläche bietet das als eigene Schaltfläche an; einzeln wäre es
-     * bei vielen Einträgen mühsam. Die Policy entscheidet weiterhin je
-     * Eintrag — was sie verwehrt, bleibt liegen.
+     * The interface offers this as a button of its own; one by one would
+     * be tedious with many entries. The policy still decides per entry —
+     * what it refuses stays.
      */
     public function empty(): RedirectResponse
     {

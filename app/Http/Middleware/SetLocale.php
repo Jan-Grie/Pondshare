@@ -7,25 +7,19 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Stellt die Sprache der Anwendung je Anfrage ein.
+ * Sets the language of the application per request.
  *
- * Ohne diese Middleware blieb der Server immer bei der Vorgabe aus
- * config/app.php — die Oberfläche schaltete um, Erfolgsmeldungen,
- * Validierungsfehler und Mails kamen aber weiter auf Englisch.
+ * Three sources, in this order:
  *
- * Drei Quellen, in dieser Reihenfolge:
+ *   1. The language setting of the signed-in user.
+ *   2. The Accept-Language header of the browser.
+ *   3. The default configured in the admin area.
  *
- *   1. Die Spracheinstellung des angemeldeten Nutzers.
- *   2. Der Accept-Language-Kopf des Browsers.
- *   3. Die in der Verwaltung eingestellte Vorgabe.
+ * Step 2 matters: whoever arrives through a share link has no account and
+ * therefore no stored language.
  *
- * Punkt 2 ist hier kein Beiwerk: Wer über einen Freigabe-Link kommt, hat
- * kein Konto und damit keine hinterlegte Sprache. Ohne diesen Rückgriff
- * bekämen genau die Leute, für die Pondshare gedacht ist, immer Englisch.
- *
- * Für Mails aus der Warteschlange ist nichts weiter nötig: Laravel merkt
- * sich beim Einstellen in die Warteschlange die aktuelle Sprache und
- * stellt sie beim Abarbeiten wieder her.
+ * Queued mails need nothing further — Laravel remembers the current
+ * language when queueing and restores it when the job runs.
  */
 class SetLocale
 {
@@ -39,8 +33,8 @@ class SetLocale
             $sprache = $this->ausDemBrowser($request, $unterstuetzt);
         }
 
-        // Erst hier die Vorgabe. Sie greift nur, wenn weder ein Konto noch
-        // der Browser etwas Brauchbares beisteuern.
+        // The default comes last. It only applies when neither account nor
+        // browser contribute anything usable.
         if (! in_array($sprache, $unterstuetzt, true)) {
             $sprache = config('pondshare.default_locale');
         }
@@ -53,17 +47,15 @@ class SetLocale
     }
 
     /**
-     * Die beste Übereinstimmung aus dem Accept-Language-Kopf — oder null.
+     * The best match from the Accept-Language header, or null.
      *
-     * Ausdrücklich nicht `getPreferredLanguage()`: Findet die Methode
-     * keine Übereinstimmung, liefert sie nicht null zurück, sondern die
-     * erste übergebene Sprache. Jede Absage sähe damit wie ein Treffer
-     * aus, und die eingestellte Vorgabe käme nie zum Zug — bei einem
-     * spanischen Browser bekäme man Englisch, weil das in
-     * supported_locales zufällig vorn steht, statt der Hauseinstellung.
+     * Explicitly not `getPreferredLanguage()`: with no match at all it
+     * returns the first language passed in rather than null, so every
+     * rejection would look like a hit and the configured default would
+     * never apply.
      *
-     * Verglichen wird auch die Grundsprache: `de-AT` zählt als Treffer
-     * für `de`, `fr-BE` für `fr`.
+     * The base language counts too: `de-AT` matches `de`, `fr-BE` matches
+     * `fr`.
      */
     private function ausDemBrowser(Request $request, array $unterstuetzt): ?string
     {

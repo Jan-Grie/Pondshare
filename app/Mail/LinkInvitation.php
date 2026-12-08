@@ -12,11 +12,11 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Die Einladung — enthält den persönlichen Link, aber **nie** das Passwort.
+ * The invitation — carries the personal link, but **never** the password.
  *
- * Das Passwort geht in einer zweiten, eigenen Nachricht raus
- * (siehe LinkPassword). Grund: Eine weitergeleitete oder in einem Archiv
- * liegende Einladung soll für sich genommen keinen Zugriff gewähren.
+ * The password goes out in a second message of its own (see
+ * LinkPassword), so a forwarded or archived invitation grants no access on
+ * its own.
  */
 class LinkInvitation extends Mailable implements ShouldQueue
 {
@@ -25,7 +25,7 @@ class LinkInvitation extends Mailable implements ShouldQueue
     public function __construct(
         public readonly LinkRecipient $recipient,
         public readonly string $url,
-        /** Hinweis an den Empfänger, dass eine zweite Mail folgt. */
+        /** Tells the recipient that a second mail follows. */
         public readonly bool $passwordFollows = false,
         public readonly ?string $senderName = null,
         public readonly ?string $note = null,

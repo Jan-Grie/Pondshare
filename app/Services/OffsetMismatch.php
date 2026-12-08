@@ -5,13 +5,12 @@ namespace App\Services;
 use RuntimeException;
 
 /**
- * Der Client wollte an einer Stelle anhängen, die nicht dem Serverstand
- * entspricht.
+ * The client tried to append at a position that does not match the
+ * server's state.
  *
- * Kein Fehler im engeren Sinn, sondern der Normalfall nach einem Abbruch:
- * Der Client weiss nicht, wie viel vom letzten Stück noch angekommen ist.
- * Die Antwort nennt deshalb den richtigen Offset, damit dort fortgesetzt
- * werden kann.
+ * Not an error in the narrow sense but the normal case after an abort: the
+ * client does not know how much of the last chunk arrived. The answer
+ * therefore names the correct offset so it can continue there.
  */
 class OffsetMismatch extends RuntimeException
 {

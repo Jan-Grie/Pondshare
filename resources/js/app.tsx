@@ -10,10 +10,10 @@ import { initializeTheme } from './hooks/use-appearance';
 import i18n from './i18n';
 
 /**
- * Verbindungsdaten aus den meta-Tags lesen, die der Server ausliefert.
+ * Reads the connection details from the meta tags the server delivers.
  *
- * Bewusst nicht aus import.meta.env: Diese Werte landen beim Bauen fest im
- * Bundle, und das Image waere dann an eine Domain gebunden.
+ * Not from import.meta.env: those values are fixed into the bundle while
+ * building, which would tie the image to one domain.
  */
 function meta(name: string): string {
     return (
@@ -52,8 +52,8 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        // Was der Server entschieden hat — Konto, sonst Browsersprache,
-        // sonst die Vorgabe der Installation. Siehe SetLocale.
+        // What the server decided — account, otherwise browser language,
+        // otherwise the default of the installation. See SetLocale.
         const locale =
             (props.initialPage.props as any)?.locale ??
             (props.initialPage.props as any)?.auth?.user?.locale ??

@@ -19,8 +19,8 @@ export function DownloadZipButton({
     const handleDownload = async () => {
         setIsLoading(true);
 
-        // Als Hinweis statt als neutrale Meldung: So greift die Info-Farbe
-        // aus den Design-Tokens, statt dass der Toast grau bleibt.
+        // As an info toast rather than a neutral one, so the info colour
+        // from the design tokens applies.
         toast.info(t('common:zip_download.preparing'), {
             description: t('common:zip_download.loading'),
             duration: 3000,

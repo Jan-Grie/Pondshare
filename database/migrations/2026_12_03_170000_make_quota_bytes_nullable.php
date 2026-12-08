@@ -6,15 +6,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * `quota_bytes` darf jetzt NULL sein — das bedeutet unbegrenzt.
+ * `quota_bytes` may be NULL now, which means unlimited.
  *
- * Vorher war die Spalte `unsignedBigInteger` mit Default 0, und die Prüfung
- * lautete `$used + $new > $quota`. Bei 0 war damit **jeder** Upload
- * abgelehnt. „Kein Limit" liess sich gar nicht ausdrücken, weil der Wert 0
- * bereits „gar nichts erlaubt" bedeutete.
+ * The column used to be an `unsignedBigInteger` with default 0, and the
+ * check read `$used + $new > $quota`. With 0 that rejected **every**
+ * upload, and "no limit" could not be expressed at all because 0 already
+ * meant "nothing allowed".
  *
- * Bestandsnutzer behalten ihren Wert — ausser denen mit 0, denn die konnten
- * ohnehin nichts hochladen und waren sicher nicht so gemeint.
+ * Existing users keep their value, except those with 0 — they could not
+ * upload anything and were surely not meant that way.
  */
 return new class extends Migration
 {
@@ -24,9 +24,9 @@ return new class extends Migration
             $table->unsignedBigInteger('quota_bytes')->nullable()->default(null)->change();
         });
 
-        // 0 war faktisch eine Sperre. Als „unbegrenzt" lesen wäre eine
-        // stillschweigende Rechteausweitung — deshalb auf den konfigurierten
-        // Standard setzen, nicht auf NULL.
+        // 0 was effectively a block. Reading it as "unlimited" would widen
+        // permissions quietly, so it is set to the configured default
+        // rather than to NULL.
         $default = config('pondshare.default_user_quota_bytes');
 
         DB::table('users')->where('quota_bytes', 0)->update(['quota_bytes' => $default]);

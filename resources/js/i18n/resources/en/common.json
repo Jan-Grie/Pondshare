@@ -93,5 +93,8 @@
         "error_description": "The ZIP file could not be created. Please try again later.",
         "success": "ZIP download started",
         "success_description": "Your ZIP file is being downloaded."
+    },
+    "upload": {
+        "leave_warning": "An upload is still running. If you leave this page, it will be lost."
     }
 }

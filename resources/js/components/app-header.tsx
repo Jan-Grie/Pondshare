@@ -50,18 +50,7 @@ import { useTranslation } from 'react-i18next';
 import AppLogo from './app-logo';
 import AppearanceToggleDropdown from './appearance-dropdown';
 
-const rightNavItems: NavItem[] = [
-    // {
-    //     title: 'Repository',
-    //     href: 'https://github.com/laravel/react-starter-kit',
-    //     icon: Folder,
-    // },
-    // {
-    //     title: 'Documentation',
-    //     href: 'https://laravel.com/docs/starter-kits#react',
-    //     icon: BookOpen,
-    // },
-];
+const rightNavItems: NavItem[] = [];
 
 const activeItemStyles = 'text-foreground bg-transparent hover:bg-transparent';
 
@@ -91,8 +80,7 @@ export function AppHeader({}: AppHeaderProps) {
             href: usage(),
             icon: FileChartPie,
         },
-        // Reihenfolge wie im App-Design: die Sicherheit steht vor dem
-        // Papierkorb, nicht dahinter.
+        // File security comes before the bin, not after it.
         ...(isAdmin
             ? [
                   {
@@ -189,9 +177,8 @@ export function AppHeader({}: AppHeaderProps) {
                         <AppLogo />
                     </Link>
 
-                    {/* Desktop Navigation. Die aktive Seite traegt einen
-                        Strich ueber die volle Hoehe der Leiste, so wie im
-                        App-Design. */}
+                    {/* Desktop navigation. The active page carries a line
+                        across the full height of the bar. */}
                     <div className="ml-8 hidden h-full items-center lg:flex">
                         <NavigationMenu className="flex h-full max-w-none items-stretch">
                             <NavigationMenuList className="flex h-full items-stretch gap-1">
@@ -289,9 +276,9 @@ export function AppHeader({}: AppHeaderProps) {
                     </div>
                 </div>
             </div>
-            {/* Der Pfad steht im App-Design nicht in einer eigenen Leiste
-                unter der Navigation, sondern direkt ueber der Ueberschrift
-                der Seite - dort setzt ihn die jeweilige Seite selbst. */}
+            {/* The breadcrumb path does not sit in a bar of its own below
+                the navigation but directly above the heading of the page,
+                where each page renders it itself. */}
         </>
     );
 }

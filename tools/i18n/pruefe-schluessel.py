@@ -1,4 +1,4 @@
-"""Prueft, ob alle Sprachen dieselben Schluessel haben — Oberflaeche und Server."""
+"""Checks that every language has the same keys, in the interface and on the server."""
 import json, glob, os, sys
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -27,7 +27,7 @@ for ns in NS:
         fehlt = union - set(daten[l])
         if fehlt:
             fehler += len(fehlt)
-            print(f'  {l}/{ns}: fehlt {sorted(fehlt)}')
+            print(f'  {l}/{ns}: missing {sorted(fehlt)}')
 
 for l in ('de', 'nl'):
     d = json.load(open(os.path.join(ROOT, f'lang/{l}.json'), encoding='utf-8'))
@@ -35,7 +35,7 @@ for l in ('de', 'nl'):
     fehlt = set(en) - set(d)
     if fehlt:
         fehler += len(fehlt)
-        print(f'  lang/{l}.json: fehlt {sorted(fehlt)}')
+        print(f'  lang/{l}.json: missing {sorted(fehlt)}')
 
-print('Luecken:', fehler)
+print('gaps:', fehler)
 sys.exit(1 if fehler else 0)

@@ -10,6 +10,7 @@ use App\Models\Pond;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\ManagedSettings;
+use App\Services\UpdateCheck;
 use App\Support\BrandPalette;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ use Inertia\Response;
 
 class SystemManagementController extends Controller
 {
-    /** Moor aus dem Styleguide — die Farbe ohne eigene Einstellung. */
+    /** The style guide colour used when none is configured. */
     private const STANDARD_PRIMAER = '#2f4a3a';
 
     private function requireAdmin(): void
@@ -82,9 +83,9 @@ class SystemManagementController extends Controller
         $diskFree = @disk_free_space($diskPath) ?: null;
         $usedByApp = File::sum('size');
 
-        // Der Zeitplaner hinterlässt jede Minute eine Spur (siehe
-        // routes/console.php). Fehlt sie oder ist sie alt, läuft
-        // `schedule:work` nicht — und damit auch nichts, was daran hängt.
+        // The scheduler leaves a trace every minute (see
+        // routes/console.php). If it is missing or old, `schedule:work` is
+        // not running, and neither is anything that depends on it.
         $heartbeat = Cache::get('system.scheduler_heartbeat');
         $heartbeatAge = $heartbeat
             ? Carbon::parse($heartbeat)->diffInSeconds(now())
@@ -92,9 +93,9 @@ class SystemManagementController extends Controller
 
         return Inertia::render('settings/system-management', [
             'installation' => [
-                // Von der Veröffentlichung ins Image gelegt; lokal leer.
-                // Über config(), nicht env(): Der Entrypoint ruft
-                // `config:cache` auf, danach liefert env() hier nur noch null.
+                // Put into the image when it is published; empty locally.
+                // Read through config(), not env(): the entrypoint runs
+                // `config:cache`, after which env() returns null here.
                 'version' => config('app.version') ?: null,
                 'commit' => config('app.commit')
                     ? substr((string) config('app.commit'), 0, 7)
@@ -104,15 +105,17 @@ class SystemManagementController extends Controller
                 'database' => config('database.default'),
                 'scheduler' => [
                     'last_run' => $heartbeat,
-                    // Zwei Minuten Luft: Der Zeitplaner läuft im Minutentakt,
-                    // und ein einzelner verzögerter Durchlauf ist kein Ausfall.
+                    // Some slack: the scheduler runs every minute, and a
+                    // single delayed round is not an outage.
                     'healthy' => $heartbeatAge !== null && $heartbeatAge < 180,
                 ],
             ],
+            // Deferred: the lookup leaves the server and must not hold up
+            // the page.
+            'update' => Inertia::defer(fn () => app(UpdateCheck::class)->status()),
             'settings' => $settings,
-            // Alles aus config/managed.php — die Oberflaeche baut sich die
-            // Felder daraus selbst zusammen. Ein neuer Bereich im
-            // Verzeichnis landet hier ohne Zutun.
+            // Everything from config/managed.php; the interface builds its
+            // fields from it, so a new group needs no change here.
             'managed' => collect(app(ManagedSettings::class)->gruppen())
                 ->mapWithKeys(fn (string $gruppe) => [
                     $gruppe => app(ManagedSettings::class)->fuerOberflaeche($gruppe),
@@ -132,14 +135,15 @@ class SystemManagementController extends Controller
             ],
             'branding' => [
                 'app_name' => SystemSetting::appName(),
+                'company' => SystemSetting::appCompany(),
                 'logo' => SystemSetting::appLogoUrl() !== 'default' ? SystemSetting::appLogoUrl() : null,
                 'background' => SystemSetting::appBackgroundUrl(),
                 'background_veil' => SystemSetting::appBackgroundVeil(),
                 'primary_color' => SystemSetting::appPrimaryColor(),
                 'default_primary' => self::STANDARD_PRIMAER,
-                // Die abgeleiteten Werte wandern mit, damit die Vorschau
-                // zeigt, was tatsaechlich ankommt — und damit die Oberflaeche
-                // warnen kann, wenn eine Farbe keine lesbare Schrift traegt.
+                // The derived values travel along so the preview shows what
+                // actually arrives, and so the interface can warn about a
+                // colour that carries no readable text.
                 'palette' => BrandPalette::fromPrimary(
                     SystemSetting::appPrimaryColor() ?? self::STANDARD_PRIMAER
                 ),
@@ -149,15 +153,13 @@ class SystemManagementController extends Controller
     }
 
     /**
-     * Logo, Hintergrundbild, Name und Primärfarbe der Installation.
+     * Logo, background image, name and primary colour of the installation.
      *
-     * Bilder landen unter storage/app/public/branding und sind damit über
-     * den storage-Link öffentlich erreichbar — sie werden auf Seiten
-     * gebraucht, die ohne Anmeldung aufgerufen werden.
+     * Images go to storage/app/public/branding and are reachable through
+     * the storage link — they are needed on pages that are opened without
+     * signing in.
      *
-     * Beim Austausch wird die vorige Datei gelöscht. Ohne das sammelte sich
-     * bei jedem Probieren eine weitere Datei im Volumen an, die niemand je
-     * wieder zu Gesicht bekäme.
+     * Replacing an image deletes the previous file.
      */
     public function updateBranding(Request $request): RedirectResponse
     {
@@ -165,8 +167,9 @@ class SystemManagementController extends Controller
 
         $validated = $request->validate([
             'app_name' => ['nullable', 'string', 'max:60'],
-            // Kein 'image': Das verlangt eine von PHP lesbare Bilddatei und
-            // schliesst damit SVG aus, das Logos oft mitbringen.
+            'app_company' => ['nullable', 'string', 'max:80'],
+            // Not 'image': that demands an image PHP can read and would
+            // rule out SVG, which logos often come as.
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
             'background' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
             'primary_color' => ['nullable', 'string', 'regex:/^#?[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/'],
@@ -180,6 +183,8 @@ class SystemManagementController extends Controller
 
         $name = trim((string) ($validated['app_name'] ?? ''));
         $this->schreibe('app_name', $name !== '' ? $name : 'Pondshare');
+
+        $this->schreibe('app_company', trim((string) ($validated['app_company'] ?? '')));
 
         if ($request->boolean('remove_logo')) {
             $this->entferneDatei(SystemSetting::appLogoUrl());
@@ -220,12 +225,11 @@ class SystemManagementController extends Controller
     }
 
     /**
-     * Löscht eine zuvor hochgeladene Datei.
+     * Deletes a previously uploaded file.
      *
-     * Gespeichert ist eine öffentliche Adresse, kein Pfad — deshalb wird
-     * hier der Teil hinter /storage/ wieder herausgeschnitten. Dateien, die
-     * nicht unter branding/ liegen, bleiben unangetastet: Der Wert könnte
-     * von Hand gesetzt worden sein und auf etwas ganz anderes zeigen.
+     * What is stored is a public address, not a path, so the part behind
+     * /storage/ is cut out again. Files outside branding/ are left alone:
+     * the value may have been set by hand and point somewhere else.
      */
     private function entferneDatei(?string $url): void
     {
@@ -374,14 +378,12 @@ class SystemManagementController extends Controller
     }
 
     /**
-     * Testnachricht verschicken.
+     * Sends a test message.
      *
-     * Ohne diese Möglichkeit bleibt eine falsche SMTP-Konfiguration
-     * unsichtbar: Einladungen laufen über die Queue, scheitern dort still,
-     * und der Betreiber erfährt es frühestens, wenn ein Kunde sich meldet.
-     *
-     * Bewusst synchron und mit durchgereichter Fehlermeldung — der Zweck
-     * ist ja gerade, den Fehler zu sehen.
+     * Invitations go through the queue and fail there silently, so a wrong
+     * SMTP configuration would otherwise stay invisible. Sent synchronously
+     * and with the error message passed through: seeing the error is the
+     * whole point.
      */
     public function sendTestMail(Request $request): RedirectResponse
     {

@@ -38,6 +38,8 @@ class FileUploaded implements ShouldBroadcast
                 'scan_status' => $file->scan_status,
             ],
             'uploader_type' => $this->uploaderType,
+            // Lets a client tell its own uploads from everyone else's.
+            'uploaded_by_user_id' => $file->user_id,
         ];
     }
 

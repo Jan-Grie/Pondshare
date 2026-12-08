@@ -4,12 +4,12 @@ import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 /**
- * Kennzahlkarte aus dem App-Design.
+ * Metric card.
  *
- * Oben die Beschriftung und rechts davon ein ruhiges Zeichen, darunter die
- * Zahl gross und mit Tabellenziffern, dahinter optional ein Zusatz in
- * normaler Groesse ("von 9,77 TB"). Ganz unten eine Zeile, die die Zahl
- * einordnet - als Satz oder als Statuspille.
+ * The label on top with a quiet icon to its right, below it the number,
+ * large and with tabular figures, optionally followed by an addition in
+ * normal size ("of 9.77 TB"). At the bottom a line that puts the number
+ * into context — as a sentence or as a status pill.
  */
 export function StatCard({
     label,
@@ -25,11 +25,11 @@ export function StatCard({
     icon?: ReactNode;
     value: ReactNode;
     suffix?: ReactNode;
-    /** Platz zwischen Zahl und Fusszeile, etwa fuer einen Balken. */
+    /** Space between number and footer, for instance for a bar. */
     children?: ReactNode;
     footer?: ReactNode;
     className?: string;
-    /** Eigene Farben fuer die Kachel, etwa Rot bei "Infiziert". */
+    /** Own colours for the tile, for instance red for "infected". */
     iconClassName?: string;
 }) {
     return (

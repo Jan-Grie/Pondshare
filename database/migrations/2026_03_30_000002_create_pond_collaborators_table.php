@@ -12,9 +12,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pond_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            // Bewusst string statt enum: Auf Postgres wird enum zu einem
-            // CHECK-Constraint, der sich nur umständlich ändern lässt.
-            // Validierung passiert in der Request-Validierung und der Policy.
+            // string rather than enum: on Postgres an enum becomes a CHECK
+            // constraint that is awkward to change. Validation happens in
+            // the request validation and the policy.
             $table->string('permission', 16)->default('read');
             $table->timestamps();
 

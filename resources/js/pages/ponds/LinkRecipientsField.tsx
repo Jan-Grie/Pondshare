@@ -25,10 +25,10 @@ export interface RecipientStatus extends RecipientDraft {
 interface Props {
     value: RecipientDraft[];
     onChange: (next: RecipientDraft[]) => void;
-    /** Bestehende Empfänger mit ihrem Stand — nur beim Bearbeiten. */
+    /** Existing recipients with their state — only while editing. */
     existing?: RecipientStatus[];
     disabled?: boolean;
-    /** Ob der Link passwortgeschützt ist — steuert den Hinweistext. */
+    /** Whether the link is password protected — steers the hint text. */
     hasPassword?: boolean;
     sendMails: boolean;
     onSendMailsChange: (value: boolean) => void;
@@ -74,7 +74,7 @@ export default function LinkRecipientsField({
             value.filter((r) => r.email.toLowerCase() !== email.toLowerCase()),
         );
 
-    /** Stand eines bereits angelegten Empfängers. */
+    /** State of a recipient that already exists. */
     const statusOf = (email: string) =>
         existing.find((e) => e.email.toLowerCase() === email.toLowerCase());
 
@@ -85,7 +85,7 @@ export default function LinkRecipientsField({
                 {t('ponds:details.recipients.hint')}
             </p>
 
-            {/* Eingabe */}
+            {/* Input */}
             <div className="flex gap-2">
                 <Input
                     type="email"
@@ -132,7 +132,7 @@ export default function LinkRecipientsField({
 
             {error && <p className="text-sm text-fehler">{error}</p>}
 
-            {/* Liste */}
+            {/* List */}
             {value.length > 0 && (
                 <div className="mt-1 divide-y divide-border rounded-lg border border-border">
                     {value.map((r) => {
@@ -190,7 +190,7 @@ export default function LinkRecipientsField({
                 </div>
             )}
 
-            {/* Versand */}
+            {/* Sending */}
             {value.length > 0 && (
                 <>
                     <label className="mt-1 flex items-start gap-2 text-sm">

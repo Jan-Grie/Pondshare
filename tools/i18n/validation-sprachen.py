@@ -1,18 +1,14 @@
-"""Erzeugt lang/de/validation.php und lang/nl/validation.php aus der
-englischen Vorlage. Fehlt eine Uebersetzung, bricht der Lauf ab — so kann
-kein Schluessel stillschweigend englisch bleiben."""
+"""Generates lang/de/validation.php and lang/nl/validation.php from the
+English template. A missing translation stops the run, so no key can stay
+English without anybody noticing."""
 import json, io, collections, os, subprocess
 
-# Relativ zum Projekt, nicht zum Rechner, auf dem es zufaellig einmal lief.
+# Relative to the project, not to the machine it happened to run on.
 WURZEL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def englische_vorlage():
-    """lang/en/validation.php als Dateiverzeichnis einlesen.
-
-    Frueher stand hier der Pfad zu einer Zwischendatei auf einem bestimmten
-    Rechner — ausserhalb davon lief das Werkzeug gar nicht.
-    """
+    """Reads lang/en/validation.php as a dictionary."""
     roh = subprocess.run(
         ['php', '-r', 'echo json_encode(require $argv[1]);',
          os.path.join(WURZEL, 'lang/en/validation.php')],
@@ -300,7 +296,7 @@ NL = {
  'uuid': ':attribute moet een geldige UUID zijn.',
 }
 
-# Eigene Meldungen der Suche (SearchRequest)
+# Messages of the search itself (SearchRequest)
 SEARCH = {
  'en': {'query': {'required': 'Enter a search term.', 'string': 'The search term must be text.',
                   'min': 'The search term must be at least :min characters.',
@@ -354,9 +350,9 @@ def build(lang, table):
                 fehlend.append(k)
             out[k] = t or v
     if fehlend:
-        raise SystemExit(f'{lang}: keine Uebersetzung fuer {fehlend}')
-    # Oberste Ebene, nicht unter "custom": SearchRequest ruft
-    # __('validation.search.query.required'), und das loest genau hier auf.
+        raise SystemExit(f'{lang}: no translation for {fehlend}')
+    # Top level, not under "custom": SearchRequest calls
+    # __('validation.search.query.required'), which resolves exactly here.
     out['search'] = SEARCH[lang]
     out['custom'] = collections.OrderedDict([('attribute-name', {'rule-name': 'custom-message'})])
     out['attributes'] = []
@@ -367,13 +363,13 @@ for lang, table in (('de', DE), ('nl', NL)):
     data = build(lang, table)
     body = php(data, 0)
     io.open(os.path.join(WURZEL, f'lang/{lang}/validation.php'), 'w', encoding='utf-8').write(
-        "<?php\n\n// Erzeugt aus lang/en/validation.php. Siehe tools/i18n/.\n\nreturn " + body + ";\n")
-    print(f'lang/{lang}/validation.php geschrieben ({len(data)} Eintraege)')
+        "<?php\n\n// Generated from lang/en/validation.php. See tools/i18n/.\n\nreturn " + body + ";\n")
+    print(f'lang/{lang}/validation.php written ({len(data)} entries)')
 
-# Die Such-Meldungen muessen auch im Englischen stehen, sonst bleibt dort der
-# Schluessel sichtbar.
+# The search messages have to exist in English as well, otherwise the key
+# stays visible there.
 en = englische_vorlage()
 en['search'] = SEARCH['en']
 io.open(os.path.join(WURZEL, 'lang/en/validation.php'), 'w', encoding='utf-8').write(
     "<?php\n\nreturn " + php(en, 0) + ";\n")
-print('lang/en/validation.php um die Such-Meldungen ergaenzt')
+print('lang/en/validation.php extended with the search messages')

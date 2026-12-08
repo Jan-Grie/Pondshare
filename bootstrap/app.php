@@ -18,17 +18,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Hinter einem Reverse Proxy.
+        // Behind a reverse proxy.
         //
-        // Der Proxy beendet HTTPS und reicht die Anfrage per HTTP weiter.
-        // Ohne diese Angabe hält Laravel die Verbindung für unverschlüsselt
-        // und setzt http:// in Freigabe-Links und Mails — Browser blockieren
-        // solche Inhalte auf einer HTTPS-Seite.
+        // The proxy terminates HTTPS and forwards the request over HTTP.
+        // Without this, Laravel takes the connection to be unencrypted and
+        // puts http:// into share links and mails, which browsers block on
+        // an HTTPS page.
         //
-        // Bewusst ohne Voreinstellung: Wer den Weiterleitungs-Kopfzeilen
-        // traut, ohne einen Proxy davor zu haben, lässt zu, dass ein Besucher
-        // seine eigene Herkunftsadresse behauptet. Der Docker-Stack setzt die
-        // Variable, weil dort ein Proxy zum Aufbau gehört.
+        // No default on purpose: trusting the forwarding headers without a
+        // proxy in front lets a visitor claim their own origin address.
+        // The Docker stack sets the variable because a proxy is part of the
+        // setup there.
         if ($proxies = env('TRUSTED_PROXIES')) {
             $middleware->trustProxies(
                 at: $proxies === '*' ? '*' : explode(',', $proxies),
@@ -43,8 +43,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [
-            // Vor HandleInertiaRequests: Was dort an die Seite weitergereicht
-            // wird, soll schon in der richtigen Sprache stehen.
+            // Before HandleInertiaRequests: whatever is passed on to the
+            // page should already be in the right language.
             \App\Http\Middleware\SetLocale::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,

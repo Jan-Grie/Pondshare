@@ -34,7 +34,7 @@ final class ClamAVService
         try {
             $factory = new SocketFactory;
 
-            // ✔ funktioniert für tcp:// UND unix://
+            // Works for tcp:// as well as unix://
             $socket = $factory->createClient($this->socket, 5);
 
             $client = new QuahogClient(
@@ -94,16 +94,16 @@ final class ClamAVService
     }
 
     /**
-     * Stand der Signaturen, aus dem Zwischenspeicher.
+     * State of the signatures, from the cache.
      *
-     * Der Hintergrunddienst füllt den Speicher alle sechs Stunden. Wo kein
-     * Zeitplan läuft — eine Installation ohne `schedule:work` — bliebe er
-     * sonst für immer leer und die Übersicht zeigte nur Striche. Deshalb
-     * fragt diese Methode notfalls selbst nach.
+     * The background job fills the cache every six hours. Where no schedule
+     * runs — an installation without `schedule:work` — it would stay empty
+     * forever and the overview would only show dashes, so this method asks
+     * for itself if need be.
      *
-     * Ein misslungener Versuch wird kurz gemerkt: Ist clamd nicht
-     * erreichbar, läuft jeder Aufruf in den Verbindungs-Timeout, und das
-     * soll nicht bei jedem Seitenaufruf aufs Neue passieren.
+     * A failed attempt is remembered briefly: with clamd unreachable every
+     * call runs into the connection timeout, and that should not happen on
+     * every page view.
      */
     public static function cachedSignatureInfo(bool $erneuern = false): ?array
     {

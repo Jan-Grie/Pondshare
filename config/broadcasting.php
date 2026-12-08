@@ -46,15 +46,15 @@ return [
             ],
 
             /*
-             * Verbindungsdaten für den Browser.
+             * Connection details for the browser.
              *
-             * Leer lassen ist der Normalfall: Dann verbindet sich der Browser
-             * zur Adresse der Anwendung selbst, und der Webserver im Container
-             * leitet /app intern an Reverb weiter. Ein Reverse-Proxy-Eintrag
-             * genügt, kein zweiter offener Port.
+             * Leaving them empty is the normal case: the browser then
+             * connects to the address of the application itself, and the
+             * web server in the container forwards /app to Reverb. One
+             * reverse proxy entry is enough, no second open port.
              *
-             * Nur setzen, wenn Reverb unter einer eigenen Adresse erreichbar
-             * sein soll.
+             * Only set these if Reverb should be reachable under an
+             * address of its own.
              */
             'client_host' => env('REVERB_CLIENT_HOST'),
             'client_port' => env('REVERB_CLIENT_PORT'),

@@ -69,8 +69,8 @@ class FileSecurityController extends Controller
             'pending' => File::where('scan_status', 'pending')->count(),
         ];
 
-        // Für das Banner: wie viele Dateien es insgesamt gibt, wie viele davon
-        // durch sind, und wann zuletzt geprüft wurde.
+        // For the banner: how many files there are in total, how many are
+        // through, and when the last scan happened.
         $overview = [
             'total' => File::count(),
             'scanned' => File::whereIn('scan_status', ['clean', 'infected'])->count(),
@@ -83,8 +83,8 @@ class FileSecurityController extends Controller
             'files' => $files,
             'counts' => $counts,
             'overview' => $overview,
-            // Alter und Stand der Virensignaturen. Ohne eingerichteten
-            // Scanner bleibt es leer.
+            // Age and state of the virus signatures. Without a scanner set
+            // up this stays empty.
             'clamav' => ClamAVService::cachedSignatureInfo(),
             'filters' => [
                 'status' => $status,

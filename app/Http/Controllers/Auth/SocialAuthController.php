@@ -29,17 +29,14 @@ class SocialAuthController extends Controller
         try {
             $azureUser = Socialite::driver('azure')->user();
         } catch (\Throwable $e) {
+            Log::warning('Azure sign-in failed', [
+                'exception' => $e->getMessage(),
+            ]);
+
             return redirect('/login')
-                ->withErrors(['azure' => 'Azure Login fehlgeschlagen']);
+                ->withErrors(['azure' => __('auth.social_failed')]);
         }
 
-        /**
-         * Wichtige Azure Felder:
-         * $azureUser->getId()       -> Azure Object ID
-         * $azureUser->getEmail()
-         * $azureUser->getName()
-         * $azureUser->user['tid']  -> Tenant ID
-         */
         $user = $this->findOrCreate($azureUser, 'azure', 'Azure User');
 
         if (! $user instanceof User) {
@@ -48,7 +45,7 @@ class SocialAuthController extends Controller
 
         Auth::login($user, true);
 
-        // Avatar bei jedem Login synchronisieren
+        // Sync the avatar on every sign-in.
         $this->storeMicrosoftAvatar(
             $azureUser->token,
             $user
@@ -68,9 +65,9 @@ class SocialAuthController extends Controller
         $treiber = Socialite::driver('google')
             ->scopes(['openid', 'profile', 'email']);
 
-        // Ist eine Domain hinterlegt, zeigt Google gleich nur deren Konten
-        // zur Auswahl. Geprüft wird trotzdem im Rücklauf — "hd" kommt vom
-        // Client und ist damit keine Absicherung, nur eine Bequemlichkeit.
+        // With a domain configured, Google only offers its accounts. The
+        // callback checks again — "hd" comes from the client and is a
+        // convenience, not a safeguard.
         if (filled($domain = config('services.google.hosted_domain'))) {
             $treiber->with(['hd' => $domain]);
         }
@@ -85,7 +82,7 @@ class SocialAuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
-            Log::warning('Google-Anmeldung fehlgeschlagen', [
+            Log::warning('Google sign-in failed', [
                 'exception' => $e->getMessage(),
             ]);
 
@@ -93,9 +90,8 @@ class SocialAuthController extends Controller
                 ->withErrors(['google' => __('auth.social_failed')]);
         }
 
-        // Server-seitige Prüfung der Domain. Der hd-Parameter beim Hinweg
-        // ist nur ein Vorschlag an Google; wer die Adresse von Hand aufruft,
-        // kann ihn weglassen.
+        // Server-side domain check: the hd parameter on the way out is only
+        // a suggestion to Google and can be left out by hand.
         if (filled($domain = config('services.google.hosted_domain'))) {
             $email = (string) $googleUser->getEmail();
 
@@ -119,11 +115,10 @@ class SocialAuthController extends Controller
     }
 
     /**
-     * Sind die Zugangsdaten hinterlegt?
+     * Are the credentials configured?
      *
-     * Ohne sie gibt es den Knopf auf der Anmeldeseite nicht — und die Route
-     * soll dann auch nicht erreichbar sein, statt in einen Fehler von
-     * Socialite zu laufen.
+     * Without them the sign-in page has no button, and the route answers
+     * with 404 instead of running into a Socialite error.
      */
     private function googleConfigured(): bool
     {
@@ -133,25 +128,19 @@ class SocialAuthController extends Controller
     }
 
     // -------------------------------------------------------------------
-    // Gemeinsamer Weg
+    // Shared path
     // -------------------------------------------------------------------
 
     /**
-     * Den passenden Nutzer finden oder anlegen.
+     * Finds the matching user or creates one.
      *
-     * Gibt entweder den Nutzer zurück oder eine Weiterleitung mit
-     * Begründung — anlegen darf nämlich nicht jeder:
+     * Returns either the user or a redirect carrying the reason:
      *
-     *   - Ist die Registrierung abgeschaltet, kommt nur hinein, wer schon
-     *     ein Konto hat. Sonst wäre SSO eine Hintertür an der Einstellung
-     *     vorbei.
-     *   - Sind erlaubte Domains eingetragen, gilt das hier genauso wie bei
-     *     der Anmeldung mit Passwort. Gerade bei Google ist das der
-     *     Unterschied zwischen „unser Team" und „jedes Google-Konto der
-     *     Welt".
+     *   - With registration turned off, only existing accounts get in.
+     *   - Allowed domains apply here just as they do for password sign-in.
      *
-     * Ein bestehendes Konto meldet sich immer an: Wer schon drin ist, soll
-     * nicht ausgesperrt werden, bloss weil die Regeln später enger wurden.
+     * An existing account always signs in, even if the rules became
+     * stricter afterwards.
      */
     private function findOrCreate(
         SocialiteUser $socialUser,
@@ -168,15 +157,15 @@ class SocialAuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            // Ein deaktiviertes Konto bleibt deaktiviert — die Middleware
-            // würde es ohnehin abweisen, aber hier ist die Begründung klarer.
+            // A deactivated account stays deactivated. The middleware would
+            // reject it too, but here the message is clearer.
             if (! $user->active) {
                 return redirect('/login')
                     ->withErrors([$provider => __('auth.social_inactive')]);
             }
 
-            // Provider nachziehen, wenn das Konto vorher mit Passwort
-            // angelegt wurde.
+            // Record the provider if the account was created with a
+            // password before.
             if (! $user->provider_id) {
                 $user->update([
                     'provider' => $provider,
@@ -187,14 +176,14 @@ class SocialAuthController extends Controller
             return $user;
         }
 
-        // Ab hier wird ein neues Konto angelegt.
+        // From here on a new account is created.
         $erstePerson = User::count() === 0;
         $bootstrapAdmin = $erstePerson && config('pondshare.sso_bootstrap_admin');
 
         if (! $bootstrapAdmin) {
-            // Zwei Wege führen hier durch: die offene Registrierung, oder
-            // der eigene Schalter für Identitätsanbieter. Die Domainprüfung
-            // darunter gilt in beiden Fällen.
+            // Two ways through: open registration, or the separate switch
+            // for identity providers. The domain check below applies to
+            // both.
             $darfAnlegen = SystemSetting::isRegistrationEnabled()
                 || SystemSetting::isSsoAutoProvisionEnabled();
 
@@ -230,11 +219,10 @@ class SocialAuthController extends Controller
     }
 
     /**
-     * Avatar von einer offenen Adresse holen, wie Google sie liefert.
+     * Fetches an avatar from a public address, as Google provides it.
      *
-     * Bewusst heruntergeladen statt verlinkt: Die Adresse zeigt auf einen
-     * fremden Server, und jeder Seitenaufruf verriete ihm, wer hier gerade
-     * arbeitet.
+     * Downloaded instead of linked: the address points at a foreign server
+     * that would otherwise learn who is working here on every page view.
      */
     private function storeRemoteAvatar(?string $url, User $user, string $provider): void
     {
@@ -260,7 +248,7 @@ class SocialAuthController extends Controller
         $response = Http::withToken($accessToken)
             ->get('https://graph.microsoft.com/v1.0/me/photo/$value');
 
-        // Kein Avatar vorhanden → ruhig abbrechen
+        // No avatar on file: stop quietly.
         if ($response->failed()) {
             return;
         }
@@ -269,17 +257,13 @@ class SocialAuthController extends Controller
     }
 
     /**
-     * Bild ablegen und den alten Stand ersetzen.
+     * Stores the image and replaces the previous one.
      *
-     * Der Abgleich laeuft bei jeder Anmeldung — wer sein Bild beim Anbieter
-     * wechselt, hat es beim naechsten Mal auch hier. Hat sich nichts
-     * geaendert, bleibt die vorhandene Datei liegen: Sonst entstuende bei
-     * jeder Anmeldung eine neue Datei mit demselben Inhalt, und der
-     * Dateiname im Datensatz aenderte sich ohne Grund.
+     * Unchanged images are left alone — otherwise every sign-in would
+     * create another file with the same content.
      *
-     * Privat unter storage/app, nicht oeffentlich: Das Bild gehoert zum
-     * Konto und nicht ins offene Netz. Der Dateiname ist eine UUID und
-     * damit nicht zu erraten.
+     * Kept private under storage/app: the image belongs to the account,
+     * and its UUID file name cannot be guessed.
      */
     private function speichereAvatar(string $inhalt, User $user, string $provider): void
     {

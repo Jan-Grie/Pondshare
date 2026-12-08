@@ -8,50 +8,47 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Einstellungen, die aus der Datenbank kommen dürfen.
+ * Settings that may come from the database.
  *
- * Das Verzeichnis dazu steht in config/managed.php; hier steht nur, was
- * mit den Einträgen geschieht. Wer eine neue Einstellung aufnehmen will,
- * ändert das Verzeichnis und eine Übersetzung — nicht diese Klasse.
+ * The catalogue lives in config/managed.php; this class only says what
+ * happens to the entries. A new setting means a change to the catalogue
+ * and a translation, not to this class.
  *
- * @see config/managed.php für die Rangfolge der Quellen
+ * @see config/managed.php for the order of the sources
  */
 class ManagedSettings
 {
     /**
-     * Kennzeichen vor verschlüsselten Werten.
+     * Marker in front of encrypted values.
      *
-     * Ohne das Kennzeichen liesse sich nicht unterscheiden, ob ein
-     * gespeicherter Wert verschlüsselt ist oder zufällig so aussieht —
-     * und ein Entschlüsseln auf Verdacht verschluckt echte Fehler.
+     * Without it there is no telling whether a stored value is encrypted
+     * or merely looks like it, and decrypting on suspicion swallows real
+     * errors.
      */
     private const CHIFFRE = 'enc:';
 
-    /** @var array<string, string|null>|null Einmal gelesen, dann gemerkt. */
+    /** @var array<string, string|null>|null Read once, then remembered. */
     private ?array $zeilen = null;
 
-    /** Zieht die Umgebung diesen Bereich an sich? */
+    /** Does the environment claim this group? */
     public function gesperrt(string $gruppe): bool
     {
         return in_array($gruppe, config('managed.locked', []), true);
     }
 
-    /** @return array<string, array> Alle Felder eines Bereichs. */
+    /** @return array<string, array> Every field of a group. */
     public function felder(string $gruppe): array
     {
         return config("managed.groups.{$gruppe}.fields", []);
     }
 
-    /** @return array<int, string> Namen aller Bereiche. */
+    /** @return array<int, string> Names of every group. */
     public function gruppen(): array
     {
         return array_keys(config('managed.groups', []));
     }
 
-    /**
-     * Der gültige Wert eines Feldes — nach der Rangfolge aus dem
-     * Verzeichnis.
-     */
+    /** The effective value of a field, by the order in the catalogue. */
     public function wert(string $gruppe, string $schluessel): mixed
     {
         $feld = $this->felder($gruppe)[$schluessel] ?? null;
@@ -76,12 +73,11 @@ class ManagedSettings
     }
 
     /**
-     * Alles in die Konfiguration schieben.
+     * Pushes everything into the configuration.
      *
-     * Läuft im boot() eines Providers, also bei jeder Anfrage und in jedem
-     * Hintergrundprozess. Bewusst nicht im register(): Was dort geschieht,
-     * landete in der zwischengespeicherten Konfiguration und wäre
-     * eingefroren.
+     * Runs in the boot() of a provider, so on every request and in every
+     * background process. Not in register(): what happens there ends up in
+     * the cached configuration and would be frozen.
      */
     public function anwenden(): void
     {
@@ -93,8 +89,8 @@ class ManagedSettings
 
                 $wert = $this->wert($gruppe, $schluessel);
 
-                // Ein leeres Feld soll die Vorgabe aus den
-                // Konfigurationsdateien nicht mit null überschreiben.
+                // An empty field must not overwrite the default from the
+                // configuration files with null.
                 if ($wert === null || $wert === '') {
                     continue;
                 }
@@ -105,11 +101,10 @@ class ManagedSettings
     }
 
     /**
-     * Werte eines Bereichs speichern.
+     * Stores the values of a group.
      *
-     * Ein leer gelassenes Geheimnis lässt den bisherigen Wert stehen —
-     * sonst müsste man bei jeder Änderung am Host auch das Passwort neu
-     * eintippen.
+     * A secret left empty keeps the previous value — otherwise the
+     * password would have to be typed again on every change to the host.
      */
     public function speichern(string $gruppe, array $eingaben): void
     {
@@ -128,8 +123,8 @@ class ManagedSettings
                 continue;
             }
 
-            // Über das Modell, nicht über den Query Builder: Das setzt die
-            // Zeitstempel richtig, auch beim ersten Anlegen.
+            // Through the model, not the query builder: that sets the
+            // timestamps correctly, including on the first insert.
             SystemSetting::updateOrCreate(
                 ['key' => $schluessel],
                 ['value' => $this->fuerDieAblage($feld, $wert)]
@@ -140,9 +135,9 @@ class ManagedSettings
     }
 
     /**
-     * Was die Oberfläche braucht: Werte, Typen und ob der Bereich
-     * fremdgesteuert ist. Geheimnisse gehen nie hinaus — nur die
-     * Information, ob eines hinterlegt ist.
+     * What the interface needs: values, types and whether the group is
+     * controlled from outside. Secrets never leave, only the information
+     * that one is stored.
      */
     public function fuerOberflaeche(string $gruppe): array
     {
@@ -173,7 +168,7 @@ class ManagedSettings
         ];
     }
 
-    /** Validierungsregeln eines Bereichs, aus den Typen abgeleitet. */
+    /** Validation rules of a group, derived from the types. */
     public function regeln(string $gruppe): array
     {
         $regeln = [];
@@ -240,11 +235,10 @@ class ManagedSettings
     }
 
     /**
-     * Alle gespeicherten Zeilen auf einmal.
+     * All stored rows at once.
      *
-     * Still bei fehlender Tabelle: Dieselbe Klasse läuft auch, während die
-     * Migrationen erst anlaufen — dort darf sie nicht alles zum Stehen
-     * bringen.
+     * Quiet when the table is missing: the same class also runs while the
+     * migrations are still starting up.
      */
     private function zeilen(): array
     {

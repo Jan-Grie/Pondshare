@@ -66,8 +66,8 @@ export default function SecuritySettings({
 
     const age = clamav?.signature_age_days ?? null;
 
-    // "unreachable" heisst: clamd hat nicht geantwortet — der Server fragt
-    // inzwischen selbst nach, statt auf den Hintergrunddienst zu warten.
+    // "unreachable" means clamd did not answer — the server asks for
+    // itself instead of waiting for the background job.
     const status =
         age === null
             ? 'unreachable'
@@ -236,9 +236,10 @@ export default function SecuritySettings({
                         </SettingsRow>
                     </div>
 
-                    {/* Pondshare aktualisiert die Signaturen nicht selbst —
-                        das macht freshclam im ClamAV-Dienst. Ohne diesen Satz
-                        sucht ein Administrator die Einstellung dafuer hier. */}
+                    {/* Pondshare does not update the signatures itself —
+                        freshclam in the ClamAV service does. Without this
+                        sentence an administrator looks for the setting
+                        here. */}
                     <p className="border-t border-border px-5 py-4 text-body text-muted-foreground">
                         {t('settings:security.update_hint')}
                     </p>

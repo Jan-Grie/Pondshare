@@ -2,40 +2,38 @@
 
 /*
 |--------------------------------------------------------------------------
-| Einstellungen, die aus der Datenbank kommen dürfen
+| Settings that may come from the database
 |--------------------------------------------------------------------------
 |
-| Hier steht, welche Werte eine Administratorin in der Oberfläche ändern
-| darf, statt dass jemand die Umgebung anfasst und den Stack neu ausrollt.
-| Provider, Controller und Oberfläche lesen ausschliesslich dieses
-| Verzeichnis — eine neue Einstellung ist deshalb ein Eintrag, kein neuer
-| Code an drei Stellen.
+| This catalogue lists the values an administrator may change in the
+| interface instead of touching the environment and rolling out the stack
+| again. Provider, controller and interface read nothing but this file, so
+| a new setting is one entry rather than code in three places.
 |
-| Rangfolge für jeden Wert:
+| Order of precedence for every value:
 |
-|   1. Ist der Bereich in SETTINGS_LOCKED aufgeführt, gewinnt die
-|      Umgebung. Die Oberfläche zeigt den Wert dann nur an.
-|   2. Sonst gewinnt die Datenbank, sobald dort etwas steht.
-|   3. Sonst die Umgebungsvariable.
-|   4. Sonst `default`.
+|   1. If the group is listed in SETTINGS_LOCKED, the environment wins and
+|      the interface only displays the value.
+|   2. Otherwise the database wins, as soon as something is stored there.
+|   3. Otherwise the environment variable.
+|   4. Otherwise `default`.
 |
-| Der Riegel liegt bewusst in der Umgebung und nicht in der Oberfläche:
-| Läge er dort, könnte ihn jede Administratorin selbst öffnen, und er
-| schützte vor genau dem nicht, wofür es ihn gibt.
+| The lock lives in the environment, not in the interface: there, every
+| administrator could open it themselves.
 |
-| Feldtypen: text, email, zahl, auswahl, schalter, geheim.
-| `geheim` wird verschlüsselt abgelegt und nie an den Browser geschickt.
+| Field types: text, email, zahl, auswahl, schalter, geheim.
+| `geheim` is stored encrypted and never sent to the browser.
 |
 */
 
 return [
 
     /*
-    | Kommagetrennte Bereiche, die die Umgebung an sich zieht:
+    | Comma-separated groups the environment claims for itself:
     |
     |   SETTINGS_LOCKED=mail,sso
     |
-    | Leer heisst: alles hier Aufgeführte ist in der Oberfläche änderbar.
+    | Empty means everything listed here can be changed in the interface.
     */
     'locked' => array_values(array_filter(array_map(
         fn ($bereich) => strtolower(trim($bereich)),
@@ -45,9 +43,9 @@ return [
     'groups' => [
 
         /*
-        | Mailversand. Ohne Host schreibt Laravel in die Logdatei, statt zu
-        | senden — die Auswahl `log` ist also kein Fehlerzustand, sondern
-        | eine gültige Betriebsart.
+        | Sending mail. Without a host Laravel writes to the log file
+        | instead of sending, so `log` is a valid mode of operation rather
+        | than an error state.
         */
         'mail' => [
             'fields' => [
@@ -70,17 +68,15 @@ return [
                     'rules' => ['nullable', 'integer', 'min:1', 'max:65535'],
                     'default' => 587,
                 ],
-                // smtp und smtps, nicht tls und ssl.
+                // smtp and smtps, not tls and ssl.
                 //
-                // Seit Laravel 11 nennt dieser Schluessel das Schema der
-                // Verbindung, nicht mehr die Verschluesselung. Symfony
-                // Mailer kennt genau zwei Werte und wirft bei allem
-                // anderen: "The \"ssl\" scheme is not supported". Die
-                // alten Namen stammen von MAIL_ENCRYPTION, das es nicht
-                // mehr gibt.
+                // Since Laravel 11 this key names the scheme of the
+                // connection, not the encryption. Symfony Mailer knows
+                // exactly two values and throws on anything else: "The
+                // \"ssl\" scheme is not supported".
                 //
-                // smtp  = Klartext-Start, dann STARTTLS (ueblich: Port 587)
-                // smtps = von der ersten Zeile an verschluesselt (Port 465)
+                // smtp  = plain start, then STARTTLS (usually port 587)
+                // smtps = encrypted from the first line (port 465)
                 'mail_scheme' => [
                     'config' => 'mail.mailers.smtp.scheme',
                     'env' => 'MAIL_SCHEME',
@@ -114,14 +110,13 @@ return [
         ],
 
         /*
-        | Anmeldung über Microsoft Entra und Google Workspace.
+        | Signing in through Microsoft Entra and Google Workspace.
         |
-        | Die Rückkehradresse steht hier bewusst nicht: Sie muss auf
-        | <APP_URL>/auth/<anbieter>/callback zeigen, und jede Abweichung
-        | beantwortet der Anbieter mit redirect_uri_mismatch. Die App
-        | leitet sie deshalb selbst ab — eine Fehlerquelle weniger. Wer sie
-        | doch von Hand setzen will, nimmt GOOGLE_REDIRECT_URI oder
-        | AZURE_REDIRECT_URI; die haben Vorrang.
+        | The callback address is not listed here: it has to point at
+        | <APP_URL>/auth/<provider>/callback, and any deviation is answered
+        | with redirect_uri_mismatch. The application derives it itself.
+        | To set it by hand, use GOOGLE_REDIRECT_URI or AZURE_REDIRECT_URI,
+        | which take precedence.
         */
         'sso' => [
             'fields' => [
@@ -164,12 +159,9 @@ return [
         ],
 
         /*
-        | Virenprüfung. Die Adresse des Scanners gehört eigentlich zur
-        | Infrastruktur — sie steht hier trotzdem, weil die Vorgabe
-        | `tcp://clamav:3310` zum mitgelieferten Stack passt und ein
-        | abweichender Aufbau sie sonst nur über einen Neustart ändern
-        | könnte. Ob überhaupt geprüft wird, ist ohnehin eine
-        | Betriebsentscheidung.
+        | Virus scanning. The address of the scanner belongs to the
+        | infrastructure, but it is listed here so a setup that differs
+        | from the shipped stack can change it without a restart.
         */
         'clamav' => [
             'fields' => [
@@ -195,16 +187,16 @@ return [
         ],
 
         /*
-        | Sprache. Betrifft neue Konten und alle Seiten, die ohne Anmeldung
-        | aufgerufen werden — wer angemeldet ist, bekommt weiterhin seine
-        | eigene Einstellung.
+        | Language. Applies to new accounts and to every page that is
+        | opened without signing in; signed-in users keep their own
+        | setting.
         */
         'locale' => [
             'fields' => [
                 'default_locale' => [
-                    // Nicht app.locale: Das setzt die Middleware
-                    // SetLocale bei jeder Anfrage auf die Sprache der
-                    // anfragenden Person um.
+                    // Not app.locale: the SetLocale middleware overwrites
+                    // that on every request with the language of the
+                    // person asking.
                     'config' => 'pondshare.default_locale',
                     'env' => 'APP_LOCALE',
                     'type' => 'auswahl',

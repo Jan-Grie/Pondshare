@@ -22,10 +22,9 @@ class RescanFailedFiles extends Command
         }
 
         File::query()
-            // "skipped" steht für Dateien, die hochgeladen wurden, als noch
-            // kein Scanner eingerichtet war. Wird einer nachgerüstet, holt
-            // dieser Lauf sie nach — sonst bliebe alles aus der Zeit davor
-            // dauerhaft ungeprüft.
+            // "skipped" stands for files uploaded while no scanner was set
+            // up. Once one is added, this run catches up on them —
+            // otherwise everything from before would stay unscanned.
             ->whereIn('scan_status', ['failed', 'skipped'])
             ->withCount([
                 'scans as failed_scans' => fn ($q) => $q->where('status', 'failed'),

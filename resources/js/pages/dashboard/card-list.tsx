@@ -80,7 +80,7 @@ export interface DashboardStats {
 
 interface SectionCardsProps extends DashboardStats {}
 
-/** Pille "Team" oder "Privat", wie sie im App-Design neben jedem Pond steht. */
+/** The "team" or "private" pill shown next to every pond. */
 export function VisibilityBadge({
     visibility,
     className,
@@ -131,7 +131,7 @@ export function SectionCards({
     const usedPercent =
         maxBytes > 0 ? Math.min(100, (usedBytes / maxBytes) * 100) : 0;
 
-    /** 0,2 % statt 0 % — unter einem Prozent waere die Zahl sonst gerundet weg. */
+    /** 0.2 % instead of 0 % — below one percent the number would round away. */
     const percentText = new Intl.NumberFormat(i18n.language, {
         maximumFractionDigits: usedPercent < 10 ? 1 : 0,
     }).format(usedPercent);
@@ -147,7 +147,7 @@ export function SectionCards({
 
     return (
         <>
-            {/* Kennzahlen */}
+            {/* Metrics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     label={t('cards.storage')}
@@ -211,7 +211,7 @@ export function SectionCards({
                 />
             </div>
 
-            {/* Zuletzt genutzte Ponds und ablaufende Links */}
+            {/* Recently used ponds and expiring links */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <Panel
                     className="lg:col-span-2"
@@ -356,7 +356,7 @@ export function SectionCards({
                 </Panel>
             </div>
 
-            {/* Letzte Aktivitaeten */}
+            {/* Recent activity */}
             <Panel
                 title={t('recent_activities_title')}
                 icon={<ActivityIcon />}

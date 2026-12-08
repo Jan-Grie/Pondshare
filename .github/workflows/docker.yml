@@ -1,11 +1,11 @@
-name: Docker-Image
+name: Docker image
 
-# Veröffentlicht das Image nach ghcr.io/<eigentümer>/pondshare.
+# Publishes the image to ghcr.io/<owner>/pondshare.
 #
-# GHCR braucht keine zusätzlichen Zugangsdaten: GITHUB_TOKEN genügt, solange
-# die Berechtigung `packages: write` gesetzt ist. Das Paket selbst muss nach
-# dem ersten Lauf einmalig von Hand auf "public" gestellt werden — in den
-# Repository-Einstellungen unter Packages.
+# GHCR needs no extra credentials: GITHUB_TOKEN is enough as long as the
+# `packages: write` permission is set. The package itself has to be switched
+# to "public" by hand once after the first run, in the repository settings
+# under Packages.
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # arm64 wird emuliert — ohne QEMU bricht der Lauf dafür ab.
+      # arm64 is emulated — without QEMU the run fails.
       - uses: docker/setup-qemu-action@v3
 
       - uses: docker/setup-buildx-action@v3
@@ -43,9 +43,8 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # `latest` entsteht nur aus dem Standardzweig. Ein Stapel, der auf
-          # :latest zeigt, soll nicht plötzlich einen Entwicklungsstand
-          # bekommen.
+          # `latest` only comes from the default branch. A stack pointing
+          # at :latest must not suddenly receive a development build.
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
@@ -57,12 +56,13 @@ jobs:
         with:
           context: .
           file: ./docker/Dockerfile
-          # amd64 deckt übliche Server ab, arm64 Apple-Rechner und
-          # ARM-Server. Der arm64-Teil läuft emuliert und dauert deutlich
-          # länger als der native.
+          # amd64 covers the usual servers, arm64 Apple machines and ARM
+          # servers. The arm64 part is emulated and takes considerably
+          # longer than the native one.
           platforms: linux/amd64,linux/arm64
-          # Landet als ENV im Image und erscheint in der Systemverwaltung.
-          # Ein Tag-Lauf traegt die Fassung, ein Zweig-Lauf den Zweignamen.
+          # Ends up as ENV in the image and appears in the system
+          # management. A tag run carries the version, a branch run the
+          # branch name.
           build-args: |
             APP_VERSION=${{ steps.meta.outputs.version }}
             APP_COMMIT=${{ github.sha }}

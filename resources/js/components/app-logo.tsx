@@ -4,16 +4,16 @@ import { cn } from '@/lib/utils';
 import AppLogoIcon from './app-logo-icon';
 
 /**
- * Bildzeichen und Schriftzug als Lockup.
+ * Mark and wordmark as a lockup.
  *
- * Masse aus dem Styleguide, alle an die Schriftgroesse gebunden:
- * Bildzeichenhoehe 1,25 em, Abstand 0,35 der Bildzeichenhoehe bis zur Tinte
- * des "P" (die Vorbreite des P von 0,062 em ist dort schon abgezogen),
- * Schriftzug in SemiBold 600 mit -2,5 % Laufweite.
+ * Measurements from the style guide, all bound to the font size: mark
+ * height 1.25 em, distance 0.35 of the mark height up to the ink of the
+ * "P" (the side bearing of 0.062 em is already subtracted), wordmark in
+ * SemiBold 600 with -2.5 % tracking.
  *
- * Die Mitte der Zeilenbox von Instrument Sans faellt genau mit der Mitte der
- * Versalhoehe zusammen - "items-center" stellt das Zeichen deshalb exakt so,
- * wie der Styleguide es zeigt.
+ * The middle of the line box of Instrument Sans coincides with the middle
+ * of the cap height, so "items-center" places the mark exactly as the
+ * style guide shows it.
  */
 export default function AppLogo({ className }: { className?: string }) {
     const { app_logo, app_name } = usePage().props as {

@@ -4,36 +4,35 @@ set -e
 cd /var/www/html || exit 1
 
 # -----------------------------------------------------------------------------
-# Konfiguration kommt ausschliesslich aus Umgebungsvariablen.
+# Configuration comes from environment variables only.
 #
-# Eine .env im Container waere irrefuehrend: Sie liegt im Image und ist bei
-# jedem Neustart wieder der Ausgangszustand. Laravel liest Umgebungsvariablen
-# ohnehin direkt.
+# A .env inside the container would be misleading: it lives in the image and
+# is back to its initial state on every restart. Laravel reads environment
+# variables directly anyway.
 # -----------------------------------------------------------------------------
 
-# Welche Rolle dieser Container spielt. Der Aufruf lautet
-# `/usr/local/bin/role.sh <rolle>`, die Rolle steht also an zweiter Stelle.
+# Which role this container plays. The call is
+# `/usr/local/bin/role.sh <role>`, so the role is the second argument.
 ROLE="${2:-web}"
 
 log() { echo "[entrypoint:$ROLE] $*"; }
 
 # -----------------------------------------------------------------------------
-# Gemeinsame Geheimnisse
+# Shared secrets
 #
-# Vier Container teilen sich das storage-Volume und starten gleichzeitig.
-# Wuerde jeder fuer sich einen Schluessel erzeugen, haetten Webserver und
-# Warteschlangen-Arbeiter verschiedene — der Arbeiter koennte dann nicht
-# entschluesseln, was der Webserver gespeichert hat.
+# Four containers share the storage volume and start at the same time. If
+# each generated a key of its own, the web server and the queue worker would
+# end up with different ones, and the worker could not decrypt what the web
+# server stored.
 #
-# `ln` legt eine Datei nur an, wenn der Name noch frei ist, und das in einem
-# einzigen untrennbaren Schritt. Wer gewinnt, ist gleichgueltig; danach lesen
-# alle denselben Wert.
+# `ln` only creates a file if the name is still free, in a single atomic
+# step. Who wins does not matter; afterwards everybody reads the same value.
 # -----------------------------------------------------------------------------
 SECRETS_DIR="/var/www/html/storage/app"
 mkdir -p "$SECRETS_DIR"
 
 persist_secret() {
-    # $1 = Dateiname, $2 = Wert fuer den Erstanlauf
+    # $1 = file name, $2 = value for the first run
     _file="$SECRETS_DIR/$1"
 
     if [ ! -f "$_file" ]; then
@@ -52,34 +51,34 @@ random_token() {
 }
 
 # --- APP_KEY -----------------------------------------------------------------
-# Verschluesselt Sitzungen und gespeicherte Zugangsdaten. Aendert er sich,
-# sind alle Anmeldungen ungueltig und verschluesselte Felder unlesbar.
+# Encrypts sessions and stored credentials. If it changes, every sign-in is
+# invalid and encrypted fields are unreadable.
 if [ -z "$APP_KEY" ]; then
     APP_KEY="$(persist_secret .appkey "base64:$(head -c 32 /dev/urandom | base64 | tr -d '\n')")"
     export APP_KEY
-    log "APP_KEY aus dem storage-Volume"
-    log "Hinweis: Geht das Volume verloren, sind Anmeldungen und"
-    log "         verschluesselte Felder nicht wiederherstellbar."
+    log "APP_KEY taken from the storage volume"
+    log "Note: if the volume is lost, sign-ins and encrypted fields"
+    log "      cannot be recovered."
 fi
 
 # --- Reverb ------------------------------------------------------------------
-# Zugangsdaten fuer die Live-Aktualisierung. Werden sie nicht vorgegeben,
-# erzeugen wir sie — so laufen Fortschrittsbalken und Benachrichtigungen,
-# ohne dass beim Anlegen des Stacks etwas einzutragen waere.
+# Credentials for the live updates. If none are given, they are generated
+# here, so progress bars and notifications work without anything to fill in
+# when the stack is created.
 [ -n "$REVERB_APP_ID" ]     || REVERB_APP_ID="$(persist_secret .reverb_id "$(random_token)")"
 [ -n "$REVERB_APP_KEY" ]    || REVERB_APP_KEY="$(persist_secret .reverb_key "$(random_token)")"
 [ -n "$REVERB_APP_SECRET" ] || REVERB_APP_SECRET="$(persist_secret .reverb_secret "$(random_token)")"
 export REVERB_APP_ID REVERB_APP_KEY REVERB_APP_SECRET
 
-# Laravel sendet nur dann ueber Reverb, wenn die Verbindung auch ausgewaehlt
-# ist. Ohne das liefe der Reverb-Container, bekaeme aber nie etwas zu tun.
+# Laravel only broadcasts through Reverb if the connection is selected.
+# Without this the Reverb container would run but never get any work.
 if [ -z "$BROADCAST_CONNECTION" ]; then
     BROADCAST_CONNECTION="reverb"
     export BROADCAST_CONNECTION
 fi
 
 # -----------------------------------------------------------------------------
-# Verzeichnisse und Rechte
+# Directories and permissions
 # -----------------------------------------------------------------------------
 mkdir -p storage/app/private/ponds \
          storage/app/private/chunks \
@@ -92,14 +91,14 @@ mkdir -p storage/app/private/ponds \
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 
 # -----------------------------------------------------------------------------
-# Auf die Datenbank warten
+# Wait for the database
 #
-# depends_on garantiert nur die Startreihenfolge, nicht die Bereitschaft.
-# Ohne diese Schleife scheitert die Migration beim ersten Start, weil Postgres
-# noch hochfaehrt.
+# depends_on only guarantees the start order, not readiness. Without this
+# loop the migration fails on the first start because Postgres is still
+# coming up.
 # -----------------------------------------------------------------------------
 if [ "${SKIP_DB_WAIT}" != "true" ]; then
-    log "warte auf die Datenbank …"
+    log "waiting for the database …"
     i=0
     until php -r '
         try {
@@ -116,41 +115,39 @@ if [ "${SKIP_DB_WAIT}" != "true" ]; then
     ' 2>/dev/null; do
         i=$((i + 1))
         if [ "$i" -ge 60 ]; then
-            log "Datenbank nach 60 Versuchen nicht erreichbar — breche ab."
+            log "database unreachable after 60 attempts — giving up."
             exit 1
         fi
         sleep 2
     done
-    log "Datenbank erreichbar"
+    log "database reachable"
 fi
 
 # -----------------------------------------------------------------------------
-# Migrationen — ausschliesslich im Webserver
+# Migrations — in the web server only
 #
-# Laravel sperrt Migrationen nicht gegeneinander ab. Liessen alle vier Rollen
-# sie laufen, koennten zwei dieselbe Tabelle anlegen wollen. Die uebrigen
-# Container warten stattdessen ueber depends_on auf den Webserver.
+# Laravel does not lock migrations against each other. If all four roles ran
+# them, two could try to create the same table. The other containers wait
+# for the web server through depends_on instead.
 # -----------------------------------------------------------------------------
 if [ "$ROLE" = "web" ] && [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
-    log "Migrationen …"
+    log "migrations …"
     php artisan migrate --force --no-interaction
 fi
 
 # -----------------------------------------------------------------------------
-# Seeder — ebenfalls nur im Webserver
+# Seeders — in the web server as well
 #
-# Vorgabe "true", und das ist wichtig: Ohne Vorgabewert blieb ${RUN_SEED} leer,
-# der Vergleich schlug fehl und der Seeder lief bei keiner Installation. Eine
-# frische Datenbank hatte dann weder Rollen noch Einstellungen noch einen
-# Admin-Zugang — und die Anwendung hiess "Laravel", weil der Name aus den
-# Einstellungen fehlte.
+# The default "true" matters: without it ${RUN_SEED} stayed empty, the
+# comparison failed and the seeders never ran. A fresh database then had
+# neither roles nor settings nor an admin account.
 #
-# Bei jedem Start zu saeen ist unbedenklich, alle drei Seeder vertragen das:
-# RolesSeeder nutzt updateOrInsert, SystemSettingsSeeder insertOrIgnore, und
-# der Admin-Zugang entsteht nur, solange es ueberhaupt keinen Nutzer gibt.
+# Seeding on every start is harmless, all three seeders take it: RolesSeeder
+# uses updateOrInsert, SystemSettingsSeeder insertOrIgnore, and the admin
+# account is only created while there is no user at all.
 # -----------------------------------------------------------------------------
 if [ "$ROLE" = "web" ] && [ "${RUN_SEED:-true}" = "true" ]; then
-    log "Seeder …"
+    log "seeders …"
     if [ -n "$DB_SEED_CLASS" ]; then
         php artisan db:seed --force --no-interaction --class="$DB_SEED_CLASS"
     else
@@ -161,27 +158,27 @@ fi
 # -----------------------------------------------------------------------------
 # Caches
 #
-# Erst hier, nicht beim Bauen: Die Konfiguration haengt an Umgebungsvariablen,
-# die zur Bauzeit noch niemand kennt.
+# Only here, not at build time: the configuration depends on environment
+# variables that nobody knows while building.
 #
-# config und route landen unter bootstrap/cache — das liegt im Image, jeder
-# Container hat also seine eigene Kopie und kommt niemandem in die Quere.
+# config and route end up under bootstrap/cache, which lives in the image,
+# so every container has its own copy and gets in nobody's way.
 # -----------------------------------------------------------------------------
 php artisan config:cache --no-interaction
 php artisan route:cache --no-interaction
 
-# Uebersetzte Vorlagen landen dagegen im gemeinsamen storage-Volume. Schrieben
-# mehrere Container gleichzeitig dieselbe Datei, koennte ein anderer sie halb
-# geschrieben lesen. Der Webserver uebernimmt das allein; die uebrigen Rollen
-# finden die Dateien vor (oder erzeugen sie bei Bedarf einzeln nach).
+# Compiled templates, on the other hand, land in the shared storage volume.
+# If several containers wrote the same file at once, another one could read
+# it half-written. The web server does this alone; the other roles find the
+# files in place (or compile single ones on demand).
 if [ "$ROLE" = "web" ]; then
     php artisan view:cache --no-interaction
 
-    # storage/ liegt im Volume, der Verweis darauf im Image — nach einem
-    # Update fehlt er also und muss neu gesetzt werden.
+    # storage/ lives in the volume, the link to it in the image, so after
+    # an update it is missing and has to be set again.
     php artisan storage:link --no-interaction 2>/dev/null || true
 fi
 
-log "bereit"
+log "ready"
 
 exec "$@"

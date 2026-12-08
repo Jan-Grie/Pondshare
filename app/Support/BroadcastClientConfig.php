@@ -3,20 +3,19 @@
 namespace App\Support;
 
 /**
- * Verbindungsdaten, die der Browser für Reverb braucht.
+ * Connection details the browser needs for Reverb.
  *
- * Diese Werte wurden früher über `VITE_REVERB_*` beim Bauen des Frontends
- * ins Bundle kompiliert. Das hiess: Jede Installation mit eigener Domain
- * brauchte einen eigenen Image-Build — ein allgemeines, öffentliches Image
- * war damit unmöglich.
+ * These values used to be compiled into the bundle through `VITE_REVERB_*`
+ * while building the frontend, which meant every installation with its own
+ * domain needed its own image build — a general, public image was
+ * impossible.
  *
- * Jetzt werden sie zur Laufzeit ermittelt und als meta-Tags ausgeliefert.
+ * They are determined at runtime now and delivered as meta tags.
  *
- * **Standard ohne jede Konfiguration:** Der Browser verbindet sich zur
- * Adresse der Anwendung selbst, auf dem üblichen Port (443 oder 80). Der
- * Webserver im Container leitet `/app` intern an Reverb weiter. Dadurch
- * genügt ein einziger Reverse-Proxy-Eintrag, und niemand muss einen
- * zweiten Port öffnen.
+ * Default without any configuration: the browser connects to the address
+ * of the application itself, on the usual port (443 or 80). The web server
+ * in the container forwards `/app` to Reverb internally, so one reverse
+ * proxy entry is enough and nobody has to open a second port.
  */
 class BroadcastClientConfig
 {
@@ -28,18 +27,17 @@ class BroadcastClientConfig
         $appHost = $parts['host'] ?? 'localhost';
         $appScheme = $parts['scheme'] ?? 'http';
 
-        // Ausdrückliche Angaben haben Vorrang — nötig, wenn Reverb hinter
-        // einer eigenen Adresse läuft statt über den /app-Pfad.
+        // Explicit values win — needed when Reverb runs behind an address
+        // of its own instead of the /app path.
         $host = config('broadcasting.connections.reverb.client_host') ?: $appHost;
 
         $scheme = config('broadcasting.connections.reverb.client_scheme')
             ?: ($appScheme === 'https' ? 'https' : 'http');
 
-        // Steht in APP_URL ein Port, gilt der — sonst käme der Browser bei
-        // einer Installation unter http://host:8080 auf Port 80 heraus und
-        // die Verbindung liefe ins Leere. Ohne Portangabe bleibt es beim
-        // üblichen 443 beziehungsweise 80, denn genau so meldet sich ein
-        // Reverse Proxy nach aussen.
+        // A port in APP_URL applies — otherwise an installation under
+        // http://host:8080 would send the browser to port 80 and the
+        // connection would go nowhere. Without a port it stays at the usual
+        // 443 or 80, which is how a reverse proxy answers.
         $port = config('broadcasting.connections.reverb.client_port')
             ?: ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
 
@@ -48,9 +46,9 @@ class BroadcastClientConfig
             'host' => $host,
             'port' => (int) $port,
             'scheme' => $scheme,
-            // Ohne Schlüssel ist Reverb nicht eingerichtet. Das Frontend
-            // verzichtet dann auf den Verbindungsversuch, statt im Hintergrund
-            // endlos zu reconnecten.
+            // Without a key Reverb is not set up. The frontend then skips
+            // the connection attempt instead of reconnecting endlessly in
+            // the background.
             'enabled' => (string) config('broadcasting.connections.reverb.key', '') !== '',
         ];
     }

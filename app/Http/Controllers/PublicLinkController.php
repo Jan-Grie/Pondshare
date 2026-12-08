@@ -16,39 +16,31 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 /**
- * Öffentlicher Zugriff auf einen Link — ohne Anmeldung.
+ * Public access to a link, without signing in.
  *
- * Ersetzt die öffentlichen Teile von ShareLinkController und
- * ExternalUploadLinkController. Was erlaubt ist, entscheidet der Link über
- * can_download / can_upload, nicht mehr die aufgerufene Route.
- *
- * Die alten Pfade /shares/{token} und /uploads/{token} zeigen beide hierher,
- * damit bereits verschickte Links weiter funktionieren.
+ * What is allowed is decided by the link itself through can_download and
+ * can_upload, not by the route that was called. Both /shares/{token} and
+ * /uploads/{token} end up here.
  */
 class PublicLinkController extends Controller
 {
     // ------------------------------------------------------------------
-    // Hilfsmittel
+    // Helpers
     // ------------------------------------------------------------------
 
     /**
-     * Der Empfänger, zu dem der aufgerufene Token gehört — oder null beim
-     * allgemeinen Link.
-     *
-     * Wird je Request einmal ermittelt und hier gehalten, damit nicht jede
-     * Methode erneut suchen muss.
+     * The recipient the called token belongs to, or null for the general
+     * link. Resolved once per request.
      */
     private ?LinkRecipient $recipient = null;
 
     /**
-     * Token auflösen.
+     * Resolves a token.
      *
-     * Ein Token kann zweierlei sein: die Adresse des Links selbst, oder die
-     * persönliche Adresse eines Empfängers. Beide zeigen auf denselben Link;
-     * die persönliche trägt zusätzlich die Zuordnung.
-     *
-     * Gesperrte Empfänger laufen ins Leere — ihr Token wird behandelt, als
-     * gäbe es ihn nicht.
+     * A token is either the address of the link itself or the personal
+     * address of a recipient; both point at the same link, the personal one
+     * also carries the attribution. Revoked recipients are treated as if
+     * their token did not exist.
      */
     private function findOrFail(string $token): Link
     {
@@ -79,9 +71,7 @@ class PublicLinkController extends Controller
         return $link;
     }
 
-    /**
-     * Wer greift gerade zu? Leer beim allgemeinen Link.
-     */
+    /** Who is accessing the link; empty for the general link. */
     private function recipientLabel(): ?string
     {
         return $this->recipient?->label();
@@ -99,21 +89,20 @@ class PublicLinkController extends Controller
     }
 
     /**
-     * Kanonische Adresse eines Links. Download-fähige Links behalten den
-     * /shares-Pfad, reine Upload-Links den /uploads-Pfad — damit bleiben
-     * bestehende Adressen stabil.
+     * Canonical address of a link: /shares for links that allow downloads,
+     * /uploads for upload-only links.
      */
     private function routeFor(Link $link, string $token): string
     {
-        // Bewusst mit dem aufgerufenen Token, nicht mit dem des Links —
-        // sonst verlöre ein Empfänger nach dem Passwort seine Zuordnung.
+        // With the called token, not the one of the link — otherwise a
+        // recipient loses their attribution after entering the password.
         return $link->allowsDownload()
             ? route('shares.show', ['token' => $token])
             : route('uploads.show', ['token' => $token]);
     }
 
     // ------------------------------------------------------------------
-    // Anzeige
+    // Display
     // ------------------------------------------------------------------
 
     public function show(Request $request, string $token)
@@ -127,9 +116,8 @@ class PublicLinkController extends Controller
         }
 
         if (! $this->isUnlocked($request, $link)) {
-            // Name des Absenders, Pond und Gültigkeit stehen schon auf der
-            // Passwortseite: Wer einen Link bekommt, soll vor der Eingabe
-            // sehen, von wem er kommt und worum es geht.
+            // Sender, pond and validity are shown on the password page, so
+            // visitors see where the link comes from before typing.
             return Inertia::render(
                 $link->allowsDownload() ? 'public/share-password' : 'public/upload/upload-password',
                 [
@@ -141,19 +129,15 @@ class PublicLinkController extends Controller
             );
         }
 
-        // Persönlicher Link: Zugriff festhalten.
+        // Personal link: record the access.
         if ($this->recipient !== null) {
             $this->recipient->recordOpen();
         }
 
-        // Wer hochladen darf, soll sich zu erkennen geben — das ist die
-        // Zuordnung, die später in File.uploaded_by landet.
-        //
-        // Auch bei einem persönlichen Link wird gefragt, nur mit
-        // vorausgefülltem Namen. Grund: Ein weitergeleiteter Link würde sonst
-        // Uploads der Kollegin dem ursprünglichen Empfänger zuschreiben —
-        // falsch, und zwar unbemerkt. Ein Klick zum Bestätigen ist der
-        // geringe Preis dafür.
+        // Whoever may upload has to say who they are; the answer ends up in
+        // File.uploaded_by. Personal links ask as well, with the name
+        // prefilled — a forwarded link would otherwise credit a colleague's
+        // uploads to the original recipient.
         if ($link->allowsUpload() && $this->uploaderName($request, $link) === null) {
             return Inertia::render('public/upload/upload-uploader', [
                 'token' => $token,
@@ -164,7 +148,7 @@ class PublicLinkController extends Controller
 
         $pond = $link->pond;
 
-        // Reiner Upload-Link: unveränderte Ansicht.
+        // Upload-only link.
         if (! $link->allowsDownload()) {
             return Inertia::render('public/upload/upload-form', [
                 'token' => $token,
@@ -200,12 +184,12 @@ class PublicLinkController extends Controller
                 'owner_name' => $pond->user?->name,
                 'file_count' => $files->count(),
                 'total_size_bytes' => $files->sum('size'),
-                // Für die Zeile "Alle Dateien auf Viren geprüft".
+                // For the line "all files scanned for viruses".
                 'all_scanned' => $files->every(fn ($file) => $file['scan_status'] === 'clean'),
             ],
             'files' => $files,
-            // Neu: Der Link kann zusätzlich Uploads erlauben. Die Ansicht
-            // blendet dann einen Upload-Bereich unter der Dateiliste ein.
+            // A link may allow uploads on top of downloads; the page then
+            // shows an upload area below the file list.
             'can_upload' => $link->allowsUpload(),
             'uploader_name' => $this->uploaderName($request, $link),
             'link' => [
@@ -261,9 +245,8 @@ class PublicLinkController extends Controller
 
         abort_unless($file->pond_id === $link->pond_id, 403, 'Unauthorized');
 
-        // Ein Fund kommt nicht heraus. Die Oberflaeche graut den Knopf aus,
-        // aber die Adresse laesst sich auch ohne Knopf aufrufen — und genau
-        // dafuer gibt es die Pruefung ueberhaupt.
+        // The interface greys out the button, but the address can be called
+        // without it.
         abort_if($file->scan_status === 'infected', 403, __('This file is infected.'));
 
         $link->incrementDownloadCount();
@@ -287,7 +270,7 @@ class PublicLinkController extends Controller
 
         $pond = $link->pond;
 
-        // Funde bleiben draussen — so wie beim ZIP im angemeldeten Bereich.
+        // Infected files stay out of the archive.
         $filesQuery = $pond->files()->where('scan_status', '!=', 'infected');
         $fileIds = $request->query('file_ids');
 
@@ -296,8 +279,8 @@ class PublicLinkController extends Controller
             $filesQuery->whereIn('id', $validatedIds);
         }
 
-        // Optional nur einen Ordner packen. Der Wert kommt vom Client und
-        // wird deshalb bereinigt. Unterordner gehoeren dazu.
+        // Optionally pack a single folder, subfolders included. The value
+        // comes from the client and is sanitised.
         $folder = File::sanitizeRelativePath($request->query('folder'));
 
         if ($folder !== null) {
@@ -314,7 +297,7 @@ class PublicLinkController extends Controller
         foreach ($filesQuery->get() as $file) {
             $fullPath = Storage::disk('local')->path($file->path);
             if (file_exists($fullPath)) {
-                // Beim Ordner-Download ist der Ordner die Wurzel des Archivs.
+                // For a folder download the folder is the archive root.
                 $entry = $folder !== null
                     ? substr($file->archivePath(), strlen($folder))
                     : $file->archivePath();
@@ -327,10 +310,8 @@ class PublicLinkController extends Controller
 
         $zip->close();
 
-        // Ein Archiv ohne Eintraege schreibt ZipArchive gar nicht erst —
-        // der Download lief danach gegen eine Datei, die es nicht gibt, und
-        // endete mit 500. Das trifft jeden leeren Pond und jeden Ordner,
-        // dessen Dateien inzwischen geloescht wurden.
+        // ZipArchive does not write an archive without entries, so the
+        // download would run against a file that does not exist.
         if ($leer) {
             @unlink($tempZipPath);
 
@@ -391,12 +372,12 @@ class PublicLinkController extends Controller
             $this->convertToBytes(ini_get('post_max_size'))
         );
 
-        // max: rechnet bei Dateien in Kilobyte, nicht in Byte.
+        // For files, max: counts kilobytes, not bytes.
         $request->validate(
             [
                 'file' => 'required',
                 'file.*' => 'file|max:'.(int) ($maxBytes / 1024),
-                // Ordnerpfade parallel zu den Dateien, gleiche Reihenfolge.
+                // Folder paths alongside the files, in the same order.
                 'paths' => 'sometimes|array',
                 'paths.*' => 'nullable|string|max:1024',
             ],
@@ -424,7 +405,7 @@ class PublicLinkController extends Controller
         $uploaded = [];
 
         foreach ($files as $index => $file) {
-            // Speicherort bleibt flach, nur die Struktur wird mitgefuehrt.
+            // Storage stays flat; only the structure is carried along.
             $relativePath = File::sanitizeRelativePath($rawPaths[$index] ?? null);
 
             $storedPath = $file->store('ponds/'.$pond->id, 'local');
@@ -466,9 +447,9 @@ class PublicLinkController extends Controller
     }
 
     /**
-     * Eine extern hochgeladene Datei wieder entfernen.
+     * Removes an externally uploaded file again.
      *
-     * Erlaubt nur dem, der sie in derselben Sitzung hochgeladen hat.
+     * Only allowed for whoever uploaded it in the same session.
      */
     public function deleteUploadedFile(Request $request, string $token, File $file)
     {
@@ -490,7 +471,7 @@ class PublicLinkController extends Controller
     }
 
     // ------------------------------------------------------------------
-    // Intern
+    // Internal
     // ------------------------------------------------------------------
 
     private function incrementDailyDownloadCount(int $pondId): void

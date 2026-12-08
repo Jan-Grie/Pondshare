@@ -25,8 +25,8 @@ class PondController extends Controller
     {
         $user = Auth::user();
 
-        // Eigene, Team- und geteilte Ponds in einer Abfrage. Der Scope kennt
-        // dieselbe Regel wie PondPolicy; Dubletten entstehen dabei nicht.
+        // Own, team and shared ponds in one query. The scope knows the same
+        // rule as PondPolicy, and produces no duplicates.
         $ponds = Pond::accessibleBy($user)
             ->get()
             ->map(fn ($pond) => [
@@ -39,8 +39,7 @@ class PondController extends Controller
                 'is_owner' => $pond->user_id === $user->id,
                 'visibility' => $pond->visibility,
             ])
-            // Eigene Ponds zuerst, danach nach Alter — wie vor der
-            // Zusammenlegung der drei Einzelabfragen.
+            // Own ponds first, then by age.
             ->sortBy([
                 fn ($a, $b) => ($b['is_owner'] <=> $a['is_owner']),
                 fn ($a, $b) => ($b['created_at'] <=> $a['created_at']),
@@ -62,8 +61,8 @@ class PondController extends Controller
 
         $this->authorize('view', $pond);
 
-        // Eine Liste statt zweier. Was ein Link darf, steht in can_download
-        // und can_upload — die Oberfläche zeigt das als Abzeichen an.
+        // One list instead of two. What a link may do is stored in
+        // can_download and can_upload; the interface shows it as a badge.
         $links = [
             'newLinkPlaceholder' => config('app.url').'/shares',
             'items' => $pond->links->map(function ($link) {
@@ -115,10 +114,10 @@ class PondController extends Controller
 
         $isOwner = $pond->user_id === Auth::id();
 
-        // Effektives Recht: ein ausdrücklicher Collaborator-Eintrag sticht das
-        // Team-Recht. Ohne Eintrag gilt auf Team-Ponds das Team-Recht, sonst
-        // kein Zugriff. Die Oberfläche blendet Aktionen danach aus — sie muss
-        // deshalb dasselbe Ergebnis sehen wie die Policy.
+        // Effective permission: an explicit collaborator entry beats the
+        // team permission. Without an entry the team permission applies on
+        // team ponds, otherwise there is no access. The interface hides
+        // actions accordingly and has to see the same result as the policy.
         $explicit = optional($pond->collaborators->firstWhere('user_id', Auth::id()))->permission;
 
         $myPermission = match (true) {
@@ -168,8 +167,8 @@ class PondController extends Controller
                 })
             ),
             'links' => $links,
-            // Was in diesem Pond passiert ist. Der Reiter "Aktivität" zeigt
-            // es; die Einträge tragen die Pond-Kennung in ihren Metadaten.
+            // What happened in this pond. The "activity" tab shows it; the
+            // entries carry the pond id in their metadata.
             'activities' => Inertia::defer(fn () => ActivityLog::where('metadata->pond_id', $pond->id)
                 ->with('user')
                 ->orderByDesc('created_at')
@@ -239,8 +238,8 @@ class PondController extends Controller
             'team_permission' => ['nullable', Rule::in(Pond::PERMISSIONS)],
         ]);
 
-        // Sichtbarkeit darf nur der Eigentümer ändern — Umbenennen steht auch
-        // Write-Collaborators offen, die Zugriffsregeln aber nicht.
+        // Only the owner may change the visibility. Renaming is open to
+        // write collaborators, the access rules are not.
         if (! Auth::user()->can('manageCollaborators', $pond)) {
             unset($validated['visibility'], $validated['team_permission']);
         }

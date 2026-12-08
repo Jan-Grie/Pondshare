@@ -79,8 +79,8 @@ export default function UsageTab() {
     const almost = Math.ceil(usedPercentage) >= 100 ? '' : t('common:almost');
     const percent = Math.ceil(usedPercentage);
 
-    // Die Balken tragen im App-Design ihren Wert als Beschriftung; die
-    // x-Achse zeigt nur den Tag.
+    // The bars carry their value as a label; the x axis only shows the
+    // day.
     const diagrammDaten = (downloadsPerDay ?? []).map(
         (eintrag: { date: string; count: number }) => ({
             ...eintrag,
@@ -145,7 +145,7 @@ export default function UsageTab() {
                 </Alert>
             )}
 
-            {/* Belegter Speicher */}
+            {/* Storage in use */}
             <Card className="gap-0 p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -171,7 +171,7 @@ export default function UsageTab() {
                     </Badge>
                 </div>
 
-                {/* Ein Balken, zwei Anteile: Ponds und Papierkorb. */}
+                {/* One bar, two shares: ponds and bin. */}
                 <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-muted">
                     <div
                         className="h-full bg-primary"
@@ -208,7 +208,7 @@ export default function UsageTab() {
                 </div>
             </Card>
 
-            {/* Kennzahlen */}
+            {/* Metrics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     label={t('dashboard:usage.cards.total_files')}
@@ -278,7 +278,7 @@ export default function UsageTab() {
                 />
             </div>
 
-            {/* Diagramm und Speicher je Pond */}
+            {/* Chart and storage per pond */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <Panel
                     className="lg:col-span-2"

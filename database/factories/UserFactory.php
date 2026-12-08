@@ -34,12 +34,10 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => Str::random(10),
             'two_factor_confirmed_at' => now(),
 
-            // Diese fuenf standen hier nicht, obwohl die Spalten
-            // Vorgabewerte in der Datenbank haben. Das genuegt nicht:
-            // create() liest die Vorgaben nicht zurueck, das Modell im
-            // Speicher trug also ueberall null — und actingAs() nimmt genau
-            // dieses Modell. EnsureAccountIsActivated sah damit einen
-            // inaktiven Nutzer und antwortete mit 403.
+            // These five are set explicitly although the columns have
+            // defaults in the database: create() does not read the defaults
+            // back, so the model in memory would carry null everywhere —
+            // and actingAs() uses exactly that model.
             'role_id' => Role::firstOrCreate(['name' => 'default_user'])->id,
             'active' => true,
             'must_change_password' => false,
@@ -49,7 +47,7 @@ class UserFactory extends Factory
         ];
     }
 
-    /** Ein Konto mit Verwaltungsrechten. */
+    /** An account with administrator rights. */
     public function admin(): static
     {
         return $this->state(fn () => [
@@ -57,7 +55,7 @@ class UserFactory extends Factory
         ]);
     }
 
-    /** Ein gesperrtes Konto. */
+    /** A deactivated account. */
     public function inactive(): static
     {
         return $this->state(fn () => ['active' => false]);

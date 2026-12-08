@@ -11,8 +11,8 @@ import { type PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
- * Rahmen der Einstellungen im Stil der App: Seitenkopf wie ueberall,
- * links eine schmale Navigation, rechts der Inhalt in Karten.
+ * Frame of the settings: page header as everywhere, a narrow navigation on
+ * the left, the content in cards on the right.
  */
 export default function SettingsLayout({
     children,

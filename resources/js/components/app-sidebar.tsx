@@ -29,9 +29,7 @@ export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
     const isAdmin = auth?.user?.role_id === 1;
 
-    // Dieselben Punkte in derselben Reihenfolge wie in der Kopfleiste.
-    // Vorher fehlte hier die Datei-Sicherheit ganz: Wer die Seitenleiste
-    // gewaehlt hatte, kam als Administrator nicht mehr hin.
+    // The same entries in the same order as in the header bar.
     const mainNavItems: NavItem[] = [
         {
             title: t('sidebar:dashboard_title'),
@@ -86,10 +84,6 @@ export function AppSidebar() {
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            {/* Hier standen bis Dezember 2026 "Repository" und
-                "Documentation" — Verweise aus dem Laravel-Geruest, die auf
-                laravel/react-starter-kit zeigten und mit Pondshare nichts zu
-                tun hatten. */}
             <SidebarFooter>
                 <NavUser />
             </SidebarFooter>
