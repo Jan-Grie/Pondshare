@@ -7,6 +7,10 @@ Pondshare is a Laravel 12 and React 19 application that ships as a single
 Docker image. It runs on your own server, stores files on your own disk, and
 scans every upload for viruses if you want it to.
 
+**Manual: [docs.pondshare.com](https://docs.pondshare.com)** — setting it up
+with Portainer, the reverse proxy, backups, troubleshooting and day-to-day
+use. Written in German; this file covers the same ground in English, shorter.
+
 ![The Pondshare dashboard](docs/screenshots/dashboard.png)
 
 ---
@@ -104,12 +108,19 @@ To enable virus scanning, start the stack with the `clamav` profile:
 COMPOSE_PROFILES=clamav docker compose up -d
 ```
 
+Running it through Portainer instead, or putting a reverse proxy in front of
+it, is walked through step by step in the manual:
+[Einrichten](https://docs.pondshare.com/installation/portainer) and
+[Reverse Proxy](https://docs.pondshare.com/installation/reverse-proxy).
+
 ---
 
 ## Configuration
 
 Everything is set through environment variables. `.env.example` documents all
-of them; these are the ones that matter most.
+of them, the manual explains them one by one under
+[Konfigurationsvariablen](https://docs.pondshare.com/installation/variablen);
+these are the ones that matter most.
 
 | Variable | Meaning |
 | --- | --- |
@@ -214,6 +225,11 @@ follows the Pondshare style guide; the tokens live in
 Published to `ghcr.io/jan-grie/pondshare` for `linux/amd64` and
 `linux/arm64`. `latest` follows the default branch; releases are tagged by
 version. Pin a version in production and update deliberately.
+
+How to update an installation, what it does to the volumes, and how to get
+back out again if a migration fails:
+[Aktualisieren](https://docs.pondshare.com/betrieb/aktualisieren). Backing up
+and restoring: [Sichern und Zurückspielen](https://docs.pondshare.com/betrieb/sicherung).
 
 ---
 
