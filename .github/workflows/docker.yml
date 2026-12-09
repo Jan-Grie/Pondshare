@@ -11,6 +11,16 @@ on:
   push:
     branches: [main, dev]
     tags: ["v*.*.*"]
+    # A push that touches nothing but prose does not need a new image. The
+    # filter only skips a push when *every* changed file matches, so a
+    # commit that carries code alongside a README change still builds.
+    #
+    # Tag pushes are unaffected: GitHub does not apply path filters to
+    # them, so a release always produces an image.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
   workflow_dispatch:
 
 env:
